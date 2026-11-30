@@ -13,7 +13,6 @@ import { openPresence } from './vault.js';
 import SignedOut from './SignedOut.jsx';
 import SecurityNudge from './SecurityNudge.jsx';
 import './setup.css';
-import Ambient from './expressive/Ambient.jsx';
 import PageHeader from './expressive/PageHeader.jsx';
 import EnrolTotpScreen from './EnrolTotpScreen.jsx';
 
@@ -150,27 +149,19 @@ export default function App() {
   // Checked before `locked`, and before any tab renders: the account is authenticated but may do
   // nothing until it enrols, so every other screen would be empty.
   if (needsEnrolment && !locked) {
-    return (
-      <>
-        <Ambient />
-        <EnrolTotpScreen onEnrolled={() => window.location.reload()} />
-      </>
-    );
+    return <EnrolTotpScreen onEnrolled={() => window.location.reload()} />;
   }
 
   if (locked) {
     return (
-      <>
-        <Ambient />
-        <SignedOut
-          ssoError={ssoError}
-          onDismissSsoError={() => setSsoError('')}
-          onSignedIn={() => {
-            setLocked(false);
-            window.location.reload();
-          }}
-        />
-      </>
+      <SignedOut
+        ssoError={ssoError}
+        onDismissSsoError={() => setSsoError('')}
+        onSignedIn={() => {
+          setLocked(false);
+          window.location.reload();
+        }}
+      />
     );
   }
 
@@ -178,8 +169,6 @@ export default function App() {
 
   return (
     <div className={`app-shell ${lastHandoff ? 'has-player' : ''}`}>
-      {/* Fixed-position, so it takes no cell in the shell's grid. */}
-      <Ambient />
       <Sidebar
         activeTab={activeTab}
         onTabSelect={handleTabSelect}

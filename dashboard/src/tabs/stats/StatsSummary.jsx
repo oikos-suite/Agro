@@ -2,7 +2,7 @@ import { Clock, Flame, Music2, Radio } from 'lucide-react';
 import Cookie from '../../expressive/Cookie.jsx';
 import { formatHours, formatHoursShort, periodDays, splitTitle } from './format.js';
 
-const DEVICE_TONES = ['primary', 'tertiary', 'lemon', 'pink', 'outline'];
+const DEVICE_TONES = ['primary', 'secondary', 'tertiary', 'tertiary-container', 'outline'];
 
 /**
  * The period in one glance, after Wanda's stats screen: one huge figure and the song the period was

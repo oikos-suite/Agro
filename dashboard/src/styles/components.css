@@ -2,19 +2,13 @@
 
 /* Cards & Surfaces */
 .card {
-  background: var(--md-sys-color-surface-container-low);
-  border: 2px solid var(--border-subtle);
+  background: var(--md-sys-color-surface-container);
+  border: none;
   border-radius: var(--radius-lg);
   padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.card:hover {
-  border-color: color-mix(in srgb, var(--md-sys-color-primary) 25%, transparent);
 }
 
 .card-header {
@@ -121,26 +115,28 @@ input:checked + .slider:before {
 }
 
 /* Generic Buttons */
-/* Buttons: same shape, weight and spring motion as the promo site's .btn. */
+/* Buttons: Wanda's pills, 40 tall. They do not grow under the pointer; pressed, they square off
+   a little and settle (expressive/surfaces.css). */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 40px;
   padding: 10px 20px;
   border-radius: var(--radius-pill);
-  font-size: var(--text-sm);
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
   line-height: 1;
   white-space: nowrap;
-  border: 2px solid transparent;
+  border: none;
   cursor: pointer;
   font-family: inherit;
-  transition: transform 0.2s var(--m3-spring-fast), background-color 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.2s var(--m3-spring-fast), background-color 0.15s ease;
 }
 
-.btn:hover:not(:disabled) { transform: scale(1.04) translateY(-1px); }
-.btn:active:not(:disabled) { transform: scale(0.95); }
+.btn:active:not(:disabled) { transform: scale(0.96); }
 .btn:disabled { opacity: 0.5; cursor: default; }
 
 .btn-primary {
@@ -149,19 +145,18 @@ input:checked + .slider:before {
 }
 .btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--md-sys-color-on-primary) 8%, var(--md-sys-color-primary)); }
 
-/* The promo site calls this one "tonal". */
+/* The quieter choice beside a filled one (Decline, Cancel): a neutral tonal pill. */
 .btn-secondary {
   background: var(--md-sys-color-surface-container-highest);
   color: var(--text-primary);
 }
 .btn-secondary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) 8%, var(--md-sys-color-secondary-container));
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--md-sys-color-surface-container-highest));
 }
 
 .btn-danger {
-  background: color-mix(in srgb, var(--status-error) 12%, transparent);
-  color: var(--status-error);
-  border-color: color-mix(in srgb, var(--status-error) 30%, transparent);
+  background: var(--status-error-container);
+  color: var(--on-status-error-container);
 }
 .btn-danger:hover:not(:disabled) {
   background: var(--status-error);
@@ -169,7 +164,7 @@ input:checked + .slider:before {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn:hover:not(:disabled), .btn:active:not(:disabled) { transform: none; }
+  .btn:active:not(:disabled) { transform: none; }
 }
 
 /* ── Stats tab ─────────────────────────────────────────────────────────── */

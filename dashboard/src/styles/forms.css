@@ -29,15 +29,14 @@
 
 .badge-chip {
   padding: 6px 12px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   font-size: 12px;
   font-weight: 600;
 }
 
 .badge-chip.success {
   background: var(--status-active-bg);
-  border: 1px solid var(--status-active-border);
-  color: var(--status-active);
+  color: var(--text-primary);
 }
 
 .icon-btn {
