@@ -15,15 +15,15 @@
   padding: 9px 36px 9px 14px;
   appearance: none;
   -webkit-appearance: none;
-  background: var(--md-sys-color-surface-container) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23D0BCFF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;
-  border: 2px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-high) var(--select-arrow) no-repeat right 12px center / 22px;
+  border: none;
   border-radius: var(--radius-pill);
   color: var(--md-sys-color-on-surface);
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.card select:hover { border-color: var(--md-sys-color-primary); }
+.card select:hover { background-color: var(--md-sys-color-surface-container-highest); }
 
 /* An M3 checkbox: a rounded square that fills with the accent and springs its tick in. */
 input[type="checkbox"]:not(.switch input, .m3-switch input) {
@@ -82,15 +82,15 @@ input[type="checkbox"]:not(.switch input, .m3-switch input):focus-visible {
   transition: background-color 0.2s ease, color 0.2s ease, border-radius 0.3s var(--m3-spring-fast), transform 0.25s var(--m3-spring-fast);
 }
 
-.icon-btn:hover:not(:disabled) { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.icon-btn:hover:not(:disabled) { background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); }
 .icon-btn:active:not(:disabled) { transform: scale(0.9); border-radius: 12px; }
-.icon-btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--status-error) 16%, transparent); color: var(--status-error); border: none; }
+.icon-btn.danger:hover:not(:disabled) { background: var(--status-error-container); color: var(--on-status-error-container); border: none; }
 
 /* A secret shown once, and a block of config: monospace, on the lowest surface. */
 .passphrase-display,
 .code-snippet {
-  border: 2px solid var(--md-sys-color-outline-variant);
-  border-radius: 16px;
+  border: none;
+  border-radius: var(--radius-md);
   background: var(--md-sys-color-surface-container-lowest);
 }
 
@@ -98,7 +98,7 @@ input[type="checkbox"]:not(.switch input, .m3-switch input):focus-visible {
 .passphrase-display > span { flex: 1; word-break: break-all; }
 .code-snippet { margin: 0; padding: 14px 16px; white-space: pre-wrap; line-height: 1.7; }
 
-.inline-notice { margin-bottom: 12px; padding: 10px 16px; border-radius: 14px; background: var(--md-sys-color-surface-container-high); font-size: 13.5px; }
+.inline-notice { margin-bottom: 12px; padding: 10px 16px; border-radius: var(--radius-md); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-size: 13.5px; }
 
 @media (prefers-reduced-motion: reduce) {
   input[type="checkbox"]::after { transition: none; }

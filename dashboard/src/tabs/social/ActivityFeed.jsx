@@ -5,8 +5,8 @@ import { formatWhen } from './query.js';
 
 /** What each kind of event is drawn as: its icon on its own shape and colour. */
 const KINDS = {
-  MILESTONE: { icon: Award, shape: 'sunny', tone: 'lemon' },
-  ON_REPEAT: { icon: Repeat, shape: 'clover', tone: 'tertiary' },
+  MILESTONE: { icon: Award, shape: 'sunny', tone: 'tertiary' },
+  ON_REPEAT: { icon: Repeat, shape: 'clover', tone: 'secondary' },
   NEW_FAVOURITE: { icon: Sparkles, shape: 'flower', tone: 'pink' }
 };
 

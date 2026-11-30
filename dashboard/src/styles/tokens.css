@@ -1,37 +1,54 @@
 /* Design tokens, the base reset and the page's scrollbars. */
 
+/*
+ * Wanda's own colour scheme (Wanda: ui/theme/Color.kt), the fallback it uses when Monet dynamic
+ * colour is off: violet primary, teal secondary, coral tertiary, on violet-tinted neutrals. The
+ * dashboard has no wallpaper to draw from, so this fallback is the palette here. Dark first, as
+ * the dashboard has always opened; the light scheme below swaps the same roles.
+ */
 :root {
-  /* Material 3 Expressive Tokens — synchronized with oikos-suite.github.io */
-  --md-sys-color-background: #08080A;
-  --md-sys-color-on-background: #E5E1E9;
+  --md-sys-color-background: #13121A;
+  --md-sys-color-on-background: #E5E1EC;
 
-  --md-sys-color-surface: #101014;
-  --md-sys-color-surface-container-lowest: #040406;
-  --md-sys-color-surface-container-low: #15151A;
-  --md-sys-color-surface-container: #1C1B22;
-  --md-sys-color-surface-container-high: #27262E;
-  --md-sys-color-surface-container-highest: #32313B;
+  --md-sys-color-surface: #13121A;
+  --md-sys-color-surface-container-lowest: #0E0D14;
+  --md-sys-color-surface-container-low: #1B1A23;
+  --md-sys-color-surface-container: #201F29;
+  --md-sys-color-surface-container-high: #2B2934;
+  --md-sys-color-surface-container-highest: #36343F;
 
-  --md-sys-color-on-surface: #E5E1E9;
-  --md-sys-color-on-surface-variant: #C9C4D0;
-  --md-sys-color-outline: #8E8A94;
-  --md-sys-color-outline-variant: #35333C;
+  --md-sys-color-on-surface: #E5E1EC;
+  --md-sys-color-on-surface-variant: #C9C4D5;
+  --md-sys-color-outline: #938F9F;
+  --md-sys-color-outline-variant: #484554;
 
-  --md-sys-color-primary: #D0BCFF;
-  --md-sys-color-on-primary: #381E72;
-  --md-sys-color-primary-container: #4F378B;
-  --md-sys-color-on-primary-container: #EADDFF;
+  --md-sys-color-primary: #C4BFFF;
+  --md-sys-color-on-primary: #2A1A8F;
+  --md-sys-color-primary-container: #4034C9;
+  --md-sys-color-on-primary-container: #E4E0FF;
 
-  --md-sys-color-secondary-container: #4A4458;
-  --md-sys-color-on-secondary-container: #E8DEF8;
+  --md-sys-color-secondary: #66D9D9;
+  --md-sys-color-on-secondary: #003736;
+  --md-sys-color-secondary-container: #00504E;
+  --md-sys-color-on-secondary-container: #CFF6F6;
 
-  --md-sys-color-tertiary: #7DDCB9;
-  --md-sys-color-on-tertiary: #003828;
+  --md-sys-color-tertiary: #FFB1C3;
+  --md-sys-color-on-tertiary: #61001F;
+  --md-sys-color-tertiary-container: #8A2F4C;
+  --md-sys-color-on-tertiary-container: #FFD9E1;
 
-  --md-sys-color-lemon: #F0E083;
-  --md-sys-color-on-lemon: #3B3000;
+  /*
+   * Outside the scheme on purpose and the same in both themes, as in Wanda: "listening now" is
+   * Wanda's ListeningGreen, and a source's or a state's identity should not move with the theme.
+   */
+  --color-listening: #1DB954;
 
   --m3-spring-fast: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* A select's drop-down arrow (Wanda's ArrowDropDown). A data URI cannot read a custom
+     property, so each theme names its own: on-surface-variant, and on-primary for filled pickers. */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23C9C4D5'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  --select-arrow-on-primary: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232A1A8F'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
 
   /* Semantic Theme Mappings */
   --bg-app: var(--md-sys-color-background);
@@ -39,28 +56,28 @@
   --bg-surface-elevated: var(--md-sys-color-surface-container);
   --bg-surface-hover: var(--md-sys-color-surface-container-high);
   --border-subtle: var(--md-sys-color-outline-variant);
-  --border-strong: #4F378B;
+  --border-strong: var(--md-sys-color-outline-variant);
   --border-focus: var(--md-sys-color-primary);
   --border: var(--border-subtle);
 
   --text-primary: var(--md-sys-color-on-surface);
   --text-main: var(--text-primary);
-  --text-h: #FFFFFF;
+  --text-h: var(--md-sys-color-on-surface);
   --text-secondary: var(--md-sys-color-on-surface-variant);
   --text-muted: var(--md-sys-color-outline);
   --text-inverse: var(--md-sys-color-on-primary);
 
-  /* Brand lavender accent matching website */
   --accent: var(--md-sys-color-primary);
   --accent-bg: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
   --accent-border: color-mix(in srgb, var(--md-sys-color-primary) 35%, transparent);
 
-  --status-active: var(--md-sys-color-tertiary);
-  --status-active-bg: color-mix(in srgb, var(--md-sys-color-tertiary) 12%, transparent);
-  --status-active-border: color-mix(in srgb, var(--md-sys-color-tertiary) 35%, transparent);
+  --status-active: var(--color-listening);
+  --status-active-bg: color-mix(in srgb, var(--color-listening) 14%, transparent);
+  --status-active-border: color-mix(in srgb, var(--color-listening) 35%, transparent);
   --status-error: #FFB4AB;
   --on-status-error: #690005;
-  --hero-gradient-mid: #E2B6EE;
+  --status-error-container: #93000A;
+  --on-status-error-container: #FFDAD6;
   --danger: var(--status-error);
   --social-bg: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
 
@@ -76,14 +93,17 @@
   --space-lg: 24px;
   --space-xl: 32px;
 
+  /* Wanda's shape scale (Shape.kt): rounder than baseline Material. */
   --radius-xs: 8px;
   --radius-sm: 12px;
   --radius-md: 18px;
-  --radius-lg: 28px;
+  --radius-lg: 26px;
+  --radius-xl: 36px;
   --radius-pill: 9999px;
 
-  --shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
-  --shadow-glow: 0 0 24px color-mix(in srgb, var(--md-sys-color-primary) 15%, transparent);
+  /* Wanda draws no shadows: surfaces separate by tone. Kept as tokens so nothing reaches for one. */
+  --shadow: none;
+  --shadow-glow: none;
 
   --sidebar-width: 248px;
   --now-bar-height: 68px;
@@ -91,48 +111,46 @@
   color-scheme: dark;
 }
 
-/*
- * Light, when the system asks for it. Material 3's baseline light scheme around the same lavender
- * and mint; everything else on the page is drawn from the tokens above, so only they change.
- */
+/* Wanda's light scheme, when the system asks for it. Only the tokens change. */
 @media (prefers-color-scheme: light) {
   :root {
-    --md-sys-color-background: #FDF7FF;
-    --md-sys-color-on-background: #1D1B20;
+    --md-sys-color-background: #FAF8FF;
+    --md-sys-color-on-background: #1B1A22;
 
-    --md-sys-color-surface: #FDF7FF;
+    --md-sys-color-surface: #FAF8FF;
     --md-sys-color-surface-container-lowest: #FFFFFF;
-    --md-sys-color-surface-container-low: #F7F2FA;
-    --md-sys-color-surface-container: #F2ECF4;
-    --md-sys-color-surface-container-high: #ECE6EE;
-    --md-sys-color-surface-container-highest: #E6E0E9;
+    --md-sys-color-surface-container-low: #F4F2FA;
+    --md-sys-color-surface-container: #EEEBF4;
+    --md-sys-color-surface-container-high: #E8E5EE;
+    --md-sys-color-surface-container-highest: #E2DFE9;
 
-    --md-sys-color-on-surface: #1D1B20;
-    --md-sys-color-on-surface-variant: #49454F;
-    --md-sys-color-outline: #79747E;
-    --md-sys-color-outline-variant: #CAC4D0;
+    --md-sys-color-on-surface: #1B1A22;
+    --md-sys-color-on-surface-variant: #474553;
+    --md-sys-color-outline: #787584;
+    --md-sys-color-outline-variant: #C9C4D5;
 
-    --md-sys-color-primary: #6750A4;
+    --md-sys-color-primary: #6D5DF6;
     --md-sys-color-on-primary: #FFFFFF;
-    --md-sys-color-primary-container: #EADDFF;
-    --md-sys-color-on-primary-container: #4F378B;
+    --md-sys-color-primary-container: #E4E0FF;
+    --md-sys-color-on-primary-container: #1B0A6B;
 
-    --md-sys-color-secondary-container: #E8DEF8;
-    --md-sys-color-on-secondary-container: #4A4458;
+    --md-sys-color-secondary: #00A3A3;
+    --md-sys-color-on-secondary: #FFFFFF;
+    --md-sys-color-secondary-container: #CFF6F6;
+    --md-sys-color-on-secondary-container: #00201F;
 
-    --md-sys-color-tertiary: #006C51;
+    --md-sys-color-tertiary: #E8577D;
     --md-sys-color-on-tertiary: #FFFFFF;
+    --md-sys-color-tertiary-container: #FFD9E1;
+    --md-sys-color-on-tertiary-container: #3E0018;
 
-    --md-sys-color-lemon: #6B5F00;
-    --md-sys-color-on-lemon: #FFFFFF;
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23474553'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    --select-arrow-on-primary: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FFFFFF'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
 
-    --border-strong: #CAC4D0;
-    --text-h: #1D1B20;
     --status-error: #BA1A1A;
     --on-status-error: #FFFFFF;
-    --hero-gradient-mid: #8E4A9E;
-
-    --shadow: 0 8px 28px rgba(29, 27, 32, 0.14);
+    --status-error-container: #FFDAD6;
+    --on-status-error-container: #410002;
 
     color-scheme: light;
   }

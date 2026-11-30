@@ -29,7 +29,8 @@
     gap: 4px;
     overflow: visible;
     border-radius: var(--radius-pill);
-    box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.8);
+    background: var(--md-sys-color-surface-container);
+    box-shadow: none;
   }
 
   .sidebar-brand, .nav-indicator, .sidebar-footer { display: none; }
@@ -46,7 +47,7 @@
   }
 
   .nav-item:hover { transform: none; }
-  .nav-item.active, .nav-item.active:hover { background: var(--md-sys-color-primary-container); }
+  .nav-item.active, .nav-item.active:hover { background: var(--md-sys-color-secondary-container); }
   .nav-item:active { border-radius: 16px; }
 
   /* The player sits on top of the navigation bar. */
@@ -60,12 +61,12 @@
   .now-bar-art, .now-bar-art-placeholder { width: 44px; height: 44px; }
 
   .page-header { margin: 0 16px; padding-top: calc(18px + env(safe-area-inset-top)); }
-  .page-header .page-title { font-size: 1.6rem; }
+  .page-header .page-title { font-size: 34px; }
   .page-content { padding: 20px 16px calc(var(--nav-bar-height) + 62px + 48px); }
   .app-shell:not(.has-player) .page-content { padding-bottom: calc(var(--nav-bar-height) + 32px); }
   .main-area > .nudge { margin: 16px 16px 0; }
 
-  .card { padding: 20px; border-radius: 24px; }
+  .card { padding: 20px; border-radius: var(--radius-lg); }
   .card-header { flex-wrap: wrap; gap: 10px; }
 
   .stats-big-number { font-size: 3.4rem; }

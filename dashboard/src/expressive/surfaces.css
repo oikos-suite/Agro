@@ -1,22 +1,20 @@
 /* ── Expressive surfaces ───────────────────────────────────────────────────────────────────────
-   Cards, tabs, tiles and fields in the promo site's language: solid tonal surfaces, 2px outlines
-   that turn lavender on hover, heavy rounded type, pill controls and spring motion. */
+   Cards, tabs, tiles and fields in Wanda's language: flat tonal surfaces with no outlines or
+   shadows, Wanda's shape scale, heavy rounded type, pill controls that square off a little under
+   the pointer, and spring motion. */
 
 .card {
-  background: var(--md-sys-color-surface-container-low);
-  border: 2px solid var(--md-sys-color-outline-variant);
-  border-radius: 28px;
-  padding: 26px;
+  background: var(--md-sys-color-surface-container);
+  border: none;
+  border-radius: var(--radius-lg);
+  padding: 24px;
   box-shadow: none;
-  transition: border-color 0.25s ease;
 }
 
-.card:hover { border-color: color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent); }
-
 .card-title {
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.015em;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0;
   color: var(--md-sys-color-on-surface);
 }
 
@@ -55,7 +53,9 @@
 
 .m3-shape > :not(.m3-shape-bg) { position: relative; color: var(--md-sys-color-on-primary-container); }
 
-/* ── Tabs & pills ────────────────────────────────────────────────────────────────────────── */
+/* ── Tabs & pills ────────────────────────────────────────────────────────────────────────────
+   Sub-pages are Wanda's connected toggle group: segments 2px apart, tight inner corners and round
+   outer ones, the chosen segment filled with the primary colour and rounded all the way. */
 
 /* A tab's sub-pages (SubTabs.jsx), with that page's own controls pushed to the right. */
 .subtabs-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
@@ -64,11 +64,11 @@
   display: inline-flex;
   align-self: flex-start;
   flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px;
-  background: var(--md-sys-color-surface-container-low);
-  border: 2px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--radius-pill);
+  gap: 2px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
   overflow: visible;
 }
 
@@ -88,30 +88,46 @@
   transition: background-color 0.2s ease, color 0.2s ease, border-radius 0.3s var(--m3-spring-fast), transform 0.25s var(--m3-spring-fast);
 }
 
-.segmented-btn:hover { background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); }
-.segmented-btn:active { transform: scale(0.94); border-radius: 12px; }
+.segmented-btn {
+  height: 48px;
+  padding: 0 20px;
+  border-radius: var(--radius-xs);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
 
-.segmented-btn.active {
+.segmented-btn:first-child { border-radius: 24px var(--radius-xs) var(--radius-xs) 24px; }
+.segmented-btn:last-child { border-radius: var(--radius-xs) 24px 24px var(--radius-xs); }
+.segmented-btn:hover { background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); }
+.segmented-btn:active { transform: scale(0.96); }
+
+.segmented-btn.active,
+.segmented-btn.active:hover {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border-radius: 24px;
+  font-weight: 600;
+}
+
+/* A page's small action (Add friend, Browse everything): a tonal pill. */
+.pill-btn {
+  height: 40px;
+  padding: 0 18px;
+  border: none;
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
-  font-weight: 700;
 }
 
-.pill-btn {
-  padding: 7px 14px;
-  border: 2px solid var(--md-sys-color-outline-variant);
-  background: var(--md-sys-color-surface-container);
-}
-
-.pill-btn:hover:not(:disabled) { border-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-surface); }
+.pill-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) 8%, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
+.pill-btn:active:not(:disabled) { border-radius: var(--radius-sm); }
 
 /* M3 Expressive buttons square off a little while pressed. */
 .btn { transition: transform 0.25s var(--m3-spring-fast), border-radius 0.3s var(--m3-spring-fast), background-color 0.15s ease, border-color 0.15s ease; }
-.btn:active:not(:disabled) { border-radius: 14px; }
+.btn:active:not(:disabled) { border-radius: var(--radius-sm); }
 
 /* ── Charts ──────────────────────────────────────────────────────────────────────────────── */
 
-.chart-row { border-radius: 16px; background: var(--md-sys-color-surface-container); border: 2px solid transparent; transition: border-color 0.2s ease, transform 0.3s var(--m3-spring-fast); }
+.chart-row { border-radius: var(--radius-md); background: var(--md-sys-color-surface-container); border: none; transition: background-color 0.2s ease, transform 0.3s var(--m3-spring-fast); }
 
 /* ── Fields, empties, banners ────────────────────────────────────────────────────────────── */
 
@@ -120,10 +136,10 @@
 .card input[type="password"],
 .card input[type="number"],
 .card textarea {
-  background: var(--md-sys-color-surface-container-lowest);
-  border: 2px solid var(--md-sys-color-outline-variant);
-  border-radius: 16px;
-  transition: border-color 0.2s ease;
+  background: var(--md-sys-color-surface-container-high);
+  border: none;
+  border-radius: var(--radius-md);
+  transition: box-shadow 0.2s ease;
 }
 
 .form-input:focus,
@@ -131,28 +147,25 @@
 .card textarea:focus,
 .card select:focus {
   outline: none;
-  border-color: var(--md-sys-color-primary);
-  box-shadow: none;
+  box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
 }
 
 .empty-hint {
   padding: 30px 24px;
-  background: transparent;
-  border: 2px dashed var(--md-sys-color-outline-variant);
-  border-radius: 22px;
+  background: var(--md-sys-color-surface-container-low);
+  border: none;
+  border-radius: var(--radius-lg);
   color: var(--md-sys-color-on-surface-variant);
 }
 
-/* The site's featured card: a lavender wash from one corner, mint from the other. */
+/* A suggestion worth acting on: the primary container, as Wanda draws its offer cards. */
 .nudge {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  border-radius: var(--leaf-lg);
-  background:
-    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--md-sys-color-primary) 20%, transparent) 0%, transparent 60%),
-    radial-gradient(90% 120% at 0% 100%, color-mix(in srgb, var(--md-sys-color-tertiary) 10%, transparent) 0%, transparent 65%),
-    var(--md-sys-color-surface-container);
-  border: 2px solid var(--md-sys-color-primary);
+  border-radius: var(--radius-lg);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border: none;
 }
 
