@@ -1,13 +1,11 @@
 /* ── Expressive shell ──────────────────────────────────────────────────────────────────────────
-   Loaded after styles/ and overrides the shell in styles/layout.css. Material 3 Expressive as the
-   promo site and Wanda do it: solid tonal surfaces with crisp 2px outlines (no frosted glass),
-   large rounded type and a leaf-shaped sidebar. Colour comes from the stage behind, not glows. */
+   Loaded after styles/ and overrides the shell in styles/layout.css. Material 3 Expressive as
+   Wanda does it: flat. The navigation sits straight on the page as an expanded rail, surfaces
+   are tonal fills with no outlines or shadows, and the type is large and rounded. */
 
 :root {
   --shell-gap: 14px;
   --now-bar-height: 76px;
-  --leaf-lg: 28px 12px 28px 12px;
-  --leaf-md: 20px 8px 20px 8px;
   --spring-soft: cubic-bezier(0.22, 1.35, 0.36, 1);
 }
 
@@ -21,21 +19,22 @@
   background: transparent;
 }
 
-/* Positioned, so it paints above the fixed ambient stage that shares the shell's stacking context. */
+/* Wanda's rail: on the page itself, no panel behind it. */
 .sidebar {
   position: relative;
   z-index: 1;
   margin-bottom: calc(var(--now-bar-height) + var(--shell-gap) * 2);
-  padding: 22px 14px 16px;
-  background: var(--md-sys-color-surface-container-low);
-  border: 2px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--leaf-lg);
+  padding: 22px 8px 16px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
 }
 
 .sidebar-brand {
   font-size: 22px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  font-variation-settings: 'ROND' 100;
+  letter-spacing: -0.01em;
 }
 
 .sidebar-nav { position: relative; gap: 4px; }
@@ -43,40 +42,42 @@
 .nav-item {
   position: relative;
   z-index: 1;
-  height: 44px;
-  padding: 0 16px;
+  height: 52px;
+  padding: 0 18px;
+  gap: 14px;
   border: none;
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 600;
   transition: color 0.25s ease, background-color 0.2s ease;
 }
 
-.nav-item:hover { background: var(--md-sys-color-surface-container-high); }
+.nav-item:hover { background: var(--md-sys-color-surface-container-high); transform: none; }
+.nav-item svg { width: 22px; height: 22px; }
 
 .nav-item.active,
 .nav-item.active:hover {
   background: transparent;
   border: none;
   box-shadow: none;
-  color: var(--md-sys-color-on-primary-container);
+  color: var(--md-sys-color-on-secondary-container);
   font-weight: 700;
   transform: none;
 }
 
-/* One tonal pill for the whole list, sprung to the active row. */
+/* One tonal pill for the whole list, sprung to the active row: the rail's active indicator. */
 .nav-indicator {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 44px;
+  height: 52px;
   border-radius: var(--radius-pill);
-  background: var(--md-sys-color-primary-container);
-  transform: translateY(calc(var(--nav-index) * 48px));
+  background: var(--md-sys-color-secondary-container);
+  transform: translateY(calc(var(--nav-index) * 56px));
   transition: transform 0.5s var(--spring-soft);
 }
 
-.sidebar-footer { border-top: 2px dashed var(--md-sys-color-outline-variant); padding-top: 14px; }
+.sidebar-footer { border-top: none; padding-top: 14px; }
 
 /* Who is signed in: a label, not a menu. Settings and signing out are pages and buttons of their own. */
 .sidebar-who {
@@ -100,23 +101,24 @@
   justify-content: space-between;
   gap: 16px;
   margin: 0 40px;
-  padding: 28px 0 0;
+  padding: 32px 0 0;
 }
 
+/* Wanda's screen title: a screen's own name, extra bold and rounded. */
 .page-header .page-title {
-  font-size: 1.9rem;
+  font-size: 40px;
   font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  line-height: 1;
+  letter-spacing: -0.5px;
 }
 
 .page-header-actions { display: flex; gap: 8px; }
 
 /* A page's parts, one under another, each under a plain heading. */
-.page-section { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 16px; }
-.page-section + .page-section { margin-top: 14px; }
-.page-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.page-section-title { font-size: 1.15rem; font-weight: 800; }
+.page-section { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.page-section + .page-section { margin-top: 22px; }
+.page-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+.page-section-title { font-size: 22px; line-height: 28px; font-weight: 700; }
 
 .page-content {
   padding: 28px 40px calc(var(--now-bar-height) + 56px);

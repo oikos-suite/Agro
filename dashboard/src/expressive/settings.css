@@ -11,16 +11,15 @@
   align-items: center;
   gap: 6px;
   padding: 24px 16px;
-  border-radius: 28px 12px 28px 12px;
-  background:
-    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent) 0%, transparent 70%),
-    var(--md-sys-color-surface-container);
+  border-radius: var(--radius-xl);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
   text-align: center;
 }
 
 .profile-preview > :first-child { margin-bottom: 8px; }
 .profile-preview-name { font-size: 1.25rem; font-weight: 800; font-variation-settings: var(--round-title); }
-.profile-preview-bio { font-size: 13px; color: var(--md-sys-color-on-surface-variant); overflow-wrap: anywhere; }
+.profile-preview-bio { font-size: 13px; color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 78%, transparent); overflow-wrap: anywhere; }
 
 .profile-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 6px; }
@@ -37,15 +36,16 @@
   align-items: center;
   gap: 12px;
   padding: 14px;
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   background: var(--md-sys-color-surface-container);
-  border: 2px solid transparent;
+  border: none;
   cursor: pointer;
-  transition: background-color 0.25s ease, border-color 0.25s ease;
+  transition: background-color 0.25s ease, border-radius 0.4s var(--m3-spring-fast);
 }
 
-.privacy-tile:hover { border-color: var(--md-sys-color-outline-variant); }
-.privacy-tile.is-on { background: var(--md-sys-color-secondary-container); }
+.privacy-tile:hover { background: var(--md-sys-color-surface-container-high); }
+.privacy-tile.is-on { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); border-radius: var(--radius-xl); }
+.privacy-tile.is-on .privacy-line { color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 78%, transparent); }
 
 .privacy-icon {
   display: grid;

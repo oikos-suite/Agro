@@ -74,8 +74,7 @@
 
 .auth-submit:hover:not(:disabled) {
   background: color-mix(in srgb, var(--md-sys-color-on-primary) 8%, var(--md-sys-color-primary));
-  transform: translateY(-1px);
-  box-shadow: 0 6px 22px color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent);
+  box-shadow: none;
 }
 
 .auth-submit:disabled { opacity: 0.5; cursor: default; }
@@ -87,9 +86,9 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: var(--md-sys-color-surface-container-high);
-  color: var(--text-primary);
-  border: 1px solid var(--border-subtle);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  border: none;
   border-radius: var(--radius-pill);
   font-size: var(--text-base);
   font-weight: 600;
@@ -98,9 +97,7 @@
 }
 
 .auth-secondary:hover {
-  border-color: var(--md-sys-color-primary);
-  background: var(--md-sys-color-surface-container-highest);
-  color: var(--md-sys-color-primary);
+  background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) 8%, var(--md-sys-color-secondary-container));
 }
 
 .auth-divider {
