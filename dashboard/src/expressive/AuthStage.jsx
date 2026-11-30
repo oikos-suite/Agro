@@ -7,7 +7,7 @@ const ORBITERS = [
   { icon: Smartphone, ring: 'inner', at: 0, shape: 'cookie', tone: 'primary' },
   { icon: Speaker, ring: 'inner', at: 180, shape: 'circle', tone: 'pink' },
   { icon: Laptop, ring: 'middle', at: 120, shape: 'clover', tone: 'tertiary' },
-  { icon: Tablet, ring: 'middle', at: 300, shape: 'flower', tone: 'lemon' },
+  { icon: Tablet, ring: 'middle', at: 300, shape: 'flower', tone: 'secondary-solid' },
   { icon: Headphones, ring: 'outer', at: 210, shape: 'sunny', tone: 'secondary' },
 ];
 

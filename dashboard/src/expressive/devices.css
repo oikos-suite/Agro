@@ -1,6 +1,6 @@
 /* ── Devices, sign-ins and share links (tabs/devices, LinksTab) ─────────────────────────────── */
 
-.device-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.device-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 
 .device-tile {
   display: flex;
@@ -8,10 +8,10 @@
   gap: 4px;
   min-height: 200px;
   padding: 20px;
-  border-radius: 28px 12px 28px 12px;
-  background: var(--md-sys-color-surface-container-low);
-  border: 2px solid var(--md-sys-color-outline-variant);
-  transition: transform 0.35s var(--m3-spring-fast), border-color 0.25s ease;
+  border-radius: var(--radius-lg);
+  background: var(--md-sys-color-surface-container);
+  border: none;
+  transition: transform 0.35s var(--m3-spring-fast), border-radius 0.35s var(--m3-spring-fast);
 }
 
 .device-tile-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
@@ -25,7 +25,7 @@
 .device-name { font-size: 1.2rem; font-weight: 800; font-variation-settings: var(--round-title); }
 .device-kind { display: flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--md-sys-color-on-surface-variant); }
 .device-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--md-sys-color-outline); }
-.is-online .device-dot { background: var(--md-sys-color-tertiary); }
+.is-online .device-dot { background: var(--color-listening); }
 
 .device-track {
   display: flex;
@@ -39,52 +39,58 @@
   font-weight: 600;
 }
 
-.device-track svg { flex-shrink: 0; color: var(--md-sys-color-tertiary); }
+.device-track svg { flex-shrink: 0; color: var(--color-listening); }
 .device-track span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
-/* The last tile: add a device. */
-.device-pair { border-style: dashed; background: transparent; justify-content: center; }
+/* The last tile: add a device. An empty slot, so it is drawn by its edge rather than filled. */
+.device-pair { background: transparent; box-shadow: inset 0 0 0 2px var(--md-sys-color-outline-variant); justify-content: center; }
 .device-pair-open { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; height: 100%; justify-content: center; background: none; border: none; color: inherit; }
-.device-pair .device-shape .m3-shape-bg { fill: var(--md-sys-color-secondary-container); }
+.device-pair .device-shape .m3-shape-bg { fill: var(--md-sys-color-tertiary-container); }
+.device-pair .device-shape > :not(.m3-shape-bg) { color: var(--md-sys-color-on-tertiary-container); }
 .device-pair:hover .device-shape .m3-shape-bg { rotate: 90deg; }
 .device-pair-form { display: flex; flex-direction: column; gap: 12px; }
-.device-pair-form input { padding: 11px 14px; border-radius: 16px; border: 2px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface-container-lowest); color: inherit; font: inherit; }
-.device-pair-form input:focus { outline: none; border-color: var(--md-sys-color-primary); }
+.device-pair-form input { padding: 12px 16px; border-radius: var(--radius-md); border: none; background: var(--md-sys-color-surface-container-high); color: inherit; font: inherit; }
+.device-pair-form input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
 .device-pair-buttons { display: flex; gap: 8px; align-items: center; }
 
-.pairing-card { position: relative; flex-direction: row; align-items: center; gap: 28px; flex-wrap: wrap; }
-.pairing-qr { padding: 14px; border-radius: 24px; background: #fff; line-height: 0; }
+.pairing-card { position: relative; flex-direction: row; align-items: center; gap: 28px; flex-wrap: wrap; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); border-radius: var(--radius-xl); }
+.pairing-qr { padding: 14px; border-radius: var(--radius-lg); background: #fff; line-height: 0; }
 .pairing-body { display: flex; flex-direction: column; gap: 12px; flex: 1; min-width: 260px; }
 .pairing-title { font-size: 1.6rem; font-weight: 800; font-variation-settings: var(--round-title); }
 .pairing-close { position: absolute; top: 16px; right: 16px; }
 
 /* ── Sign-ins ────────────────────────────────────────────────────────────────────────────── */
 
-.key-rows, .link-rows { display: flex; flex-direction: column; gap: 4px; list-style: none; }
+.key-rows, .link-rows { display: flex; flex-direction: column; gap: 2px; list-style: none; }
 
+/* Wanda's grouped list: one tonal strip per row, rounded fully only at the group's ends. */
 .key-row, .link-row {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 10px 12px;
-  border-radius: 20px;
+  min-height: 64px;
+  padding: 12px 16px;
+  border-radius: var(--radius-xs);
+  background: var(--md-sys-color-surface-container-high);
   transition: background-color 0.2s ease;
 }
 
-.key-row:hover, .link-row:hover { background: var(--md-sys-color-surface-container); }
+.key-row:first-child, .link-row:first-child { border-top-left-radius: var(--radius-md); border-top-right-radius: var(--radius-md); }
+.key-row:last-child, .link-row:last-child { border-bottom-left-radius: var(--radius-md); border-bottom-right-radius: var(--radius-md); }
+.key-row:hover, .link-row:hover { background: var(--md-sys-color-surface-container-highest); }
 
 .key-icon {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
 }
 
 .key-text, .link-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.key-label, .link-label { font-weight: 700; }
+.key-label, .link-label { font-weight: 600; font-size: 15px; }
 .key-sub, .link-target { font-size: 13px; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ── Share links ─────────────────────────────────────────────────────────────────────────── */
@@ -102,7 +108,7 @@
   white-space: nowrap;
 }
 
-.link-expiry.is-expired { background: color-mix(in srgb, var(--status-error) 14%, transparent); color: var(--status-error); }
+.link-expiry.is-expired { background: var(--status-error-container); color: var(--on-status-error-container); }
 .link-clicks { display: flex; flex-direction: column; align-items: flex-end; min-width: 56px; font-size: 12px; color: var(--md-sys-color-outline); }
 .link-clicks b { font-size: 1.35rem; font-weight: 800; font-variation-settings: var(--round-title); color: var(--md-sys-color-on-surface); line-height: 1.1; }
 .link-actions { display: flex; gap: 6px; }

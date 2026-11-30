@@ -1,5 +1,5 @@
 /* ── Everyone's chart (tabs/PopularTab, tabs/popular) ──────────────────────────────────────────
-   The promo site's Charts page in the dashboard: a podium of three covers cut to M3 Expressive
+   A podium of three covers cut to M3 Expressive
    shapes, then a clean ranked list with covers and movement badges. */
 
 .podium {
@@ -22,17 +22,15 @@
   min-width: 0;
   padding: 24px 18px 22px;
   border-radius: 32px;
-  background: var(--md-sys-color-surface-container-low);
-  border: 2px solid var(--md-sys-color-outline-variant);
-  transition: transform 0.35s var(--m3-spring-fast), border-color 0.25s ease;
+  background: var(--md-sys-color-surface-container);
+  border: none;
+  transition: transform 0.35s var(--m3-spring-fast);
 }
 
 .podium-1 {
   padding-top: 34px;
-  background:
-    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent) 0%, transparent 70%),
-    var(--md-sys-color-surface-container);
-  border-color: color-mix(in srgb, var(--md-sys-color-primary) 50%, transparent);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
 }
 
 .podium-art { position: relative; width: 72%; max-width: 210px; margin-bottom: 16px; }
@@ -50,7 +48,7 @@
   height: 44px;
   border-radius: 50%;
   background: var(--md-sys-color-surface-container-highest);
-  border: 3px solid var(--md-sys-color-surface-container-low);
+  border: 3px solid var(--md-sys-color-surface-container);
   font-size: 19px;
   font-weight: 800;
   color: var(--md-sys-color-on-surface);
@@ -60,9 +58,9 @@
   width: 54px;
   height: 54px;
   font-size: 24px;
-  background: var(--md-sys-color-lemon);
-  color: var(--md-sys-color-on-lemon);
-  border-color: var(--md-sys-color-surface-container);
+  background: var(--md-sys-color-tertiary);
+  color: var(--md-sys-color-on-tertiary);
+  border-color: var(--md-sys-color-primary-container);
 }
 
 .podium-title {
@@ -128,9 +126,9 @@
   font-weight: 800;
 }
 
-.move-new { background: var(--md-sys-color-lemon); color: var(--md-sys-color-on-lemon); text-transform: uppercase; letter-spacing: 0.04em; }
-.move-up { background: color-mix(in srgb, var(--md-sys-color-tertiary) 16%, transparent); color: var(--md-sys-color-tertiary); }
-.move-down { background: color-mix(in srgb, var(--status-error) 14%, transparent); color: var(--status-error); }
+.move-new { background: var(--md-sys-color-tertiary); color: var(--md-sys-color-on-tertiary); text-transform: uppercase; letter-spacing: 0.04em; }
+.move-up { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.move-down { background: var(--status-error-container); color: var(--on-status-error-container); }
 .move-same { color: var(--md-sys-color-outline); }
 
 @media (max-width: 860px) {

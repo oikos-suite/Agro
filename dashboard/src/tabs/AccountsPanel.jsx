@@ -119,7 +119,7 @@ export default function AccountsPanel({ me, onUnauthorized }) {
               <span className="person-chips">
                 {account.role === 'admin' && <span className="chip chip-primary">Admin</span>}
                 {suspended && <span className="chip chip-error">Suspended</span>}
-                {account.state === 'pending' && <span className="chip chip-lemon">Pending</span>}
+                {account.state === 'pending' && <span className="chip chip-pending">Pending</span>}
                 {isSelf && <span className="chip">You</span>}
               </span>
               <span className="person-quota"><HardDrive size={13} />{describeQuota(account)}</span>
