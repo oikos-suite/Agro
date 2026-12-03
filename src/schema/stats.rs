@@ -1,7 +1,12 @@
 //! Listening stats and the yearly recap.
 
 use crate::db::Db;
+use crate::stats_wrapped::highlights::{ArtistHighlight, ReplayPlay, TrackHighlight};
 use async_graphql::{Context, Object, SimpleObject};
+
+/// The length of a recap's top lists when the client does not say, and the most it may ask for.
+const DEFAULT_TOP_N: i32 = 10;
+const MAX_TOP_N: i32 = 50;
 
 /// A named total: an artist, an album, a genre, a device.
 #[derive(SimpleObject, Clone)]
@@ -91,6 +96,19 @@ pub struct AgroWrappedPayload {
     pub by_device: Vec<StatEntry>,
     pub first_play: Option<String>,
     pub last_play: Option<String>,
+    /// The year's very first song. See [`crate::stats_wrapped::highlights`] for this and below.
+    pub first_track: Option<ReplayPlay>,
+    /// The top artists, up to five, as trading cards.
+    pub artist_highlights: Vec<ArtistHighlight>,
+    /// Every track in `topTracks`, in the same order, with minutes, discovery and streak.
+    pub track_highlights: Vec<TrackHighlight>,
+    /// Distinct tracks and albums in the period.
+    pub total_tracks: i64,
+    pub total_albums: i64,
+    /// The most-played artist of each month, January first; null for a silent month.
+    pub top_artist_by_month: Vec<Option<String>>,
+    /// Percentage of active days on which the number one artist was also the day's number one.
+    pub top_artist_day_share: Option<i32>,
 }
 
 #[derive(Default)]
@@ -140,6 +158,9 @@ impl StatsQuery {
     /// the argument existed, so an older client keeps the answer it used to get. A recap that omits
     /// it buckets by UTC hours and days — see [`crate::stats_wrapped`] for why that is wrong for
     /// everyone who does not live on the meridian.
+    ///
+    /// `top_n` sets the length of the top lists, ten by default and at most fifty, for the
+    /// receipt that lists a top twenty.
     async fn agro_wrapped(
         &self,
         ctx: &Context<'_>,
@@ -147,6 +168,7 @@ impl StatsQuery {
         year: i32,
         month: Option<i32>,
         utc_offset_minutes: Option<i32>,
+        top_n: Option<i32>,
     ) -> async_graphql::Result<AgroWrappedPayload> {
         // The stored name, for the same reason as in `listening_stats`.
         let subject = crate::schema_social::require_visible(
@@ -159,7 +181,16 @@ impl StatsQuery {
         let zone = crate::stats_wrapped::listener_zone(utc_offset_minutes.unwrap_or(0))
             .map_err(async_graphql::Error::new)?;
         let rows = db.scrobble_rows(&subject.username, None, None)?;
-        let wrapped = crate::stats_wrapped::compute_wrapped(&rows, year, month, 10, zone);
+        let top_n = top_n.unwrap_or(DEFAULT_TOP_N).clamp(1, MAX_TOP_N) as usize;
+        let wrapped = crate::stats_wrapped::compute_wrapped(&rows, year, month, top_n, zone);
+        let highlights = crate::stats_wrapped::highlights::compute_highlights(
+            &rows,
+            year,
+            month,
+            zone,
+            &wrapped.top_artists,
+            &wrapped.top_tracks,
+        );
         Ok(AgroWrappedPayload {
             year: wrapped.year,
             month: wrapped.month,
@@ -180,6 +211,13 @@ impl StatsQuery {
             by_device: to_entries(wrapped.by_device),
             first_play: wrapped.first_play,
             last_play: wrapped.last_play,
+            first_track: highlights.first_track,
+            artist_highlights: highlights.artists,
+            track_highlights: highlights.tracks,
+            total_tracks: highlights.total_tracks,
+            total_albums: highlights.total_albums,
+            top_artist_by_month: highlights.top_artist_by_month,
+            top_artist_day_share: highlights.top_artist_day_share,
         })
     }
 }
