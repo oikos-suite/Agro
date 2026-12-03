@@ -61,6 +61,10 @@ pub fn server_capabilities() -> Vec<String> {
         // any other failure. Servers between 22 September 2026 and this name have Replay but do not
         // say so, so a client should read its absence as an explanation, not as a reason to skip.
         "replay.wrapped".to_string(),
+        // `agroWrapped(topN:)` and its highlights (`firstTrack`, `artistHighlights`,
+        // `trackHighlights`, `totalTracks`, `totalAlbums`, `topArtistByMonth`,
+        // `topArtistDayShare`). A client asks for them only where this is advertised.
+        "replay.highlights".to_string(),
     ]
 }
 
