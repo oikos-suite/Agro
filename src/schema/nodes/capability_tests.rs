@@ -12,6 +12,7 @@ fn every_advertised_capability_is_still_advertised() {
         "vault.backups",
         "vault.keyEnvelope",
         "replay.wrapped",
+        "replay.highlights",
     ] {
         assert!(
             advertised.iter().any(|c| c == name),

@@ -102,6 +102,31 @@ type AgroWrappedPayload {
 	byDevice: [StatEntry!]!
 	firstPlay: String
 	lastPlay: String
+	"""
+	The year's very first song. See [`crate::stats_wrapped::highlights`] for this and below.
+	"""
+	firstTrack: ReplayPlay
+	"""
+	The top artists, up to five, as trading cards.
+	"""
+	artistHighlights: [ArtistHighlight!]!
+	"""
+	Every track in `topTracks`, in the same order, with minutes, discovery and streak.
+	"""
+	trackHighlights: [TrackHighlight!]!
+	"""
+	Distinct tracks and albums in the period.
+	"""
+	totalTracks: Int!
+	totalAlbums: Int!
+	"""
+	The most-played artist of each month, January first; null for a silent month.
+	"""
+	topArtistByMonth: [String]!
+	"""
+	Percentage of active days on which the number one artist was also the day's number one.
+	"""
+	topArtistDayShare: Int
 }
 
 type AnthemPayload {
@@ -137,6 +162,27 @@ The one time a token is returned. Shown once, at creation.
 type AppPasswordCreated {
 	label: String!
 	token: String!
+}
+
+"""
+One of the top artists, as much as a trading card shows.
+"""
+type ArtistHighlight {
+	name: String!
+	plays: Int!
+	minutes: Int!
+	"""
+	The artist's first play of the period, RFC3339.
+	"""
+	firstPlay: String!
+	"""
+	The artist's most-played track in the period.
+	"""
+	topTrack: String!
+	"""
+	The month (1–12) with the most plays of this artist.
+	"""
+	peakMonth: Int!
 }
 
 """
@@ -1919,8 +1965,11 @@ type Query {
 	the argument existed, so an older client keeps the answer it used to get. A recap that omits
 	it buckets by UTC hours and days — see [`crate::stats_wrapped`] for why that is wrong for
 	everyone who does not live on the meridian.
+	
+	`top_n` sets the length of the top lists, ten by default and at most fifty, for the
+	receipt that lists a top twenty.
 	"""
-	agroWrapped(userId: String!, year: Int!, month: Int, utcOffsetMinutes: Int): AgroWrappedPayload!
+	agroWrapped(userId: String!, year: Int!, month: Int, utcOffsetMinutes: Int, topN: Int): AgroWrappedPayload!
 	"""
 	Tracks another of this account's devices holds that this one does not.
 	
@@ -2261,6 +2310,19 @@ type ReplayChartStanding {
 }
 
 """
+One play, for the card that opens the story on it.
+"""
+type ReplayPlay {
+	title: String!
+	artist: String!
+	album: String
+	"""
+	RFC3339, in the offset the device reported it in.
+	"""
+	playedAt: String!
+}
+
+"""
 One play a client is reporting.
 """
 input ScrobbleInput {
@@ -2532,6 +2594,25 @@ type TotpStatus {
 	False when the server has no `AGRO_SECRET_KEY`, so enrolment cannot be offered at all.
 	"""
 	isAvailable: Boolean!
+}
+
+"""
+One of the top tracks, for the number one's story and the receipt.
+"""
+type TrackHighlight {
+	title: String!
+	artist: String!
+	plays: Int!
+	minutes: Int!
+	"""
+	The very first play of this track in the whole history, not only this period: when it was
+	discovered. RFC3339.
+	"""
+	discovered: String!
+	"""
+	The longest run of consecutive days this track was played on, within the period.
+	"""
+	longestStreakDays: Int!
 }
 
 type TrendsetterPayload {
