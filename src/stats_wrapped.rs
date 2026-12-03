@@ -251,5 +251,7 @@ pub fn year_bounds(year: i32, zone: FixedOffset) -> Option<(String, String)> {
     Some((start.to_rfc3339(), end.to_rfc3339()))
 }
 
+pub mod highlights;
+
 #[cfg(test)]
 mod tests;
