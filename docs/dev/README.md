@@ -14,7 +14,8 @@ docs/dev/
 │   ├── overview.md              # Subsystems, embedded dashboard, SQLite storage & Axum routes
 │   ├── security-and-vault.md    # Zero-knowledge settings vault, Argon2id, sealed presence
 │   ├── boundary-contracts.md    # Boundary test suites (guest & social) and authorization laws
-│   └── wanda-parity.md          # Track normalization (src/norm.rs) parity with Wanda
+│   ├── wanda-parity.md          # Track normalization (src/norm.rs) parity with Wanda
+│   └── metadata-editor.md       # Editing tags, covers and names in the library folder
 └── tools/
     └── commands-and-testing.md  # Dashboard build (npm), cargo build, test, and clippy gates
 ```

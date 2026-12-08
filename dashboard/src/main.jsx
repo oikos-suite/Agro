@@ -26,6 +26,7 @@ import './expressive/social.css'
 import './expressive/settings.css'
 import './expressive/admin.css'
 import './expressive/library.css'
+import './edit/edit.css'
 import './expressive/auth.css'
 import './expressive/phone.css'
 
