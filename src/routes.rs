@@ -81,6 +81,23 @@ pub fn build(state: AppState, schema: AgroSchema) -> Router {
             axum::routing::any(proxy::proxy_handler).layer(gated(Feature::PrivacyProxy)),
         )
         .route("/api/v1/oidc/link", get(oidc::start_link))
+        // The metadata editor. Signed in to Agro is not enough: everything past `status` and
+        // `unlock` also wants a grant from signing in to the music server. See `edit`.
+        .route("/api/v1/edit/status", get(edit::edit_status))
+        .route("/api/v1/edit/unlock", post(edit::unlock))
+        .route("/api/v1/edit/lock", post(edit::lock))
+        .route("/api/v1/edit/folder", get(edit::list_folder))
+        .route("/api/v1/edit/preview", post(edit::preview_batch))
+        .route(
+            "/api/v1/edit/batches",
+            get(edit::list_batches).post(edit::apply_batch),
+        )
+        .route("/api/v1/edit/batches/{id}", get(edit::batch_changes))
+        .route("/api/v1/edit/batches/{id}/undo", post(edit::undo_batch))
+        .route(
+            "/api/v1/edit/cover",
+            put(edit::put_cover).layer(DefaultBodyLimit::max(edit::MAX_COVER_BYTES)),
+        )
         .layer(axum::middleware::from_fn_with_state(
             state.clone(),
             auth::require_token,

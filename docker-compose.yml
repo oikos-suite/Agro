@@ -10,10 +10,15 @@ services:
       - AGRO_PUBLIC_URL=https://agro.example.com
       - AGRO_LIBRARY_ROOT=/srv/music
       - AGRO_SIGNUP=approval
+      # The metadata editor: the music server that scans /srv/music. Editing also needs the
+      # library mounted read-write below, and works best with AGRO_ARCHIVE_HOOK set to a rescan.
+      # - AGRO_SUBSONIC_URL=http://navidrome:4533
+      # - AGRO_SUBSONIC_NAME=Navidrome
       # - AGRO_SECRET_KEY=change_this_to_a_secure_random_string_for_totp
       # - AGRO_ALLOWED_ORIGIN=https://agro.example.com
     volumes:
       - agro_data:/opt/agro/data
+      # Read-only unless you use uploads or the metadata editor, which write here.
       - /path/to/your/music:/srv/music:ro
     security_opt:
       - no-new-privileges:true
