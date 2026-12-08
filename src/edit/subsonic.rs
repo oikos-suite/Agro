@@ -20,8 +20,11 @@ pub enum VerifyError {
 }
 
 /// `t` and `s` for token authentication: md5(password + salt), and the salt.
+///
+/// MD5 here is the protocol's, not a choice: it is the only token scheme Subsonic servers accept,
+/// the alternative being the password itself on the query string. Nothing relies on it as a hash.
 pub fn token_for(password: &str, salt: &str) -> String {
-    let mut hasher = Md5::new();
+    let mut hasher = Md5::new(); // NOSONAR: Subsonic token authentication is defined as md5(password + salt).
     hasher.update(password.as_bytes());
     hasher.update(salt.as_bytes());
     hex::encode(hasher.finalize())

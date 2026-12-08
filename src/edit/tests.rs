@@ -1,9 +1,19 @@
 //! The editor's tests: the pieces on their own, then whole batches against a real folder.
 
 mod flow;
+mod handlers;
 mod pieces;
 
+use super::target::EditTarget;
+use super::{EditState, GRANT_HEADER};
+use crate::auth::AuthedUser;
+use crate::db_identity::{AccountState, Role};
+use crate::AppState;
+use axum::http::HeaderMap;
+use axum::response::Response;
+use axum::Extension;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 /// A fresh, empty library root under the system temp folder.
 fn library(name: &str) -> PathBuf {
@@ -63,4 +73,46 @@ fn jpeg(fill: u8) -> Vec<u8> {
     bytes.resize(64, fill);
     bytes.extend_from_slice(&[0xFF, 0xD9]);
     bytes
+}
+
+/// An `AppState` editing `root`, with `kim` holding a live grant.
+fn editor(root: &Path) -> (AppState, Extension<AuthedUser>, HeaderMap) {
+    let db = crate::db::Db::new_in_memory().unwrap();
+    let account = db
+        .create_account("kim", "kim-pass", Role::Admin, AccountState::Active)
+        .unwrap();
+    let mut state = crate::login::tests::test_state(db);
+    state.storage.library_root = Some(root.to_path_buf());
+    state.storage.archive_hook = Some("true".to_string());
+    let target = EditTarget::parse("http://navidrome.invalid:4533", Some("Home")).unwrap();
+    state.edit = Arc::new(EditState::new(Some(target)));
+    let grant = state.edit.grants.issue("kim", "admin");
+    let mut headers = HeaderMap::new();
+    headers.insert(GRANT_HEADER, grant.parse().unwrap());
+    let user = AuthedUser {
+        account,
+        device_label: String::new(),
+        token_hash: String::new(),
+    };
+    (state, Extension(user), headers)
+}
+
+async fn body(response: Response) -> serde_json::Value {
+    let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+        .await
+        .unwrap();
+    serde_json::from_slice(&bytes).unwrap()
+}
+
+/// Waits for the batch to leave `applying`/`undoing`, as the background task finishes it.
+async fn settled(state: &AppState, id: &str) -> String {
+    for _ in 0..200 {
+        let rows = state.db.edit_batches(10).unwrap();
+        let row = rows.iter().find(|r| r.id == id).unwrap();
+        if !matches!(row.state.as_str(), "applying" | "undoing") {
+            return row.state.clone();
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    panic!("batch {id} never finished");
 }
