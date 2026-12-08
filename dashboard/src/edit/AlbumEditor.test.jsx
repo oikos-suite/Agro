@@ -36,9 +36,9 @@ function server(state) {
     if (path === '/api/v1/edit/preview') {
       return json(200, { changes: [{ kind: 'tags', path: 'in/b.flac', before: tags('salt glass', 2), after: tags('Salt Glass', 2) }] });
     }
-    if (path === '/api/v1/edit/batches' && method === 'POST') return json(202, { batchId: 'b1' });
-    if (path === '/api/v1/edit/batches') return json(200, [{ id: 'b1', state: 'applied', undoable: true }]);
-    if (path === '/api/v1/edit/batches/b1') {
+    if (path === '/api/v1/edit/batches' && method === 'POST') return json(202, { batchId: '0b5c3f1e-7a2d-4c1b-9e8f-1a2b3c4d5e6f' });
+    if (path === '/api/v1/edit/batches') return json(200, [{ id: '0b5c3f1e-7a2d-4c1b-9e8f-1a2b3c4d5e6f', state: 'applied', undoable: true }]);
+    if (path === '/api/v1/edit/batches/0b5c3f1e-7a2d-4c1b-9e8f-1a2b3c4d5e6f') {
       return json(200, [{ change: { kind: 'tags', path: 'in/b.flac', before: {}, after: {} }, done: true }]);
     }
     return json(404, { error: 'not found' });
