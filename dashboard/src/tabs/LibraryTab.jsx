@@ -37,7 +37,10 @@ export default function LibraryTab({ username, isAdmin, devices, onUnauthorized 
     return <PlaylistDetail key={route.id} id={route.id} me={username} onBack={back} onUnauthorized={onUnauthorized} />;
   }
   if (route.page === 'album') {
-    return <AlbumDetail key={route.id} id={route.id} username={username} onBack={back} onUnauthorized={onUnauthorized} />;
+    return (
+      <AlbumDetail key={route.id} id={route.id} username={username} onBack={back}
+        onOpen={(next) => go('album', next)} onUnauthorized={onUnauthorized} />
+    );
   }
   if (route.page === 'browse') {
     return (

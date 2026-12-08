@@ -146,6 +146,20 @@ impl Db {
         .collect()
     }
 
+    /// Where an album's archived files are, as `libraryAlbum` names the album: album artist (or
+    /// artist), then album. Paths are relative to the library root.
+    pub fn album_archived_paths(&self, album_artist: &str, album: &str) -> Result<Vec<String>> {
+        let conn = self.read();
+        let mut stmt = conn.prepare(
+            "SELECT archived_path FROM library_tracks
+              WHERE archived_path IS NOT NULL
+                AND COALESCE(album_artist, artist) = ?1 AND COALESCE(album, '') = ?2
+              ORDER BY archived_path",
+        )?;
+        let rows = stmt.query_map(params![album_artist, album], |row| row.get(0))?;
+        rows.collect()
+    }
+
     /// Keeps the upload index pointing at a file the editor moved.
     pub fn move_archived_path(&self, from: &str, to: &str) -> Result<()> {
         self.conn.lock_recover().execute(

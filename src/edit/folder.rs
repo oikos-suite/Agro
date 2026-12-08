@@ -114,3 +114,64 @@ fn listing(root: &Path, folder: &str) -> Result<FolderListing, String> {
         others: listing.others,
     })
 }
+
+#[derive(Deserialize, utoipa::IntoParams)]
+pub struct LocateQuery {
+    /// The album's id as `libraryAlbum` gives it: album artist, U+0001, album.
+    pub album: String,
+}
+
+#[derive(Serialize, utoipa::ToSchema)]
+pub struct AlbumFolders {
+    /// Folders holding the album's archived tracks, most tracks first. Empty when none of its
+    /// tracks are in the library folder.
+    pub folders: Vec<String>,
+}
+
+/// The library folders an album's archived tracks are in, for the album page to open in the
+/// editor. Behind the grant, like the listing: it spells out where files are.
+#[utoipa::path(
+    get,
+    path = "/api/v1/edit/locate",
+    tag = "edit",
+    security(("bearer_token" = [])),
+    params(LocateQuery, ("x-agro-edit-grant" = String, Header, description = "Grant from /api/v1/edit/unlock")),
+    responses(
+        (status = 200, description = "The album's folders", body = AlbumFolders),
+        (status = 403, description = "Editing is locked", body = crate::openapi::ApiError),
+    ),
+)]
+pub async fn locate_album(
+    State(state): State<AppState>,
+    user: axum::Extension<AuthedUser>,
+    headers: HeaderMap,
+    Query(query): Query<LocateQuery>,
+) -> Result<Json<AlbumFolders>, Refusal> {
+    library_root(&state)?;
+    require_grant(&state, &headers, &user)?;
+    let Some((album_artist, album)) = query.album.split_once('\u{1}') else {
+        return Err(refuse(
+            StatusCode::BAD_REQUEST,
+            "EDIT_INVALID",
+            "not an album id",
+        ));
+    };
+    let paths = state
+        .db
+        .album_archived_paths(album_artist, album)
+        .map_err(|e| failed(&format!("the library index could not be read: {e}")))?;
+    Ok(Json(AlbumFolders {
+        folders: folders_by_count(&paths),
+    }))
+}
+
+/// The distinct parent folders of `paths`, the one holding most of them first.
+fn folders_by_count(paths: &[String]) -> Vec<String> {
+    let mut counts: std::collections::BTreeMap<String, usize> = Default::default();
+    for path in paths {
+        *counts.entry(super::change::parent_of(path)).or_default() += 1;
+    }
+    let mut folders: Vec<(String, usize)> = counts.into_iter().collect();
+    folders.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    folders.into_iter().map(|(folder, _)| folder).collect()
+}

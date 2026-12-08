@@ -2,6 +2,7 @@
 
 mod flow;
 mod handlers;
+mod locate;
 mod pieces;
 
 use super::target::EditTarget;
