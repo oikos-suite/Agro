@@ -74,8 +74,19 @@ export const locateAlbum = (albumId) => call(`/api/v1/edit/locate?${query({ albu
 export const previewBatch = (request) => call('/api/v1/edit/preview', { method: 'POST', json: request });
 export const applyBatch = (request) => call('/api/v1/edit/batches', { method: 'POST', json: request });
 export const listBatches = () => call('/api/v1/edit/batches');
-export const batchChanges = (id) => call(`/api/v1/edit/batches/${encodeURIComponent(id)}`);
-export const undoBatch = (id) => call(`/api/v1/edit/batches/${encodeURIComponent(id)}/undo`, { method: 'POST' });
+
+/** Batch ids are UUIDs the server made; anything else is refused before it can reach a URL. */
+const BATCH_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+function batchPath(id) {
+  if (typeof id !== 'string' || !BATCH_ID.test(id)) {
+    throw new EditError(0, 'EDIT_BAD_BATCH', 'The server sent a batch id that is not a UUID.');
+  }
+  return `/api/v1/edit/batches/${id}`;
+}
+
+export const batchChanges = async (id) => call(batchPath(id));
+export const undoBatch = async (id) => call(`${batchPath(id)}/undo`, { method: 'POST' });
 
 export const putCover = (folder, file) =>
   call(`/api/v1/edit/cover?${query({ folder })}`, { method: 'PUT', body: file, contentType: file.type });
