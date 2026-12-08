@@ -20,6 +20,7 @@ mod db_blend;
 mod db_blend_refresh;
 mod db_catalog;
 mod db_drops;
+mod db_edits;
 mod db_feed;
 mod db_identity;
 mod db_jam;
@@ -38,6 +39,7 @@ mod db_short_link_preview;
 mod db_short_links;
 mod db_social;
 mod db_vault;
+mod edit;
 mod embedded_dashboard;
 mod feature_toggle_tests;
 mod features;
@@ -144,6 +146,8 @@ pub struct AppState {
     pub popular_rate_limiter: Arc<rate_limit::FixedWindow>,
     /// SSO sign-ins waiting for the browser to come back. See [`oidc::FlowStore`].
     pub oidc_flows: Arc<oidc::FlowStore>,
+    /// The metadata editor: its music server, live grants and write lock. See [`edit`].
+    pub edit: Arc<edit::EditState>,
 }
 
 #[tokio::main]
@@ -209,6 +213,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         rate_limiter: Arc::new(login::RateLimiter::new()),
         popular_rate_limiter: Arc::new(rate_limit::FixedWindow::new()),
         oidc_flows: Arc::new(oidc::FlowStore::new()),
+        edit: edit::EditState::from_env(),
     };
 
     // A one-shot pass rather than something that runs at every boot: cover extraction only happens
