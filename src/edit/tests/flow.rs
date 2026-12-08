@@ -2,19 +2,14 @@
 
 use super::super::change::Change;
 use super::super::plan::{plan, EditRequest, FileEdit};
-use super::super::target::EditTarget;
-use super::super::{steps, tags, EditState, TagPatch, GRANT_HEADER};
+use super::super::{steps, tags, TagPatch};
 use super::*;
-use crate::auth::AuthedUser;
-use crate::db_identity::{AccountState, Role};
-use crate::AppState;
 use axum::extract::{Path as AxumPath, State};
 use axum::http::{HeaderMap, StatusCode};
-use axum::response::{IntoResponse, Response};
-use axum::{Extension, Json};
-use std::sync::Arc;
+use axum::response::IntoResponse;
+use axum::Json;
 
-fn retitle(path: &str, title: &str) -> FileEdit {
+pub(super) fn retitle(path: &str, title: &str) -> FileEdit {
     FileEdit {
         path: path.to_string(),
         tags: TagPatch {
@@ -25,7 +20,7 @@ fn retitle(path: &str, title: &str) -> FileEdit {
 }
 
 /// An album filed by hand, with lyrics and a folder cover beside it.
-fn messy_album(root: &std::path::Path) {
+pub(super) fn messy_album(root: &std::path::Path) {
     track(
         root,
         "incoming/one.wav",
@@ -116,48 +111,6 @@ fn a_file_changed_since_the_plan_is_refused_rather_than_overwritten() {
     let changes = plan(&root, &request).unwrap();
     tags::write(&root.join("x.wav"), &values("Artist", "Album", "Theirs", 1)).unwrap();
     assert!(steps::apply(&root, &changes[0]).is_err());
-}
-
-/// An `AppState` editing `root`, with `kim` holding a live grant.
-fn editor(root: &std::path::Path) -> (AppState, Extension<AuthedUser>, HeaderMap) {
-    let db = crate::db::Db::new_in_memory().unwrap();
-    let account = db
-        .create_account("kim", "kim-pass", Role::Admin, AccountState::Active)
-        .unwrap();
-    let mut state = crate::login::tests::test_state(db);
-    state.storage.library_root = Some(root.to_path_buf());
-    state.storage.archive_hook = Some("true".to_string());
-    let target = EditTarget::parse("http://navidrome.invalid:4533", Some("Home")).unwrap();
-    state.edit = Arc::new(EditState::new(Some(target)));
-    let grant = state.edit.grants.issue("kim", "admin");
-    let mut headers = HeaderMap::new();
-    headers.insert(GRANT_HEADER, grant.parse().unwrap());
-    let user = AuthedUser {
-        account,
-        device_label: String::new(),
-        token_hash: String::new(),
-    };
-    (state, Extension(user), headers)
-}
-
-async fn body(response: Response) -> serde_json::Value {
-    let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
-        .await
-        .unwrap();
-    serde_json::from_slice(&bytes).unwrap()
-}
-
-/// Waits for the batch to leave `applying`/`undoing`, as the background task finishes it.
-async fn settled(state: &AppState, id: &str) -> String {
-    for _ in 0..200 {
-        let rows = state.db.edit_batches(10).unwrap();
-        let row = rows.iter().find(|r| r.id == id).unwrap();
-        if !matches!(row.state.as_str(), "applying" | "undoing") {
-            return row.state.clone();
-        }
-        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
-    }
-    panic!("batch {id} never finished");
 }
 
 #[tokio::test]

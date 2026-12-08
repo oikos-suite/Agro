@@ -95,6 +95,7 @@ impl EditState {
 
 /// A refused request: its status, a stable code the dashboard can branch on, and a sentence for
 /// the person reading it.
+#[derive(Debug)]
 pub struct Refusal {
     status: StatusCode,
     code: &'static str,
