@@ -87,6 +87,7 @@ pub fn build(state: AppState, schema: AgroSchema) -> Router {
         .route("/api/v1/edit/unlock", post(edit::unlock))
         .route("/api/v1/edit/lock", post(edit::lock))
         .route("/api/v1/edit/folder", get(edit::list_folder))
+        .route("/api/v1/edit/locate", get(edit::locate_album))
         .route("/api/v1/edit/preview", post(edit::preview_batch))
         .route(
             "/api/v1/edit/batches",

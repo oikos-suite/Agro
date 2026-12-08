@@ -49,7 +49,10 @@ mod unlock;
 pub use apply::{__path_apply_batch, __path_preview_batch, apply_batch, preview_batch, Preview};
 pub use change::{Change, SetAside};
 pub use cover::{__path_put_cover, put_cover};
-pub use folder::{__path_list_folder, list_folder, FolderListing, TrackEntry};
+pub use folder::{
+    __path_list_folder, __path_locate_album, list_folder, locate_album, AlbumFolders,
+    FolderListing, TrackEntry,
+};
 pub use pictures::MAX_COVER_BYTES;
 pub use plan::{EditRequest, FileEdit};
 pub use tags::{TagPatch, TagValues};
