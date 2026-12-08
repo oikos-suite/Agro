@@ -114,4 +114,28 @@ pub(super) const ENTRIES: &[&str] = &[
     // chose to put on a public link, never anything about whoever opens it — see `listen::preview`.
     "ALTER TABLE short_links ADD COLUMN title TEXT;
      ALTER TABLE short_links ADD COLUMN subtitle TEXT;",
+    // 56 — the metadata editor's journal. See `edit` and `db_edits`.
+    //
+    // A batch is one request: who asked, which music-server account they proved they administer,
+    // and how it went. Its changes are kept in the order they run, each as the JSON of an
+    // `edit::Change`, which holds both sides so the batch can be undone. `done` is whether the
+    // change is currently in effect, so a batch that stopped halfway undoes only what it did.
+    "CREATE TABLE IF NOT EXISTS edit_batches (
+         id           TEXT PRIMARY KEY,
+         account      TEXT NOT NULL,
+         server_user  TEXT NOT NULL,
+         label        TEXT,
+         created_at   INTEGER NOT NULL,
+         state        TEXT NOT NULL,
+         note         TEXT
+     );
+     CREATE INDEX IF NOT EXISTS idx_edit_batches_created ON edit_batches(created_at);
+     CREATE TABLE IF NOT EXISTS edit_changes (
+         batch_id     TEXT NOT NULL,
+         seq          INTEGER NOT NULL,
+         change_json  TEXT NOT NULL,
+         done         INTEGER NOT NULL DEFAULT 0,
+         PRIMARY KEY (batch_id, seq),
+         FOREIGN KEY (batch_id) REFERENCES edit_batches(id) ON DELETE CASCADE
+     );",
 ];

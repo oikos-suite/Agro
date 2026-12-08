@@ -49,6 +49,17 @@ use utoipa::{Modify, OpenApi, ToSchema};
         crate::share::share_handler,
         crate::listen::listen_handler,
         crate::popular::popular_handler,
+        crate::edit::edit_status,
+        crate::edit::unlock,
+        crate::edit::lock,
+        crate::edit::list_folder,
+        crate::edit::locate_album,
+        crate::edit::preview_batch,
+        crate::edit::apply_batch,
+        crate::edit::list_batches,
+        crate::edit::batch_changes,
+        crate::edit::undo_batch,
+        crate::edit::put_cover,
     ),
     components(schemas(
         crate::login::LoginBody,
@@ -63,6 +74,22 @@ use utoipa::{Modify, OpenApi, ToSchema};
         crate::relay::OpenRelayResponse,
         crate::popular::PopularResponse,
         crate::popular::PopularTrackJson,
+        crate::edit::EditStatus,
+        crate::edit::UnlockBody,
+        crate::edit::Unlocked,
+        crate::edit::FolderListing,
+        crate::edit::AlbumFolders,
+        crate::edit::TrackEntry,
+        crate::edit::TagValues,
+        crate::edit::TagPatch,
+        crate::edit::EditRequest,
+        crate::edit::FileEdit,
+        crate::edit::Preview,
+        crate::edit::Change,
+        crate::edit::SetAside,
+        crate::edit::BatchStarted,
+        crate::edit::BatchSummary,
+        crate::edit::JournaledChange,
         ApiError,
     )),
     tags(
@@ -81,6 +108,10 @@ use utoipa::{Modify, OpenApi, ToSchema};
         (name = "popular", description = "Public, unauthenticated fleet-wide chart data — the same \
                                            no-auth precedent as \"sharing\", for a logged-out \
                                            caller such as the docs site's Charts page."),
+        (name = "edit", description = "The metadata editor: tags, covers and file names in the \
+                                        library folder the music server scans. Unlocked by \
+                                        signing in to that server with an admin account; see \
+                                        docs/dev/architecture/metadata-editor.md."),
         (name = "proxy", description = "Outbound passthrough proxy to a small allow-list of \
                                          metadata/lyrics hosts, so the browser never talks to them \
                                          directly."),

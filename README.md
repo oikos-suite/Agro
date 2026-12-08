@@ -231,7 +231,9 @@ The listener always binds `0.0.0.0`. The database path is **relative** (`agro_da
 | `AGRO_SPOOL_ROOT` | Staging for in-flight uploads and peer transfers. Default `./spool`. |
 | `AGRO_SPOOL_MAX_BYTES` | Spool budget, oldest evicted first. Default 2 GiB. |
 | `AGRO_SPOOL_TTL_HOURS` | How long a spooled file waits to be collected. Default 72 h. |
-| `AGRO_ARCHIVE_HOOK` | Shell command run after a file is filed. Paths arrive via env, not argv. |
+| `AGRO_ARCHIVE_HOOK` | Shell command run after a file is filed, and between the steps of a metadata edit. Paths arrive via env, not argv. |
+| `AGRO_SUBSONIC_URL` | The Subsonic-compatible server (Navidrome, Gonic…) that scans `AGRO_LIBRARY_ROOT`. Turns on the metadata editor, which is unlocked by signing in to that server with an admin account. Unset = editor off. |
+| `AGRO_SUBSONIC_NAME` | The name the dashboard shows for that server. Default: its host name. |
 | `AGRO_SCROBBLE_RETENTION_DAYS` | Delete listening history older than this. Default: kept forever. |
 | `AGRO_AUDIT_RETENTION_DAYS` | Delete security events older than this. Default `180`. |
 
@@ -239,6 +241,8 @@ The listener always binds `0.0.0.0`. The database path is **relative** (`agro_da
 ```ini
 Environment=AGRO_ARCHIVE_HOOK=docker exec -u www-data nextcloud php occ files:scan --path="alpha/files/Music"
 ```
+The metadata editor writes tags, covers and file names in `AGRO_LIBRARY_ROOT` (mounted read-write), then runs the hook so the server rescans. For renames and tag changes in one batch the hook must wait for the scan to finish; see [the editor's notes](docs/dev/architecture/metadata-editor.md#the-rescan-hook).
+
 Archived files are created `0664`, so a setgid library shared with another service stays writable by both.
 
 ### Accounts & security
