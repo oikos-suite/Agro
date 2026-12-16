@@ -1,0 +1,47 @@
+/* "See it in action": a tilted wall of real Wanda screens whose columns drift in opposite
+   directions, the screens matching the page's theme (wall.js builds the columns). The section's
+   words sit on a glass card in front, so the screens blur through it. */
+
+#tour { position: relative; height: 760px; padding: 0; overflow: hidden; isolation: isolate; }
+.wall {
+  position: absolute; inset: -30% -10%; z-index: -1;
+  display: flex; justify-content: center; gap: 20px;
+  transform: rotate(-11deg);
+  -webkit-mask-image: linear-gradient(transparent 22%, #000 34%, #000 66%, transparent 78%);
+  mask-image: linear-gradient(transparent 22%, #000 34%, #000 66%, transparent 78%);
+}
+.wall-col { flex: none; width: 196px; }
+.wall-strip { display: flex; flex-direction: column; gap: 20px; animation: wall-up var(--dur, 70s) linear infinite; }
+.wall-col.down .wall-strip { animation-name: wall-down; }
+.wall-col:nth-child(even) { margin-top: -120px; }
+.wall:hover .wall-strip, #tour.paused .wall-strip { animation-play-state: paused; }
+.wall img {
+  width: 100%; aspect-ratio: 9 / 20; object-fit: cover; border-radius: 26px;
+  background: var(--md-sys-color-surface-container);
+  box-shadow: 0 12px 30px rgba(40, 20, 80, .12);
+  transition: transform .5s var(--m3-spring), border-radius .5s var(--m3-spring);
+}
+.wall img:hover { transform: scale(1.04); border-radius: 34px; }
+/* Each strip holds its screens twice, so moving it by half its height loops seamlessly. */
+@keyframes wall-up { from { transform: translateY(0); } to { transform: translateY(calc(-50% - 10px)); } }
+@keyframes wall-down { from { transform: translateY(calc(-50% - 10px)); } to { transform: translateY(0); } }
+
+.wall-card {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(560px, calc(100% - 48px)); padding: 32px 36px; border-radius: var(--radius-card);
+  text-align: center;
+}
+.wall-card .section-sub { margin: 10px auto 22px; }
+.wall-card .btn-group { justify-content: center; }
+
+@media (max-width: 720px) {
+  #tour { height: 640px; }
+  .wall { gap: 14px; }
+  .wall-col { width: 138px; }
+  .wall-strip { gap: 14px; }
+  .wall img { border-radius: 18px; }
+  .wall-card { padding: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall-strip { animation: none; }
+}
