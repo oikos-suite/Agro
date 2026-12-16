@@ -6,13 +6,14 @@
   if (!wall) return;
   const SCREENS = [
     'home', 'album', 'player', 'lyrics', 'library', 'search', 'hold-menu',
-    'queue', 'playlist', 'home-playing', 'playlists', 'settings',
+    'queue', 'friends', 'playlist', 'jam', 'home-playing', 'playlists', 'collab-sheet', 'settings',
   ];
   const ALT = {
     home: 'Home with quick picks', album: 'An album page', player: 'The player', lyrics: 'Synced lyrics',
     library: 'The library, by album', search: 'Search across sources', 'hold-menu': "A track's long-press menu",
     queue: 'The queue', playlist: 'A playlist', 'home-playing': 'Home while a song plays',
-    playlists: 'Playlists from every source', settings: 'Settings',
+    playlists: 'Playlists from every source', settings: 'Settings', friends: 'Friends, and who is listening now',
+    jam: 'A jam room everyone hears at once', 'collab-sheet': 'Who can edit a shared playlist',
   };
   const COLUMNS = 9;
   const PER_COLUMN = 4;

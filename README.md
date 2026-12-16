@@ -36,7 +36,8 @@ Designed for people who run their own infrastructure: one binary, one SQLite fil
 Agro is the optional server behind [Wanda](https://github.com/oikos-suite/Wanda) (Android) and [Wander](https://github.com/oikos-suite/Wander) (Linux terminal). Both players work fully on their own; Agro adds everything that needs more than one device.
 
 <p align="center">
-  <img src="docs/assets/mockups/promo-agro-devices.jpg" width="80%" alt="Agro's web dashboard counting plays from every device, beside Wanda's Home and its player" />
+  <img src="docs/assets/mockups/promo-agro-devices.jpg" width="49%" alt="Agro's web dashboard counting plays from every device, beside Wanda's Home and its player" />
+  <img src="docs/assets/mockups/promo-agro-social.jpg" width="49%" alt="Wanda's friends list with who is listening now, a jam room, and who can edit a shared playlist" />
 </p>
 
 ---

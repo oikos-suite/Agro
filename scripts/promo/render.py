@@ -69,7 +69,7 @@ def place(canvas, body, x, y):
     canvas.alpha_composite(body, (x, y))
 
 
-def render():
+def devices():
     # Agro: one account behind every device, its dashboard counting plays from all of them.
     tone = banner.AGRO
     c = banner.ground(tone)
@@ -81,11 +81,38 @@ def render():
     place(c, window("agro-dashboard.webp", 1100), 250, 96)
     place(c, phone("wanda/light/home-playing.webp", 640), 110, 300)
     place(c, phone("wanda/dark/player.webp", 640), 1186, 262)
-    banner.glass(c, tone, 980, 760, 210, lobes=12, depth=0.06, turn=0.1)
-    banner.glass(c, tone, 1080, 56, 150, lobes=9, depth=0.08, turn=0.3)
-    c.convert("RGB").save(OUT / "promo-agro-devices.jpg", quality=90, progressive=True)
-    print(OUT / "promo-agro-devices.jpg")
+    # Glass only where there is nothing to read: the window's title-bar corner, the ground below it.
+    banner.glass(c, tone, 186, 26, 132, lobes=9, depth=0.08, turn=0.3)
+    banner.glass(c, tone, 640, 846, 176, lobes=12, depth=0.06, turn=0.1)
+    save(c, "promo-agro-devices.jpg")
+
+
+def social():
+    # Agro: friends listening now, a jam everyone hears at once, a playlist friends can edit.
+    tone = banner.AGRO
+    c = banner.ground(tone)
+    banner.arcs(c, tone)
+    banner.ribbon(c, tone, "Agro")
+    banner.shape(c, tone, 150, -90, 290, lobes=12, depth=0.06, turn=0.4)
+    banner.shape(c, tone, 1250, 680, 350, lobes=9, depth=0.08, turn=0.1)
+    c = banner.grain(c)
+    bodies = [phone(f"wanda/{shot}.webp", 780) for shot in ("light/friends", "dark/jam", "light/collab-sheet")]
+    gap = 70
+    x = (banner.W - sum(b.width for b in bodies) - 2 * gap) // 2
+    for body, top in zip(bodies, (170, 110, 170)):
+        place(c, body, x, top)
+        x += body.width + gap
+    # Glass on the ground at either side, clear of the phones.
+    banner.glass(c, tone, 12, 560, 150, lobes=6, depth=0.12, turn=0.2)
+    banner.glass(c, tone, 1440, 140, 146, lobes=9, depth=0.08, turn=0.6)
+    save(c, "promo-agro-social.jpg")
+
+
+def save(canvas, name):
+    canvas.convert("RGB").save(OUT / name, quality=90, progressive=True)
+    print(OUT / name)
 
 
 if __name__ == "__main__":
-    render()
+    devices()
+    social()
