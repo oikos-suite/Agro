@@ -1,0 +1,23 @@
+/* M3 Expressive cursor (cursor.js) and the screenshot lightbox (lightbox.js). */
+.has-custom-cursor, .has-custom-cursor * { cursor: none !important; }
+.cursor-ring, .cursor-dot { position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none; will-change: transform; }
+.cursor-ring {
+  border: 2px solid var(--md-sys-color-primary);
+  background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
+  transition: background-color .2s ease, border-color .2s ease, opacity .2s ease;
+}
+/* Over a control: a soft state layer exactly the control's shape, no outline. */
+.cursor-ring.on-target { border-color: transparent; background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent); }
+.cursor-ring.on-target.pressed { background: color-mix(in srgb, var(--md-sys-color-on-surface) 18%, transparent); }
+.cursor-ring.away { opacity: 0; }
+.cursor-dot {
+  width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+  background: var(--md-sys-color-primary); transition: opacity .15s ease;
+}
+.cursor-dot.hidden { opacity: 0; }
+
+.lightbox-backdrop {
+  position: fixed; inset: 0; z-index: 9000; background: rgba(20, 16, 30, .55);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+}
+.lightbox-img { position: fixed; object-fit: contain; border-radius: 28px; box-shadow: 0 30px 80px rgba(0, 0, 0, .35); }

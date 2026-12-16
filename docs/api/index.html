@@ -3,15 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agro API Reference</title>
+  <title>API reference: Agro</title>
+  <meta name="description" content="The REST surface of the Agro server, with GraphQL for everything else." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Agro" />
+  <meta property="og:title" content="Agro API reference" />
+  <meta property="og:description" content="The REST surface of the Agro server, with GraphQL for everything else." />
+  <meta property="og:url" content="https://oikos-suite.github.io/Agro/api/" />
+  <meta property="og:image" content="https://oikos-suite.github.io/Agro/assets/og/agro.png" />
+  <meta property="og:image:alt" content="Agro's dashboard showing listening stats, beside Wanda's player on a phone" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../fonts.css" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/pointer.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css" />
-  <style>
-    body { margin: 0; background: #0e1116; }
-    .topbar { display: none; }
-  </style>
+  <link rel="stylesheet" href="api.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='42' fill='%23D0BCFF'/%3E%3Cpath fill='%23381E72' d='M16 63C16 57 19 53 25 51L38 47C44 45 48 41 51 34C52 31 54 29 57 29L58 15C58 11 63 10 65 14L71 28C79 31 85 38 87 48C89 60 86 71 81 79C79 83 77 86 76 88L48 88C48 79 45 73 39 70C33 67 27 68 22 70C18 71 16 68 16 63Z'/%3E%3C/svg%3E" />
 </head>
 <body>
-  <div id="swagger-ui"></div>
+  <div class="navbar-wrapper" id="navbar-wrapper">
+    <header class="navbar glass">
+      <div class="navbar-inner">
+        <a href="../" class="nav-brand">
+          <svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="36" fill="#D0BCFF"/><path fill="#381E72" d="M16 63C16 57 19 53 25 51L38 47C44 45 48 41 51 34C52 31 54 29 57 29L58 15C58 11 63 10 65 14L71 28C79 31 85 38 87 48C89 60 86 71 81 79C79 83 77 86 76 88L48 88C48 79 45 73 39 70C33 67 27 68 22 70C18 71 16 68 16 63Z"/></svg>
+          Agro
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          <a href="../" class="nav-link">Home</a>
+          <a href="../charts/" class="nav-link">Charts</a>
+          <a href="./" class="nav-link nav-link-current" aria-current="page">API</a>
+        </nav>
+        <div class="nav-actions">
+          <button class="btn btn-glass btn-sm btn-icon" id="theme-toggle" aria-label="Switch light or dark">
+            <span class="material-symbols-rounded">dark_mode</span>
+          </button>
+          <a href="schema.graphql" class="btn btn-tonal btn-sm"><span class="material-symbols-rounded">code</span><span class="btn-label">GraphQL schema</span></a>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <main class="api-page">
+    <div class="container">
+      <div id="swagger-ui"></div>
+    </div>
+  </main>
+
   <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js" crossorigin></script>
   <script>
     window.onload = () => {
@@ -23,5 +62,7 @@
       });
     };
   </script>
+  <script src="../nav.js"></script>
+  <script src="../cursor.js"></script>
 </body>
 </html>

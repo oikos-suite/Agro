@@ -1,0 +1,120 @@
+/* Home page: soft shapes behind the glass, the hero, its device stage and the screenshot rail. */
+
+/* Big pastel M3 shapes drifting at the page edges: they give the glass something to blur. */
+.backdrop-shapes { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.backdrop-shapes i {
+  position: absolute; display: block; background: var(--blob-1);
+  -webkit-mask: url('../assets/shapes/cookie.svg') center / contain no-repeat;
+  mask: url('../assets/shapes/cookie.svg') center / contain no-repeat;
+  animation: drift 60s linear infinite;
+}
+.backdrop-shapes .s1 { width: 340px; height: 340px; top: -90px; left: -110px; }
+.backdrop-shapes .s2 { width: 260px; height: 260px; top: 38vh; right: -90px; background: var(--blob-2); -webkit-mask-image: url('../assets/shapes/flower.svg'); mask-image: url('../assets/shapes/flower.svg'); animation-direction: reverse; }
+.backdrop-shapes .s3 { width: 200px; height: 200px; bottom: 6vh; left: -60px; background: var(--blob-3); -webkit-mask-image: url('../assets/shapes/clover.svg'); mask-image: url('../assets/shapes/clover.svg'); }
+.backdrop-shapes .s4 { width: 150px; height: 150px; top: 14vh; right: 12vw; background: var(--blob-2); opacity: .7; -webkit-mask-image: url('../assets/shapes/sunny.svg'); mask-image: url('../assets/shapes/sunny.svg'); animation-duration: 90s; }
+[data-theme="dark"] .backdrop-shapes { opacity: .55; }
+@keyframes drift { to { transform: rotate(360deg); } }
+
+/* Shape icons: a symbol on a scalloped M3 shape, tinted by the tone class it sits in. */
+.tone-agro { --tone: var(--tone-agro); --on-tone: var(--on-tone-agro); }
+.tone-wanda { --tone: var(--tone-wanda); --on-tone: var(--on-tone-wanda); }
+.tone-wander { --tone: var(--tone-wander); --on-tone: var(--on-tone-wander); }
+.tone-rose { --tone: var(--tone-rose); --on-tone: var(--on-tone-rose); }
+.tone-agro, .tone-wanda, .tone-wander, .tone-rose { background: var(--tone); color: var(--on-tone); }
+.shape-icon { position: relative; display: grid; place-items: center; width: 48px; height: 48px; flex: none; background: none; }
+.shape-icon::before {
+  content: ''; position: absolute; inset: 0; background: var(--tone);
+  -webkit-mask: url('../assets/shapes/cookie.svg') center / contain no-repeat;
+  mask: url('../assets/shapes/cookie.svg') center / contain no-repeat;
+  transition: transform .6s var(--m3-spring);
+}
+.shape-icon .material-symbols-rounded { position: relative; font-size: 24px; }
+.group-list li:hover .shape-icon::before, .app-tile:hover .shape-icon::before { transform: rotate(40deg) scale(1.08); }
+
+main > section { padding: 72px 0; }
+
+/* Hero */
+.hero { padding: 132px 0 40px; text-align: center; }
+.hero-mark {
+  display: inline-grid; place-items: center; width: 76px; height: 76px; margin-bottom: 18px;
+  background: var(--tone-agro); color: var(--on-tone-agro);
+  -webkit-mask: url('../assets/shapes/sunny.svg') center / contain no-repeat;
+  mask: url('../assets/shapes/sunny.svg') center / contain no-repeat;
+}
+.hero-mark svg { width: 44px; height: 44px; }
+.hero-title {
+  font-size: clamp(3.4rem, 9vw, 6.2rem); font-weight: 850; letter-spacing: -0.045em; line-height: .95;
+  color: var(--md-sys-color-on-surface);
+}
+.hero-sub {
+  max-width: 600px; margin: 22px auto 0; font-size: 17.5px; line-height: 1.6;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.hero-actions { margin-top: 30px; flex-wrap: wrap; justify-content: center; }
+
+.chips { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin-top: 26px; }
+.chips li { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.chip-icon {
+  display: grid; place-items: center; width: 28px; height: 28px;
+  -webkit-mask: url('../assets/shapes/cookie.svg') center / contain no-repeat;
+  mask: url('../assets/shapes/cookie.svg') center / contain no-repeat;
+}
+.chip-icon .material-symbols-rounded { font-size: 16px; }
+
+/* The device stage: the dashboard in a glass window, a Wanda phone resting on its corner. */
+.stage { position: relative; max-width: 980px; margin: 56px auto 0; padding-bottom: 40px; }
+.stage::before {
+  content: ''; position: absolute; inset: 8% 6% 0; z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--blob-1), transparent);
+  filter: blur(40px); opacity: .9;
+}
+.window { border-radius: 28px; padding: 0 10px 10px; text-align: left; }
+.window-bar { display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 8px; }
+.window-bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--md-sys-color-outline-variant); }
+.window-bar span {
+  margin: 0 auto; transform: translateX(-26px); padding: 4px 14px; border-radius: 9999px;
+  font-size: 12px; color: var(--md-sys-color-on-surface-variant); background: var(--glass-tint);
+}
+.window img { width: 100%; border-radius: 20px; }
+.stage-phone {
+  position: absolute; right: -56px; bottom: -8px; width: 19%; min-width: 150px; aspect-ratio: 9 / 20;
+  overflow: hidden; isolation: isolate; border-radius: 30px; border: 6px solid var(--md-sys-color-surface-container-lowest);
+  background: var(--md-sys-color-surface-container-lowest); box-shadow: 0 30px 60px rgba(40, 20, 80, .22);
+  transform: rotate(4deg); transition: transform .6s var(--m3-spring);
+}
+.stage:hover .stage-phone { transform: rotate(0deg) translateY(-8px); }
+.stage-phone img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.stage-phone img.on { opacity: 1; z-index: 1; }
+.stage-phone img.entering { opacity: 1; z-index: 2; animation: .7s var(--m3-emphasized) both; }
+/* The motion each screen arrives with, as in Wanda: container transform from an album cover,
+   the player sheet rising from the mini player, a fade for lyrics, a shared-axis slide for tabs. */
+.stage-phone img.entering[data-enter="grow"] { animation-name: enter-grow; }
+.stage-phone img.entering[data-enter="rise"] { animation-name: enter-rise; }
+.stage-phone img.entering[data-enter="fade"] { animation-name: enter-fade; }
+.stage-phone img.entering[data-enter="slide"] { animation-name: enter-slide; }
+@keyframes enter-grow { from { opacity: 0; transform: scale(.6) translateY(-12%); clip-path: inset(18% 22% 40% 22% round 24px); } to { clip-path: inset(0 round 0); } }
+@keyframes enter-rise { from { transform: translateY(88%); clip-path: inset(0 3% 0 3% round 22px); } to { clip-path: inset(0 round 0); } }
+@keyframes enter-fade { from { opacity: 0; } }
+@keyframes enter-slide { from { opacity: 0; transform: translateX(28%); } }
+
+
+@media (max-width: 720px) {
+  .hero { padding-top: 110px; }
+  .stage-phone { right: -6px; width: 30%; min-width: 0; border-width: 4px; border-radius: 18px; }
+  .hero-github { display: none; }
+  .hero-actions > .menu-anchor > .btn { border-radius: 10px 9999px 9999px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .backdrop-shapes i { animation: none; }
+}
+
+/* Screenshots that exist in both schemes show the one matching the page. */
+.only-dark { display: none; }
+[data-theme="dark"] .only-light { display: none; }
+[data-theme="dark"] .only-dark { display: block; }
+
+@media (max-width: 720px) {
+  .backdrop-shapes .s1 { width: 200px; height: 200px; }
+  .backdrop-shapes .s2 { width: 150px; height: 150px; right: -70px; }
+  .backdrop-shapes .s4 { display: none; }
+}

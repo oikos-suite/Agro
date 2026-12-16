@@ -3,503 +3,296 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Agro: Open-source music ecosystem for Wander and Wanda</title>
-    <meta name="description" content="Agro is an open-source, End-to-End Encrypted (E2EE) self-hosted music ecosystem powering playback handoff, private social listening, and library sync for Wander and Wanda." />
-    
-    <!-- Self-hosted fonts & icons (no third-party requests) -->
+    <title>Agro: the open-source server behind Wanda and Wander</title>
+    <meta name="description" content="Agro is an open-source, self-hosted music server that gives Wanda and Wander handoff, jam rooms, friends and stats, with presence and handoff sealed end to end." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Agro" />
+    <meta property="og:title" content="Agro: the open-source server behind Wanda and Wander" />
+    <meta property="og:description" content="Handoff, jam rooms, friends and stats for Wanda and Wander. Self-hosted, open source, sealed end to end." />
+    <meta property="og:url" content="https://oikos-suite.github.io/Agro/" />
+    <meta property="og:image" content="https://oikos-suite.github.io/Agro/assets/og/agro.png" />
+    <meta property="og:image:alt" content="Agro's dashboard showing listening stats, beside Wanda's player on a phone" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="./theme.js"></script>
     <link rel="stylesheet" href="./fonts.css" />
-
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/pointer.css" />
+    <link rel="stylesheet" href="./css/home.css" />
+    <link rel="stylesheet" href="./css/sections.css" />
+    <link rel="stylesheet" href="./css/carousel.css" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='42' fill='%23D0BCFF'/%3E%3Cpath fill='%23381E72' d='M16 63C16 57 19 53 25 51L38 47C44 45 48 41 51 34C52 31 54 29 57 29L58 15C58 11 63 10 65 14L71 28C79 31 85 38 87 48C89 60 86 71 81 79C79 83 77 86 76 88L48 88C48 79 45 73 39 70C33 67 27 68 22 70C18 71 16 68 16 63Z'/%3E%3C/svg%3E" />
   </head>
   <body>
-
-    <!-- Retractable Navbar -->
+    <div class="backdrop-shapes" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i></div>
     <div class="navbar-wrapper" id="navbar-wrapper">
-      <header class="navbar">
+      <header class="navbar glass">
         <div class="navbar-inner">
           <a href="#" class="nav-brand">
-            <svg viewBox="0 0 108 108"><rect width="108" height="108" rx="36" fill="#D0BCFF"/><path fill="#381E72" d="M16 63C16 57 19 53 25 51L38 47C44 45 48 41 51 34C52 31 54 29 57 29L58 15C58 11 63 10 65 14L71 28C79 31 85 38 87 48C89 60 86 71 81 79C79 83 77 86 76 88L48 88C48 79 45 73 39 70C33 67 27 68 22 70C18 71 16 68 16 63Z"/></svg>
+            <svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="36" fill="#D0BCFF"/><path fill="#381E72" d="M16 63C16 57 19 53 25 51L38 47C44 45 48 41 51 34C52 31 54 29 57 29L58 15C58 11 63 10 65 14L71 28C79 31 85 38 87 48C89 60 86 71 81 79C79 83 77 86 76 88L48 88C48 79 45 73 39 70C33 67 27 68 22 70C18 71 16 68 16 63Z"/></svg>
             Agro
           </a>
-          <nav class="nav-links">
-            <a href="#ecosystem" class="nav-link">What's what</a>
-            <a href="#capabilities" class="nav-link">Capabilities</a>
-            <a href="#security" class="nav-link">Security</a>
-            <a href="#getstarted" class="nav-link">Get Started</a>
+          <nav class="nav-links" aria-label="Site">
+            <a href="#tour" class="nav-link">Tour</a>
+            <a href="#features" class="nav-link">Features</a>
+            <a href="#privacy" class="nav-link">Privacy</a>
+            <a href="#start" class="nav-link">Get started</a>
+            <a href="./charts/" class="nav-link">Charts</a>
           </nav>
           <div class="nav-actions">
-            <a href="./charts/" class="btn btn-tonal btn-sm">
-              <span class="material-symbols-rounded" style="font-size:16px;">bar_chart</span>
-              Charts
-            </a>
-            <a href="https://github.com/oikos-suite/Agro" target="_blank" rel="noopener" class="btn btn-tonal btn-sm">
-              <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-              GitHub
-            </a>
-            <button class="btn btn-filled btn-sm" onclick="openModal()">Sign in</button>
+            <button class="btn btn-glass btn-sm btn-icon" id="theme-toggle" aria-label="Switch light or dark">
+              <span class="material-symbols-rounded">dark_mode</span>
+            </button>
+            <button class="btn btn-filled btn-sm" onclick="openModal()">
+              <span class="material-symbols-rounded">login</span><span class="btn-label">Sign in</span>
+            </button>
           </div>
         </div>
       </header>
     </div>
-
-    <main class="page">
-      <!-- HERO: Dual Phones Floating Stage -->
-      <section id="hero">
+    <main>
+      <section class="hero">
         <div class="container">
-          <div class="hero-grid">
-            <div class="hero-text-side">
-              <h1 class="hero-title">A simple, open-source music ecosystem</h1>
-              <p class="hero-sub">Agro is the server behind Wanda on Android and Wander on the desktop. Both apps play your music on their own; connect them to Agro and they share handoff, jam rooms, friends and stats. Open source under AGPL-3.0.</p>
-              
-              <div class="hero-actions">
-                <button class="btn btn-filled" onclick="openModal()">
-                  <span class="material-symbols-rounded">login</span>
-                  Connect to instance
-                </button>
-                <div class="menu-anchor" id="download-menu">
-                  <button class="btn btn-tonal" aria-haspopup="true" aria-expanded="false" onclick="toggleDownloads(event)">
-                    <span class="material-symbols-rounded">download</span>
-                    Download
-                    <span class="material-symbols-rounded menu-caret">expand_more</span>
-                  </button>
-                  <div class="menu-sheet" role="menu">
-                    <a href="https://github.com/oikos-suite/Wanda/releases/latest" target="_blank" rel="noopener" class="menu-item" role="menuitem">
-                      <span class="material-symbols-rounded">android</span>
-                      <span>
-                        <span class="menu-item-title">Wanda</span>
-                        <span class="menu-item-sub">Android client</span>
-                      </span>
-                    </a>
-                    <a href="https://github.com/Kolbxyz/Wander/releases/latest" target="_blank" rel="noopener" class="menu-item" role="menuitem">
-                      <span class="material-symbols-rounded">terminal</span>
-                      <span>
-                        <span class="menu-item-title">Wander</span>
-                        <span class="menu-item-sub">Desktop terminal client</span>
-                      </span>
-                    </a>
-                  </div>
-                </div>
+          <span class="hero-mark"><svg viewBox="0 0 108 108" aria-hidden="true"><path fill="currentColor" d="M16 63C16 57 19 53 25 51L38 47C44 45 48 41 51 34C52 31 54 29 57 29L58 15C58 11 63 10 65 14L71 28C79 31 85 38 87 48C89 60 86 71 81 79C79 83 77 86 76 88L48 88C48 79 45 73 39 70C33 67 27 68 22 70C18 71 16 68 16 63Z"/></svg></span>
+          <h1 class="hero-title">Agro</h1>
+          <p class="hero-sub">The small, open-source server behind Wanda and Wander. Hand playback from desk to phone, jam with friends, and see your stats across every device. It routes what it cannot read.</p>
+          <div class="btn-group hero-actions">
+            <button class="btn btn-filled" onclick="openModal()"><span class="material-symbols-rounded">login</span>Connect</button>
+            <div class="menu-anchor" id="download-menu">
+              <button class="btn btn-tonal" aria-haspopup="true" aria-expanded="false" onclick="toggleDownloads(event)">
+                <span class="material-symbols-rounded">download</span>Get the apps<span class="material-symbols-rounded menu-caret">expand_more</span>
+              </button>
+              <div class="menu-sheet glass" role="menu">
+                <a href="https://github.com/oikos-suite/Wanda/releases/latest" target="_blank" rel="noopener" class="menu-item" role="menuitem">
+                  <span class="menu-item-icon tone-wanda"><span class="material-symbols-rounded">android</span></span>
+                  <span><span class="menu-item-title">Wanda</span><span class="menu-item-sub">Android, APK on GitHub</span></span>
+                </a>
+                <a href="https://github.com/oikos-suite/Wander/releases/latest" target="_blank" rel="noopener" class="menu-item" role="menuitem">
+                  <span class="menu-item-icon tone-wander"><span class="material-symbols-rounded">terminal</span></span>
+                  <span><span class="menu-item-title">Wander</span><span class="menu-item-sub">Linux terminal player</span></span>
+                </a>
               </div>
             </div>
-
-            <!-- Dual Smartphone Presentation -->
-            <div class="simpmusic-hero-phones">
-              <div class="phone-chassis phone-slanted">
-                <div class="phone-punchhole"></div>
-                <div class="phone-screen">
-                  <img src="./assets/shots/wanda-player.jpg" alt="Wanda's player" />
-                </div>
-                <div class="phone-home-pill"></div>
-              </div>
-
-              <div class="phone-chassis phone-upright">
-                <div class="phone-punchhole"></div>
-                <div class="phone-screen">
-                  <img src="./assets/shots/wanda-album.jpg" alt="An album page in Wanda" />
-                </div>
-                <div class="phone-home-pill"></div>
-              </div>
+            <a href="https://github.com/oikos-suite/Agro" target="_blank" rel="noopener" class="btn btn-tonal hero-github">
+              <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub
+            </a>
+          </div>
+          <ul class="chips">
+            <li><span class="chip-icon tone-agro"><span class="material-symbols-rounded">code</span></span>AGPL-3.0</li>
+            <li><span class="chip-icon tone-wanda"><span class="material-symbols-rounded">visibility_off</span></span>No telemetry</li>
+            <li><span class="chip-icon tone-rose"><span class="material-symbols-rounded">lock</span></span>Sealed end to end</li>
+            <li><span class="chip-icon tone-wander"><span class="material-symbols-rounded">memory</span></span>20–30 MB at idle</li>
+          </ul>
+          <div class="stage">
+            <figure class="window glass">
+              <div class="window-bar"><i></i><i></i><i></i><span>agro.example.com</span></div>
+              <img class="only-light" src="./assets/shots/agro-dashboard.webp" alt="Agro's web dashboard: listening stats across a phone and a desktop" />
+              <img class="only-dark" src="./assets/shots/agro-dashboard-dark.webp" alt="Agro's web dashboard: listening stats across a phone and a desktop" />
+            </figure>
+            <div class="stage-phone" id="stage-phone">
+              <img class="on" data-enter="fade" src="./assets/shots/wanda/home.webp" alt="Wanda on Android, moving from Home to an album, the player, its lyrics, the library and search" />
+              <img data-enter="grow" src="./assets/shots/wanda/album.webp" alt="" />
+              <img data-enter="rise" src="./assets/shots/wanda/player.webp" alt="" />
+              <img data-enter="fade" src="./assets/shots/wanda/lyrics.webp" alt="" />
+              <img data-enter="slide" src="./assets/shots/wanda/library.webp" alt="" />
+              <img data-enter="slide" src="./assets/shots/wanda/search.webp" alt="" />
             </div>
           </div>
         </div>
       </section>
-
-      <!-- ECOSYSTEM: which part does what -->
-      <section id="ecosystem">
+      <section id="apps">
         <div class="container">
-          <span class="section-badge">
-            <span class="material-symbols-rounded" style="font-size:18px;">hub</span>
-            What's what
-          </span>
-          <h2 class="section-title">One server, two apps</h2>
-          <p style="color:var(--md-sys-color-on-surface-variant); font-size:16px; max-width:680px;">Wanda and Wander are the players. Agro is the optional server that connects them to each other and to your friends.</p>
-
-          <div class="security-grid">
-            <div class="security-card eco-card">
-              <div class="security-icon"><span class="material-symbols-rounded" style="font-size:32px; color:var(--md-sys-color-primary)">dns</span></div>
-              <div class="eco-kind">Server</div>
-              <div class="security-title">Agro</div>
-              <p class="security-desc">A small Rust server with a web dashboard. It carries handoff, jam rooms, friends, shared playlists, share links and stats from every device. Host it yourself or sign in to Agro Cloud.</p>
-              <a href="https://github.com/oikos-suite/Agro" target="_blank" rel="noopener" class="eco-link">oikos-suite/Agro &rarr;</a>
-            </div>
-            <div class="security-card eco-card">
-              <div class="security-icon"><span class="material-symbols-rounded" style="font-size:32px; color:var(--md-sys-color-tertiary)">android</span></div>
-              <div class="eco-kind">Android app</div>
-              <div class="security-title">Wanda</div>
-              <p class="security-desc">The music player for your phone. Navidrome/Subsonic, local files, YouTube Music and Deezer in one library, with lyrics, song recognition and playlist import. Works without Agro.</p>
-              <a href="https://github.com/oikos-suite/Wanda" target="_blank" rel="noopener" class="eco-link">oikos-suite/Wanda &rarr;</a>
-            </div>
-            <div class="security-card eco-card">
-              <div class="security-icon"><span class="material-symbols-rounded" style="font-size:32px; color:#FFB4A9">terminal</span></div>
-              <div class="eco-kind">Desktop app</div>
-              <div class="security-title">Wander</div>
-              <p class="security-desc">A terminal music player for Linux. Navidrome/Subsonic and local files in one queue, with cover art, lyrics and visualisers. Works without Agro.</p>
-              <a href="https://github.com/oikos-suite/Wander" target="_blank" rel="noopener" class="eco-link">oikos-suite/Wander &rarr;</a>
-            </div>
+          <span class="section-badge">One server, two apps</span>
+          <h2 class="section-title">Players first. Agro joins them up.</h2>
+          <p class="section-sub">Wanda and Wander play your music on their own. Pair them with Agro and they share everything that needs more than one device.</p>
+          <div class="app-tiles">
+            <a class="app-tile tone-agro" href="https://github.com/oikos-suite/Agro" target="_blank" rel="noopener">
+              <span class="shape-icon"><span class="material-symbols-rounded">dns</span></span>
+              <span class="app-kind">Server</span><span class="app-name">Agro</span>
+              <span class="app-desc">One Rust binary and one SQLite file, with the dashboard built in. Host it yourself or use Agro Cloud.</span>
+            </a>
+            <a class="app-tile tone-wanda" href="https://github.com/oikos-suite/Wanda" target="_blank" rel="noopener">
+              <span class="shape-icon"><span class="material-symbols-rounded">android</span></span>
+              <span class="app-kind">Android</span><span class="app-name">Wanda</span>
+              <span class="app-desc">Navidrome/Subsonic, local files, YouTube Music and Deezer in one library, with lyrics and song recognition.</span>
+            </a>
+            <a class="app-tile tone-wander" href="https://github.com/oikos-suite/Wander" target="_blank" rel="noopener">
+              <span class="shape-icon"><span class="material-symbols-rounded">terminal</span></span>
+              <span class="app-kind">Linux terminal</span><span class="app-name">Wander</span>
+              <span class="app-desc">Navidrome/Subsonic and local files in one queue, with cover art, lyrics and visualisers.</span>
+            </a>
           </div>
         </div>
       </section>
-
-      <!-- CASCADE SHOWCASE: 3 Fanning Phones -->
-      <section id="cascade-showcase">
+      <section id="tour">
         <div class="container">
-          <div class="cascade-grid">
-            <div class="fanning-stage">
-              <div class="phone-chassis fan-phone fan-1">
-                <div class="phone-screen">
-                  <img src="./assets/shots/wanda-home.jpg" alt="Wanda's home screen with quick picks" />
-                </div>
-              </div>
-              <div class="phone-chassis fan-phone fan-2">
-                <div class="phone-screen">
-                  <img src="./assets/shots/wanda-mix.jpg" alt="A daily mix from Navidrome" />
-                </div>
-              </div>
-              <div class="phone-chassis fan-phone fan-3">
-                <div class="phone-punchhole"></div>
-                <div class="phone-screen">
-                  <img src="./assets/shots/wanda-stats.jpg" alt="Listening stats" />
-                </div>
-                <div class="phone-home-pill"></div>
-              </div>
+          <div class="tour-head">
+            <div>
+              <span class="section-badge">See it in action</span>
+              <h2 class="section-title">Wanda, with Agro behind it</h2>
+              <p class="section-sub">Real screens from the current release, glass and all.</p>
             </div>
-
-            <div class="cascade-text">
-              <span class="section-badge">
-                <span class="material-symbols-rounded" style="font-size:18px;">insights</span>
-                Wanda on Android
-              </span>
-              <h2 class="section-title">A player that knows your taste</h2>
-              <p style="color:var(--md-sys-color-on-surface-variant); font-size:15.5px; line-height:1.7; margin-bottom:16px;">
-                Wanda brings listening stats, a yearly recap and daily mixes, and moves freely between local files, Navidrome/Subsonic libraries and streaming sources.
-              </p>
-              <p style="color:var(--md-sys-color-on-surface-variant); font-size:15.5px; line-height:1.7;">
-                Stats are worked out on the phone and never leave it. Connect Agro and you can choose to see them across every device on your account. No telemetry, ever.
-              </p>
+            <div class="btn-group">
+              <button class="btn btn-tonal btn-icon" data-scroll="-1" aria-label="Previous"><span class="material-symbols-rounded">chevron_left</span></button>
+              <button class="btn btn-tonal btn-icon" id="tour-pause" aria-label="Pause the slideshow"><span class="material-symbols-rounded">pause</span></button>
+              <button class="btn btn-tonal btn-icon" data-scroll="1" aria-label="Next"><span class="material-symbols-rounded">chevron_right</span></button>
             </div>
           </div>
         </div>
-      </section>
-
-      <!-- Capabilities Section -->
-      <section id="capabilities">
-        <div class="container">
-          <span class="section-badge">
-            <span class="material-symbols-rounded" style="font-size:18px;">auto_awesome</span>
-            Capabilities
-          </span>
-          <h2 class="section-title">Built for every side of your listening</h2>
-          <p style="color:var(--md-sys-color-on-surface-variant); font-size:16px; margin-bottom: 40px;">Each card says which part does the work.</p>
-
-          <h3 class="promo-group-title">What Agro adds <span class="promo-group-sub">Needs an Agro server: your own, or Agro Cloud</span></h3>
-          <div class="promo-grid">
-            <div class="promo-card">
-              <div class="promo-img-wrapper">
-                <img src="./assets/mockups/promo-agro-devices.jpg" alt="Wander on a desktop beside two Wanda phones showing stats and the player" loading="lazy" />
-              </div>
-              <div class="promo-info">
-                <div class="promo-badge bg-violet">
-                  <span class="material-symbols-rounded">dns</span>
-                  <span>Agro &middot; Cross-device</span>
-                </div>
-                <h3 class="promo-title">Pick Up Where You Left Off</h3>
-                <p class="promo-desc">Move what's playing from Wander on your computer to Wanda on your phone, with the queue and position intact. Listening stats add up across every device on your account.</p>
-                <ul class="feature-bullets">
-                  <li class="feature-bullet"><span class="material-symbols-rounded">check_circle</span><span>Queue &amp; position handoff, both ways</span></li>
-                  <li class="feature-bullet"><span class="material-symbols-rounded">check_circle</span><span>Stats &amp; settings synced across devices</span></li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="promo-card">
-              <div class="promo-img-wrapper">
-                <img src="./assets/mockups/promo-agro-social.jpg" alt="Wanda's friends list, a jam room and a shared playlist's edit settings" loading="lazy" />
-              </div>
-              <div class="promo-info">
-                <div class="promo-badge bg-magenta">
-                  <span class="material-symbols-rounded">dns</span>
-                  <span>Agro &middot; Social</span>
-                </div>
-                <h3 class="promo-title">Jam Rooms, Friends &amp; Shared Playlists</h3>
-                <p class="promo-desc">Start a jam, share the code, and everyone hears the same track. Let friends add to a playlist with you. They see what you're playing only if you turn it on, encrypted for each friend.</p>
-                <ul class="feature-bullets">
-                  <li class="feature-bullet"><span class="material-symbols-rounded">check_circle</span><span>Shared queue, voting and Jam Radio</span></li>
-                  <li class="feature-bullet"><span class="material-symbols-rounded">check_circle</span><span>Playlists only you, friends, or anyone can edit</span></li>
-                  <li class="feature-bullet"><span class="material-symbols-rounded">check_circle</span><span>Every social switch off by default</span></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <h3 class="promo-group-title">What Wanda does on its own <span class="promo-group-sub">No server needed</span></h3>
-          <div class="promo-grid">
-            <div class="promo-card">
-              <div class="promo-img-wrapper">
-                <img src="./assets/mockups/promo-wanda-sources.jpg" alt="Wanda showing a Navidrome daily mix, an artist page and search across sources" loading="lazy" />
-              </div>
-              <div class="promo-info">
-                <div class="promo-badge bg-cyan">
-                  <span class="material-symbols-rounded">android</span>
-                  <span>Wanda &middot; Library</span>
-                </div>
-                <h3 class="promo-title">Four Sources, One Library</h3>
-                <p class="promo-desc">Navidrome/Subsonic, files on your phone, YouTube Music and Deezer show up as one library with one search and one queue. The same song from two sources appears once.</p>
-                <ul class="feature-bullets">
-                  <li class="feature-bullet"><span class="material-symbols-rounded">check_circle</span><span>Plays the best-quality copy available</span></li>
-                  <li class="feature-bullet"><span class="material-symbols-rounded">check_circle</span><span>Daily mixes &amp; radio made on the phone</span></li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="promo-card">
-              <div class="promo-img-wrapper">
-                <img src="./assets/mockups/promo-wanda-discovery.jpg" alt="Wanda importing a playlist, recognising a song and showing synced lyrics" loading="lazy" />
-              </div>
-              <div class="promo-info">
-                <div class="promo-badge bg-teal">
-                  <span class="material-symbols-rounded">android</span>
-                  <span>Wanda &middot; Tools</span>
-                </div>
-                <h3 class="promo-title">Recognition, Lyrics &amp; Import</h3>
-                <p class="promo-desc">Hear something you like? Wanda matches it against your own library, right on the phone. Synced lyrics follow along, and playlists from Spotify, Deezer or YouTube Music come in with a link.</p>
-                <ul class="feature-bullets">
-                  <li class="feature-bullet"><span class="material-symbols-rounded">check_circle</span><span>Song recognition without the cloud</span></li>
-                  <li class="feature-bullet"><span class="material-symbols-rounded">check_circle</span><span>LRCLIB lyrics only if you allow it</span></li>
-                </ul>
-              </div>
-            </div>
-          </div>
+        <div class="tour-rail" id="tour-rail" tabindex="0" aria-label="Wanda screenshots">
+          <figure><img src="./assets/shots/wanda/home.webp" alt="Home with quick picks" loading="lazy" /><figcaption>Home</figcaption></figure>
+          <figure><img src="./assets/shots/wanda/album.webp" alt="An album page" loading="lazy" /><figcaption>Album</figcaption></figure>
+          <figure><img src="./assets/shots/wanda/player.webp" alt="The player" loading="lazy" /><figcaption>Player</figcaption></figure>
+          <figure><img src="./assets/shots/wanda/lyrics.webp" alt="Synced lyrics" loading="lazy" /><figcaption>Lyrics</figcaption></figure>
+          <figure><img src="./assets/shots/wanda/recent.webp" alt="Recently added on your server" loading="lazy" /><figcaption>Your server</figcaption></figure>
+          <figure><img src="./assets/shots/wanda/library.webp" alt="The library" loading="lazy" /><figcaption>Library</figcaption></figure>
+          <figure><img src="./assets/shots/wanda/search.webp" alt="Search across sources" loading="lazy" /><figcaption>Search</figcaption></figure>
+          <figure><img src="./assets/shots/wanda/lyrics-search.webp" alt="A search matched in lyrics" loading="lazy" /><figcaption>Search in lyrics</figcaption></figure>
+          <figure><img src="./assets/shots/wanda/welcome.webp" alt="Choosing sources on first start" loading="lazy" /><figcaption>First start</figcaption></figure>
         </div>
       </section>
-
-      <!-- Security Section -->
-      <section id="security">
-        <div class="container">
-          <span class="section-badge">
-            <span class="material-symbols-rounded" style="font-size:18px;">verified_user</span>
-            Security
-          </span>
-          <h2 class="section-title">Private by default. Safe by design.</h2>
-          <div class="security-grid">
-            <div class="security-card">
-              <div class="security-icon"><span class="material-symbols-rounded" style="font-size:32px; color:var(--md-sys-color-primary)">key</span></div>
-              <div class="security-title">Zero-knowledge Vault</div>
-              <p class="security-desc">Metadata and credentials are sealed client-side before touching the wire. The server stores ciphertext and holds zero keys.</p>
-            </div>
-            <div class="security-card">
-              <div class="security-icon"><span class="material-symbols-rounded" style="font-size:32px; color:var(--md-sys-color-tertiary)">fingerprint</span></div>
-              <div class="security-title">Strong Credential Model</div>
-              <p class="security-desc">Passphrases hashed using Argon2id. Scoped device tokens are 256-bit CSPRNG, stored strictly as SHA-256 hashes.</p>
-            </div>
-            <div class="security-card">
-              <div class="security-icon"><span class="material-symbols-rounded" style="font-size:32px; color:#FFB4A9">shield_lock</span></div>
-              <div class="security-title">Cryptographic Isolation</div>
-              <p class="security-desc">Presence and listen-along streams are individually encrypted per recipient public key, preventing any server leakage.</p>
-            </div>
+      <section id="features">
+        <div class="container split">
+          <div class="split-text">
+            <span class="section-badge">What Agro adds</span>
+            <h2 class="section-title">Everything that needs more than one device</h2>
+            <p class="section-sub">Every social switch starts off. Turn on only what you want, and the operator can switch any feature off server-wide.</p>
           </div>
+          <ul class="group-list cols-2">
+            <li><span class="shape-icon tone-agro"><span class="material-symbols-rounded">devices</span></span><b>Handoff</b><span>Move what's playing between desk and phone, queue and position intact.</span></li>
+            <li><span class="shape-icon tone-rose"><span class="material-symbols-rounded">groups</span></span><b>Jam rooms</b><span>Build one queue together in real time, with a recap afterwards.</span></li>
+            <li><span class="shape-icon tone-wanda"><span class="material-symbols-rounded">person_add</span></span><b>Friends &amp; listen along</b><span>Follow a friend live, only if they chose to share.</span></li>
+            <li><span class="shape-icon tone-wander"><span class="material-symbols-rounded">queue_music</span></span><b>Shared playlists</b><span>Edit together, with followers and visibility controls.</span></li>
+            <li><span class="shape-icon tone-wander"><span class="material-symbols-rounded">bar_chart</span></span><b>Stats &amp; Wrapped</b><span>Listening stats and a yearly recap across every device.</span></li>
+            <li><span class="shape-icon tone-agro"><span class="material-symbols-rounded">sync</span></span><b>Library &amp; settings sync</b><span>Know what each device holds; change a setting once.</span></li>
+            <li><span class="shape-icon tone-rose"><span class="material-symbols-rounded">link</span></span><b>Share links</b><span>Links on your own domain that open wherever the track lives.</span></li>
+            <li><span class="shape-icon tone-wanda"><span class="material-symbols-rounded">dashboard</span></span><b>Dashboard</b><span>Accounts, invites, pairing codes, tag editing and feature switches.</span></li>
+          </ul>
         </div>
       </section>
-
-      <!-- Get Started -->
-      <section id="getstarted">
+      <section id="privacy">
+        <div class="container split split-reverse">
+          <div class="split-text">
+            <span class="section-badge">Private by design</span>
+            <h2 class="section-title">It routes what it cannot read</h2>
+            <p class="section-sub">Presence and handoff are sealed on the device. Backups leave the phone encrypted. Nothing phones home.</p>
+            <a class="text-link" href="https://github.com/oikos-suite/Agro/blob/main/SECURITY.md" target="_blank" rel="noopener">Read the threat model<span class="material-symbols-rounded">arrow_forward</span></a>
+          </div>
+          <ul class="group-list">
+            <li><span class="shape-icon tone-agro"><span class="material-symbols-rounded">key</span></span><b>Zero-knowledge vault</b><span>The server keeps a salt and a wrapped key, never the key itself.</span></li>
+            <li><span class="shape-icon tone-rose"><span class="material-symbols-rounded">shield_lock</span></span><b>Sealed for each friend</b><span>Now playing and handoff travel as ciphertext the server forwards blind.</span></li>
+            <li><span class="shape-icon tone-wanda"><span class="material-symbols-rounded">fingerprint</span></span><b>Hashed credentials</b><span>Argon2id passphrases; 256-bit device tokens stored as SHA-256.</span></li>
+            <li><span class="shape-icon tone-wander"><span class="material-symbols-rounded">verified_user</span></span><b>Proven boundaries</b><span>171 boundary tests check that no account reads what it should not.</span></li>
+          </ul>
+        </div>
+      </section>
+      <section id="numbers">
         <div class="container">
-          <span class="section-badge">
-            <span class="material-symbols-rounded" style="font-size:18px;">rocket_launch</span>
-            Deployment
-          </span>
+          <ul class="stats">
+            <li><b>20–30 MB</b><span>memory at idle</span></li>
+            <li><b>5,000</b><span>players at once on 2 cores, 8.5 ms p95</span></li>
+            <li><b>1 + 1</b><span>one binary, one SQLite file</span></li>
+            <li><b>0</b><span>external services, telemetry, or social switches on</span></li>
+          </ul>
+        </div>
+      </section>
+      <section id="start">
+        <div class="container">
+          <span class="section-badge">Get started</span>
           <h2 class="section-title">Two ways in</h2>
-          <p style="color:var(--md-sys-color-on-surface-variant); font-size:16px; max-width:640px;">Run the binary yourself, or sign in to the hosted instance. Either way the clients, keys and libraries behave identically.</p>
-
-          <div class="getstarted-grid">
-            <div class="gs-card">
-              <span class="gs-pill lemon">Self-host binary</span>
-              <div class="gs-title">Run your own server</div>
-              <p class="gs-desc">One lightweight binary with embedded SQLite. Run it in Docker or install it natively, no build needed.</p>
-              <div class="gs-code-block">
-                <pre><span class="cmt"># Docker</span>
+          <div class="start-grid">
+            <div class="start-card">
+              <span class="pill">Self-host</span>
+              <h3>Run your own server</h3>
+              <p>One container or one native binary, for amd64 and arm64. A Raspberry Pi will do.</p>
+              <pre class="code"><span class="cmt"># Docker</span>
 docker run -d --name agro -p <span class="val">8700</span>:8700 \
   -v agro_data:/opt/agro/data \
-  -v ~/Music:/srv/music:ro \
   ghcr.io/oikos-suite/agro
 
 <span class="cmt"># Or native on Linux (no root)</span>
 curl -fsSL https://raw.githubusercontent.com/oikos-suite/Agro/main/scripts/install.sh | sh</pre>
-              </div>
-              <p class="gs-desc">Then open <code>localhost:8700</code> and paste the one-time setup token from the log (<code>docker logs agro</code>) to create your admin account.</p>
-              <a href="https://github.com/oikos-suite/Agro#readme" target="_blank" rel="noopener" class="btn btn-tonal" style="align-self:flex-start;">
-                Full guide &amp; building from source &rarr;
-              </a>
+              <p>Open <code>localhost:8700</code> and paste the one-time setup token from the log (<code>docker logs agro</code>).</p>
+              <a href="https://github.com/oikos-suite/Agro#readme" target="_blank" rel="noopener" class="btn btn-tonal">Full guide<span class="material-symbols-rounded">arrow_forward</span></a>
             </div>
-
-            <div class="gs-card featured">
-              <span class="gs-pill mint">Agro Cloud</span>
-              <div class="gs-title">The premier hosted instance</div>
-              <p class="gs-desc">High uptime, effortless to use, and the smartest Agro server in the network.</p>
-              <div class="gs-cloud-detail">
-                <div class="gs-feature-row"><span class="material-symbols-rounded">check_circle</span> High uptime and automatic updates</div>
-                <div class="gs-feature-row"><span class="material-symbols-rounded">check_circle</span> Zero configuration or server maintenance</div>
-                <div class="gs-feature-row"><span class="material-symbols-rounded">check_circle</span> Managed share domain on kolbxyz.xyz</div>
-              </div>
-              <button class="btn btn-filled" onclick="connectToCloud()" style="align-self:flex-start;">
-                <span class="material-symbols-rounded">cloud</span>
-                Sign in to Cloud
-              </button>
+            <div class="start-card start-cloud">
+              <span class="pill">Agro Cloud</span>
+              <h3>Use the hosted instance</h3>
+              <p>Nothing to install or maintain. The same clients, keys and privacy rules as your own server.</p>
+              <ul class="ticks">
+                <li><span class="material-symbols-rounded">check_circle</span>Automatic updates</li>
+                <li><span class="material-symbols-rounded">check_circle</span>Share links on kolbxyz.xyz</li>
+              </ul>
+              <a href="https://agro.kolbxyz.xyz" class="btn btn-filled"><span class="material-symbols-rounded">cloud</span>Sign in to Cloud</a>
             </div>
           </div>
         </div>
       </section>
-
-      <!-- Minimal Footer -->
-      <footer>
-        <div class="container">
-          <div class="footer-grid">
-            <div>
-              <div class="footer-brand-logo">
-                <svg viewBox="0 0 108 108"><rect width="108" height="108" rx="36" fill="#D0BCFF"/><path fill="#381E72" d="M16 63C16 57 19 53 25 51L38 47C44 45 48 41 51 34C52 31 54 29 57 29L58 15C58 11 63 10 65 14L71 28C79 31 85 38 87 48C89 60 86 71 81 79C79 83 77 86 76 88L48 88C48 79 45 73 39 70C33 67 27 68 22 70C18 71 16 68 16 63Z"/></svg>
-                Agro
-              </div>
-              <p class="footer-tagline">Your music, your server. Everywhere. Open source, self-hosted music ecosystem</p>
-            </div>
-
-            <div>
-              <div class="footer-col-title">Ecosystem</div>
-              <ul class="footer-col-links">
-                <li><a href="https://agro.kolbxyz.xyz" target="_blank" rel="noopener">Agro Cloud &rarr;</a></li>
-                <li><a href="#capabilities">Playback Handoff</a></li>
-                <li><a href="#capabilities">Social &amp; Listen-Along</a></li>
-                <li><a href="#capabilities">Library Relay</a></li>
-              </ul>
-            </div>
-
-            <div>
-              <div class="footer-col-title">Legal &amp; Policy</div>
-              <ul class="footer-col-links">
-                <li><button type="button" onclick="openLegal('takedown')">Notice &amp; Takedown</button></li>
-                <li><button type="button" onclick="openLegal('intermediary')">Host Immunity &amp; Conduit</button></li>
-                <li><button type="button" onclick="openLegal('liability')">User Responsibility</button></li>
-                <li><a href="mailto:abuse@kolbxyz.xyz?subject=[Abuse%20Report]%20Agro%20Instance">Abuse Contact &rarr;</a></li>
-              </ul>
-            </div>
-
-            <div>
-              <div class="footer-col-title">Open Source</div>
-              <ul class="footer-col-links">
-                <li><a href="https://github.com/oikos-suite/Agro" target="_blank" rel="noopener">GitHub Repository</a></li>
-                <li><a href="https://github.com/oikos-suite/Agro/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0 License</a></li>
-                <li><a href="https://github.com/oikos-suite/Agro/blob/main/SECURITY.md" target="_blank" rel="noopener">Security Policy</a></li>
-                <li><a href="https://github.com/oikos-suite/Agro/blob/main/CLA.md" target="_blank" rel="noopener">Contributor CLA</a></li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="footer-bottom">
-            &copy; 2026 Agro. Released under AGPL-3.0.
+      <section id="faq">
+        <div class="container split">
+          <div class="split-text"><h2 class="section-title">Questions</h2></div>
+          <div class="faq">
+            <details><summary>Do I need Agro to use Wanda or Wander?</summary><p>No. Both players are complete on their own. Agro adds what needs a server: handoff, jam rooms, friends, shared playlists, share links and stats across devices.</p></details>
+            <details><summary>Can the server operator see what I listen to?</summary><p>Less than you might expect. With a vault key, handoff and friend presence are sealed end to end, so the server forwards ciphertext. Backups are encrypted before they leave the device.</p></details>
+            <details><summary>Can strangers find me?</summary><p>Only if you allow it. Friends see your now playing or stats only if you turned that on, and you appear in search only if you made yourself discoverable.</p></details>
+            <details><summary>Does it host my music files?</summary><p>Only if you want it to. Without a library folder Agro runs index-only: it knows what each device holds but never keeps the bytes.</p></details>
+            <details><summary>What does it take to run?</summary><p>A single container or binary, no database server, 20–30 MB of memory at idle. Prebuilt images exist for amd64 and arm64.</p></details>
           </div>
         </div>
-      </footer>
+      </section>
+      <section class="cta">
+        <div class="container">
+          <div class="cta-card">
+            <div>
+              <h2>Press play.</h2>
+              <p>Free and open source under AGPL-3.0. Android 8.0 and up, Linux for Wander.</p>
+            </div>
+            <div class="btn-group">
+              <a class="btn btn-filled" href="https://github.com/oikos-suite/Wanda/releases/latest" target="_blank" rel="noopener"><span class="material-symbols-rounded">android</span>Wanda</a>
+              <a class="btn btn-glass" href="https://github.com/oikos-suite/Wander/releases/latest" target="_blank" rel="noopener"><span class="material-symbols-rounded">terminal</span>Wander</a>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
-
-    <!-- Connect Dialog -->
+    <footer>
+      <div class="container footer-row">
+        <div class="footer-brand">
+          <svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="36" fill="#D0BCFF"/><path fill="#381E72" d="M16 63C16 57 19 53 25 51L38 47C44 45 48 41 51 34C52 31 54 29 57 29L58 15C58 11 63 10 65 14L71 28C79 31 85 38 87 48C89 60 86 71 81 79C79 83 77 86 76 88L48 88C48 79 45 73 39 70C33 67 27 68 22 70C18 71 16 68 16 63Z"/></svg>
+          <div><b>Agro</b><span>Your music, your server.</span></div>
+        </div>
+        <nav class="footer-links" aria-label="Project and legal">
+          <a href="https://github.com/oikos-suite/Agro" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/oikos-suite/Agro/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a>
+          <a href="https://github.com/oikos-suite/Agro/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
+          <a href="https://github.com/oikos-suite/Agro/blob/main/CLA.md" target="_blank" rel="noopener">CLA</a>
+          <a href="./api/">API</a>
+          <button type="button" onclick="openLegal('takedown')">Notice &amp; takedown</button>
+          <button type="button" onclick="openLegal('intermediary')">Host status</button>
+          <button type="button" onclick="openLegal('liability')">User responsibility</button>
+          <a href="mailto:abuse@kolbxyz.xyz?subject=[Abuse%20Report]%20Agro%20Instance">Abuse contact</a>
+        </nav>
+      </div>
+      <div class="container footer-bottom">© 2026 Agro · AGPL-3.0</div>
+    </footer>
     <div class="modal-backdrop" id="modal-backdrop" onclick="handleBackdropClick(event)">
-      <div class="modal">
-        <button class="modal-close" onclick="closeModal()"><span class="material-symbols-rounded">close</span></button>
-        <h3 style="font-size:1.3rem;font-weight:900;color:var(--md-sys-color-on-surface);margin-bottom:6px;">Connect to instance</h3>
-        <p style="font-size:13.5px;color:var(--md-sys-color-on-surface-variant);">Enter your server IP address or custom domain.</p>
-        <input class="modal-input" id="instance-input" type="text" placeholder="https://agro.example.com" />
-        <div style="display:flex;gap:12px;justify-content:flex-end;">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="connect-title">
+        <button class="modal-close" onclick="closeModal()" aria-label="Close dialog"><span class="material-symbols-rounded">close</span></button>
+        <h3 id="connect-title">Connect to a server</h3>
+        <p>Enter your server's address or domain.</p>
+        <input class="modal-input" id="instance-input" type="text" placeholder="https://agro.example.com" aria-label="Server address" />
+        <div class="modal-actions">
           <button class="btn btn-tonal btn-sm" onclick="closeModal()">Cancel</button>
           <button class="btn btn-filled btn-sm" onclick="connect()">Connect</button>
         </div>
       </div>
     </div>
-
-    <!-- Functional Notice & Takedown Modal -->
-    <div class="modal-backdrop" id="legal-backdrop" onclick="handleLegalBackdropClick(event)">
-      <div class="modal modal-legal">
-        <button class="modal-close" onclick="closeLegal()"><span class="material-symbols-rounded">close</span></button>
-        <h3 id="legal-title" style="font-size:1.3rem;font-weight:900;color:var(--md-sys-color-on-surface);"></h3>
-        <div class="legal-body" id="legal-content"></div>
-      </div>
-    </div>
-
-    <script>
-      const navbarWrapper = document.getElementById('navbar-wrapper');
-      window.addEventListener('scroll', () => {
-        if (window.scrollY > 60) {
-          navbarWrapper.classList.add('scrolled');
-        } else if (window.scrollY < 10) {
-          navbarWrapper.classList.remove('scrolled');
-        }
-      }, { passive: true });
-
-      const downloadMenu = document.getElementById('download-menu');
-      const downloadTrigger = downloadMenu.querySelector('button');
-
-      function setDownloads(open) {
-        downloadMenu.classList.toggle('open', open);
-        downloadTrigger.setAttribute('aria-expanded', String(open));
-      }
-      function toggleDownloads(e) {
-        e.stopPropagation();
-        setDownloads(!downloadMenu.classList.contains('open'));
-      }
-      document.addEventListener('click', (e) => {
-        if (!downloadMenu.contains(e.target)) setDownloads(false);
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') setDownloads(false);
-      });
-
-      const backdrop = document.getElementById('modal-backdrop');
-      const input = document.getElementById('instance-input');
-
-      function openModal() { backdrop.classList.add('open'); input.focus(); }
-      function closeModal() { backdrop.classList.remove('open'); }
-      function handleBackdropClick(e) { if (e.target === backdrop) closeModal(); }
-
-      function connect() {
-        let val = input.value.trim();
-        if (!val) return;
-        if (!/^https?:\/\//i.test(val)) val = 'https://' + val;
-        window.location.href = val;
-      }
-      function connectToCloud() { window.location.href = 'https://agro.kolbxyz.xyz'; }
-
-      const legalBackdrop = document.getElementById('legal-backdrop');
-      const legalTitle = document.getElementById('legal-title');
-      const legalContent = document.getElementById('legal-content');
-
-      const LEGAL_DOCS = {
-        takedown: {
-          title: "Notice & Takedown Procedure (DMCA / LCEN / EU DSA)",
-          body: `<p>Agro enforces an expedited Notice and Takedown procedure. If you are a copyright holder or authorized representative and believe content routed through an Agro instance infringes your rights, please submit a written notification to <strong>abuse@kolbxyz.xyz</strong>.</p>
-                 <p>Your notification must include: (1) identification of the copyrighted work, (2) the exact URL or session hash, (3) contact information, and (4) a statement of good faith belief.</p>
-                 <p>Confirmed infringing identifiers and access keys will be promptly revoked from relay servers.</p>`
-        },
-        intermediary: {
-          title: "Host Immunity & Passive Conduit Status",
-          body: `<p>Agro operates as a strictly passive, neutral technical conduit and hosting provider (Directive 2000/31/EC, EU DSA Regulation, and 17 U.S.C. § 512).</p>
-                 <p>The system leverages client-side zero-knowledge encryption and automated peer routing. The server infrastructure does not curate, select, modify, or index user streams.</p>`
-        },
-        liability: {
-          title: "User Responsibility & Indemnity",
-          body: `<p>Instance operators and end users retain sole civil and criminal liability for all sound recordings and media synced through their devices.</p>
-                 <p>Users must ensure they possess the necessary rights or statutory licenses before syncing or streaming audio. Agro disclaims any liability arising from unlawful user broadcasts.</p>`
-        }
-      };
-
-      function openLegal(key) {
-        const doc = LEGAL_DOCS[key];
-        if (!doc) return;
-        legalTitle.textContent = doc.title;
-        legalContent.innerHTML = doc.body;
-        legalBackdrop.classList.add('open');
-      }
-      function closeLegal() { legalBackdrop.classList.remove('open'); }
-      function handleLegalBackdropClick(e) { if (e.target === legalBackdrop) closeLegal(); }
-    </script>
-    <script src="lightbox.js"></script>
-    <script src="cursor.js"></script>
+    <script src="./nav.js"></script>
+    <script src="./site.js"></script>
+    <script src="./phone.js"></script>
+    <script src="./carousel.js"></script>
+    <script src="./legal.js"></script>
+    <script src="./lightbox.js"></script>
+    <script src="./cursor.js"></script>
   </body>
 </html>
