@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="./css/pointer.css" />
     <link rel="stylesheet" href="./css/home.css" />
     <link rel="stylesheet" href="./css/sections.css" />
-    <link rel="stylesheet" href="./css/carousel.css" />
+    <link rel="stylesheet" href="./css/wall.css" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='42' fill='%23D0BCFF'/%3E%3Cpath fill='%23381E72' d='M16 63C16 57 19 53 25 51L38 47C44 45 48 41 51 34C52 31 54 29 57 29L58 15C58 11 63 10 65 14L71 28C79 31 85 38 87 48C89 60 86 71 81 79C79 83 77 86 76 88L48 88C48 79 45 73 39 70C33 67 27 68 22 70C18 71 16 68 16 63Z'/%3E%3C/svg%3E" />
   </head>
   <body>
@@ -124,31 +124,16 @@
           </div>
         </div>
       </section>
-      <section id="tour">
-        <div class="container">
-          <div class="tour-head">
-            <div>
-              <span class="section-badge">See it in action</span>
-              <h2 class="section-title">Wanda, with Agro behind it</h2>
-              <p class="section-sub">Real screens from the current release, glass and all.</p>
-            </div>
-            <div class="btn-group">
-              <button class="btn btn-tonal btn-icon" data-scroll="-1" aria-label="Previous"><span class="material-symbols-rounded">chevron_left</span></button>
-              <button class="btn btn-tonal btn-icon" id="tour-pause" aria-label="Pause the slideshow"><span class="material-symbols-rounded">pause</span></button>
-              <button class="btn btn-tonal btn-icon" data-scroll="1" aria-label="Next"><span class="material-symbols-rounded">chevron_right</span></button>
-            </div>
+      <section id="tour" aria-labelledby="tour-title">
+        <div class="wall" id="wall"></div>
+        <div class="wall-card glass">
+          <span class="section-badge">See it in action</span>
+          <h2 class="section-title" id="tour-title">Wanda, with Agro behind it</h2>
+          <p class="section-sub">Real screens from the current release, in the theme you're reading in.</p>
+          <div class="btn-group">
+            <a class="btn btn-filled" href="https://github.com/oikos-suite/Wanda/releases/latest" target="_blank" rel="noopener"><span class="material-symbols-rounded">android</span>Get Wanda</a>
+            <button class="btn btn-tonal" id="wall-pause"><span class="material-symbols-rounded">pause</span><span class="btn-label">Pause</span></button>
           </div>
-        </div>
-        <div class="tour-rail" id="tour-rail" tabindex="0" aria-label="Wanda screenshots">
-          <figure><img src="./assets/shots/wanda/home.webp" alt="Home with quick picks" loading="lazy" /><figcaption>Home</figcaption></figure>
-          <figure><img src="./assets/shots/wanda/album.webp" alt="An album page" loading="lazy" /><figcaption>Album</figcaption></figure>
-          <figure><img src="./assets/shots/wanda/player.webp" alt="The player" loading="lazy" /><figcaption>Player</figcaption></figure>
-          <figure><img src="./assets/shots/wanda/lyrics.webp" alt="Synced lyrics" loading="lazy" /><figcaption>Lyrics</figcaption></figure>
-          <figure><img src="./assets/shots/wanda/recent.webp" alt="Recently added on your server" loading="lazy" /><figcaption>Your server</figcaption></figure>
-          <figure><img src="./assets/shots/wanda/library.webp" alt="The library" loading="lazy" /><figcaption>Library</figcaption></figure>
-          <figure><img src="./assets/shots/wanda/search.webp" alt="Search across sources" loading="lazy" /><figcaption>Search</figcaption></figure>
-          <figure><img src="./assets/shots/wanda/lyrics-search.webp" alt="A search matched in lyrics" loading="lazy" /><figcaption>Search in lyrics</figcaption></figure>
-          <figure><img src="./assets/shots/wanda/welcome.webp" alt="Choosing sources on first start" loading="lazy" /><figcaption>First start</figcaption></figure>
         </div>
       </section>
       <section id="features">
@@ -290,7 +275,7 @@ curl -fsSL https://raw.githubusercontent.com/oikos-suite/Agro/main/scripts/insta
     <script src="./nav.js"></script>
     <script src="./site.js"></script>
     <script src="./phone.js"></script>
-    <script src="./carousel.js"></script>
+    <script src="./wall.js"></script>
     <script src="./legal.js"></script>
     <script src="./lightbox.js"></script>
     <script src="./cursor.js"></script>
