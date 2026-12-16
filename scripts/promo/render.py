@@ -81,8 +81,9 @@ def render():
     place(c, window("agro-dashboard.webp", 1100), 250, 96)
     place(c, phone("wanda/light/home-playing.webp", 640), 110, 300)
     place(c, phone("wanda/dark/player.webp", 640), 1186, 262)
-    banner.glass(c, tone, 980, 760, 210, lobes=12, depth=0.06, turn=0.1)
-    banner.glass(c, tone, 1080, 56, 150, lobes=9, depth=0.08, turn=0.3)
+    # Glass only where there is nothing to read: the window's title-bar corner, the ground below it.
+    banner.glass(c, tone, 186, 26, 132, lobes=9, depth=0.08, turn=0.3)
+    banner.glass(c, tone, 640, 846, 176, lobes=12, depth=0.06, turn=0.1)
     c.convert("RGB").save(OUT / "promo-agro-devices.jpg", quality=90, progressive=True)
     print(OUT / "promo-agro-devices.jpg")
 
