@@ -1,0 +1,160 @@
+/* Shared chrome for every docs page: type, glass, top bar, buttons, menus, dialogs. */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--md-sys-color-background);
+  color: var(--md-sys-color-on-background);
+  font-family: 'Roboto Flex', system-ui, sans-serif;
+  font-size: 15px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background-color .3s ease, color .3s ease;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+code, pre { font-family: 'JetBrains Mono', monospace; }
+img { display: block; max-width: 100%; }
+
+.material-symbols-rounded {
+  font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+  line-height: 1; vertical-align: middle;
+}
+
+.container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+section { padding: 72px 0; }
+
+.section-title {
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 750; letter-spacing: -0.025em;
+  line-height: 1.1; color: var(--md-sys-color-on-surface);
+}
+.section-sub { margin-top: 10px; max-width: 560px; color: var(--md-sys-color-on-surface-variant); font-size: 15.5px; }
+.section-badge {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 750;
+  letter-spacing: .02em; color: var(--md-sys-color-primary); margin-bottom: 12px;
+}
+
+/* Frosted glass: anything with this class lets the page blur through it. */
+.glass {
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Floating top bar: a glass pill that tightens once the page scrolls (nav.js). */
+.navbar-wrapper {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; justify-content: center; padding: 14px 16px;
+  pointer-events: none; transition: padding .35s var(--m3-emphasized);
+}
+.navbar-wrapper.scrolled { padding: 8px 16px; }
+.navbar {
+  pointer-events: auto; width: 100%; max-width: 880px; height: var(--navbar-h);
+  border-radius: 9999px; display: flex; align-items: center; padding: 0 10px 0 18px;
+  transition: height .35s var(--m3-emphasized), max-width .35s var(--m3-emphasized);
+}
+.navbar-wrapper.scrolled .navbar { height: 52px; max-width: 760px; }
+.navbar-inner { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.nav-brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; color: var(--md-sys-color-on-surface); }
+.nav-brand svg { width: 30px; height: 30px; }
+.nav-links { display: flex; align-items: center; gap: 2px; }
+.nav-link {
+  padding: 8px 14px; font-size: 13.5px; font-weight: 650; color: var(--md-sys-color-on-surface-variant);
+  border-radius: 9999px; transition: color .2s, background-color .2s;
+}
+.nav-link:hover, .nav-link-current { color: var(--md-sys-color-on-surface); background: var(--md-sys-color-surface-container-high); }
+.nav-actions { display: flex; align-items: center; gap: 6px; }
+
+/* Buttons. A row of .btn inside .btn-group joins into one M3 connected button group. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 48px; padding: 0 24px; font-size: 14.5px; font-weight: 700; border-radius: 9999px;
+  transition: transform .25s var(--m3-spring-fast), border-radius .3s var(--m3-spring), background-color .15s ease;
+  white-space: nowrap; line-height: 1;
+}
+.btn:hover { border-radius: 16px; }
+.btn:active { transform: scale(.95); }
+.btn .material-symbols-rounded { font-size: 20px; }
+.btn-filled { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.btn-tonal { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.btn-glass { background: var(--glass-tint); border: 1px solid var(--glass-edge); color: var(--md-sys-color-on-surface); }
+.btn-sm { height: 38px; padding: 0 16px; font-size: 13px; }
+.btn-sm .material-symbols-rounded { font-size: 18px; }
+.btn-icon { width: 38px; padding: 0; }
+
+.btn-group { display: inline-flex; gap: 3px; }
+.btn-group > .btn, .btn-group > .menu-anchor > .btn { border-radius: 10px; }
+.btn-group > :first-child, .btn-group > .menu-anchor:first-child > .btn { border-radius: 9999px 10px 10px 9999px; }
+.btn-group > :last-child, .btn-group > .menu-anchor:last-child > .btn { border-radius: 10px 9999px 9999px 10px; }
+.btn-group > .btn:hover, .btn-group > .menu-anchor > .btn:hover { border-radius: 9999px; }
+
+/* Dropdown menu */
+.menu-anchor { position: relative; display: inline-flex; }
+.menu-caret { transition: transform .25s var(--m3-spring-fast); }
+.menu-anchor.open .menu-caret { transform: rotate(180deg); }
+.menu-sheet {
+  position: absolute; top: calc(100% + 8px); left: 50%; z-index: 50; min-width: 260px;
+  border-radius: 24px; padding: 6px; display: flex; flex-direction: column; gap: 2px;
+  opacity: 0; transform: translate(-50%, -6px) scale(.96); transform-origin: top center;
+  pointer-events: none; transition: opacity .18s ease, transform .25s var(--m3-spring-fast);
+  text-align: left; background: color-mix(in srgb, var(--md-sys-color-surface-container-low) 80%, transparent);
+}
+.menu-anchor.open .menu-sheet { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.menu-item {
+  display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 18px;
+  color: var(--md-sys-color-on-surface); transition: background-color .15s ease;
+}
+.menu-item:hover { background: var(--md-sys-color-surface-container-high); }
+.menu-item-icon {
+  width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; flex: none;
+}
+.menu-item-title { display: block; font-size: 14.5px; font-weight: 750; }
+.menu-item-sub { display: block; font-size: 12.5px; color: var(--md-sys-color-on-surface-variant); }
+
+/* Dialogs */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 200; background: rgba(20, 16, 30, .32);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  opacity: 0; pointer-events: none; transition: opacity .2s ease;
+}
+.modal-backdrop.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--md-sys-color-surface-container-low); border-radius: 32px; padding: 28px;
+  width: 100%; max-width: 440px; position: relative; box-shadow: 0 24px 60px rgba(20, 10, 40, .25);
+  transform: scale(.94); transition: transform .3s var(--m3-spring-fast);
+}
+.modal-backdrop.open .modal { transform: scale(1); }
+.modal h3 { font-size: 1.35rem; font-weight: 750; color: var(--md-sys-color-on-surface); margin-bottom: 6px; padding-right: 40px; }
+.modal p { font-size: 14px; color: var(--md-sys-color-on-surface-variant); }
+.modal-legal { max-width: 600px; max-height: 82vh; overflow-y: auto; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.modal-close {
+  position: absolute; top: 18px; right: 18px; width: 38px; height: 38px; border-radius: 9999px;
+  display: grid; place-items: center; color: var(--md-sys-color-on-surface-variant);
+  background: var(--md-sys-color-surface-container-high);
+}
+.modal-input {
+  width: 100%; padding: 15px 18px; font-size: 15px; font-family: 'JetBrains Mono', monospace;
+  color: var(--md-sys-color-on-surface); background: var(--md-sys-color-surface-container-highest);
+  border: 2px solid transparent; border-radius: 16px; outline: none; margin: 16px 0 20px;
+  transition: border-color .15s;
+}
+.modal-input:focus { border-color: var(--md-sys-color-primary); }
+.legal-body { font-size: 14px; color: var(--md-sys-color-on-surface-variant); line-height: 1.7; display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+
+@media (max-width: 720px) {
+  .nav-links { display: none; }
+  .nav-actions .btn-label { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition-duration: .01ms !important; animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important; scroll-behavior: auto !important;
+  }
+}
