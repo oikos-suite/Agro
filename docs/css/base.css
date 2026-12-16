@@ -85,7 +85,8 @@ h1, h2, h3, .hero-title, .section-title, .nav-brand, .app-name, .stats b { font-
 .btn-glass { background: var(--glass-tint); border: 1px solid var(--glass-edge); color: var(--md-sys-color-on-surface); }
 .btn-sm { height: 38px; padding: 0 16px; font-size: 13px; }
 .btn-sm .material-symbols-rounded { font-size: 18px; }
-.btn-icon { width: 38px; padding: 0; }
+.btn-icon { width: 48px; padding: 0; }
+.btn-sm.btn-icon { width: 38px; }
 
 .btn-group { display: inline-flex; gap: 3px; }
 .btn-group > .btn, .btn-group > .menu-anchor > .btn { border-radius: 10px; }

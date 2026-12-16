@@ -15,7 +15,7 @@
  * regenerate the file with the Google Fonts `icon_names` subsetting parameter
  * (names comma-separated, alphabetical) and save the WOFF2 it links to as
  * ./assets/fonts/material-symbols-rounded.woff2:
- *   https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,600,1,0&icon_names=android,arrow_forward,bar_chart,check_circle,chevron_left,chevron_right,close,cloud,code,dark_mode,dashboard,devices,dns,download,expand_more,fingerprint,groups,key,light_mode,link,lock,login,memory,music_note,person_add,queue_music,shield_lock,sync,terminal,verified_user,visibility_off
+ *   https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,600,1,0&icon_names=android,arrow_forward,bar_chart,check_circle,chevron_left,chevron_right,close,cloud,code,dark_mode,dashboard,devices,dns,download,expand_more,fingerprint,groups,key,light_mode,link,lock,login,memory,music_note,pause,person_add,play_arrow,queue_music,shield_lock,sync,terminal,verified_user,visibility_off
  * Request it with a modern browser User-Agent so the response is WOFF2.
  */
 

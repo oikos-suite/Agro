@@ -1,4 +1,4 @@
-// Home page behaviour: the download menu, the Connect dialog and the screenshot rail's arrows.
+// Home page behaviour: the download menu and the Connect dialog.
 
 const downloadMenu = document.getElementById('download-menu');
 const downloadTrigger = downloadMenu.querySelector('button');
@@ -32,21 +32,3 @@ function connect() {
 }
 input.addEventListener('keydown', (e) => { if (e.key === 'Enter') connect(); });
 
-// One press moves the rail by about one screen's worth of phones.
-const rail = document.getElementById('tour-rail');
-document.querySelectorAll('[data-scroll]').forEach((button) => {
-  button.addEventListener('click', () => {
-    const step = Math.max(rail.clientWidth * 0.8, 280) * Number(button.dataset.scroll);
-    rail.scrollBy({ left: step, behavior: 'smooth' });
-  });
-});
-
-// The rail's screens rise in one after another the first time the rail scrolls into view.
-if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  rail.classList.add('will-rise');
-  new IntersectionObserver(([entry], observer) => {
-    if (!entry.isIntersecting) return;
-    rail.classList.add('risen');
-    observer.disconnect();
-  }, { threshold: 0.25 }).observe(rail);
-}

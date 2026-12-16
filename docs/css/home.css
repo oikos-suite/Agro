@@ -97,36 +97,12 @@ main > section { padding: 72px 0; }
 @keyframes enter-fade { from { opacity: 0; } }
 @keyframes enter-slide { from { opacity: 0; transform: translateX(28%); } }
 
-/* Screenshot rail: real Wanda screens, scrolled by swipe, wheel or the arrow buttons. */
-.tour-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
-.tour-rail {
-  display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-  padding: 32px max(24px, calc((100vw - 1120px) / 2 + 24px)) 12px;
-  scroll-padding: 0 max(24px, calc((100vw - 1120px) / 2 + 24px));
-}
-.tour-rail::-webkit-scrollbar { display: none; }
-.tour-rail figure { flex: none; width: 232px; scroll-snap-align: start; }
-.tour-rail img {
-  width: 100%; aspect-ratio: 9 / 20; object-fit: cover; border-radius: 28px;
-  box-shadow: 0 10px 30px rgba(40, 20, 80, .10);
-  transition: transform .5s var(--m3-spring), border-radius .5s var(--m3-spring);
-}
-.tour-rail figure:hover img { transform: translateY(-6px); border-radius: 36px; }
-.tour-rail.will-rise figure { opacity: 0; transform: translateY(48px) scale(.94); }
-.tour-rail.risen figure {
-  opacity: 1; transform: none;
-  transition: opacity .5s ease, transform .8s var(--m3-spring);
-  transition-delay: calc(var(--i, 0) * 70ms);
-}
-.tour-rail figcaption { margin-top: 10px; font-size: 13px; font-weight: 650; text-align: center; color: var(--md-sys-color-on-surface-variant); }
 
 @media (max-width: 720px) {
   .hero { padding-top: 110px; }
   .stage-phone { right: -6px; width: 30%; min-width: 0; border-width: 4px; border-radius: 18px; }
   .hero-github { display: none; }
   .hero-actions > .menu-anchor > .btn { border-radius: 10px 9999px 9999px 10px; }
-  .tour-head .btn-group { display: none; }
-  .tour-rail figure { width: 180px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .backdrop-shapes i { animation: none; }
