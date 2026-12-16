@@ -6,7 +6,7 @@ html { scroll-behavior: smooth; }
 body {
   background: var(--md-sys-color-background);
   color: var(--md-sys-color-on-background);
-  font-family: 'Roboto Flex', system-ui, sans-serif;
+  font-family: 'Google Sans Flex', system-ui, sans-serif;
   font-size: 15px; line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -23,12 +23,14 @@ img { display: block; max-width: 100%; }
 }
 
 .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-section { padding: 72px 0; }
 
 .section-title {
   font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 750; letter-spacing: -0.025em;
   line-height: 1.1; color: var(--md-sys-color-on-surface);
 }
+/* Titles use the rounder cut of the face, as in Wanda's Type.kt and the dashboard. */
+h1, h2, h3, .hero-title, .section-title, .nav-brand, .app-name, .stats b { font-variation-settings: 'ROND' 65; }
+
 .section-sub { margin-top: 10px; max-width: 560px; color: var(--md-sys-color-on-surface-variant); font-size: 15.5px; }
 .section-badge {
   display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 750;

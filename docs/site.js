@@ -40,3 +40,13 @@ document.querySelectorAll('[data-scroll]').forEach((button) => {
     rail.scrollBy({ left: step, behavior: 'smooth' });
   });
 });
+
+// The rail's screens rise in one after another the first time the rail scrolls into view.
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  rail.classList.add('will-rise');
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    rail.classList.add('risen');
+    observer.disconnect();
+  }, { threshold: 0.25 }).observe(rail);
+}

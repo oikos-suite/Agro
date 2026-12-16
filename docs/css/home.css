@@ -12,6 +12,7 @@
 .backdrop-shapes .s2 { width: 260px; height: 260px; top: 38vh; right: -90px; background: var(--blob-2); -webkit-mask-image: url('../assets/shapes/flower.svg'); mask-image: url('../assets/shapes/flower.svg'); animation-direction: reverse; }
 .backdrop-shapes .s3 { width: 200px; height: 200px; bottom: 6vh; left: -60px; background: var(--blob-3); -webkit-mask-image: url('../assets/shapes/clover.svg'); mask-image: url('../assets/shapes/clover.svg'); }
 .backdrop-shapes .s4 { width: 150px; height: 150px; top: 14vh; right: 12vw; background: var(--blob-2); opacity: .7; -webkit-mask-image: url('../assets/shapes/sunny.svg'); mask-image: url('../assets/shapes/sunny.svg'); animation-duration: 90s; }
+[data-theme="dark"] .backdrop-shapes { opacity: .55; }
 @keyframes drift { to { transform: rotate(360deg); } }
 
 /* Shape icons: a symbol on a scalloped M3 shape, tinted by the tone class it sits in. */
@@ -29,6 +30,8 @@
 }
 .shape-icon .material-symbols-rounded { position: relative; font-size: 24px; }
 .group-list li:hover .shape-icon::before, .app-tile:hover .shape-icon::before { transform: rotate(40deg) scale(1.08); }
+
+main > section { padding: 72px 0; }
 
 /* Hero */
 .hero { padding: 132px 0 40px; text-align: center; }
@@ -74,12 +77,25 @@
 }
 .window img { width: 100%; border-radius: 20px; }
 .stage-phone {
-  position: absolute; right: -56px; bottom: -8px; width: 19%; min-width: 150px;
-  border-radius: 30px; border: 6px solid var(--md-sys-color-surface-container-lowest);
-  box-shadow: 0 30px 60px rgba(40, 20, 80, .22);
+  position: absolute; right: -56px; bottom: -8px; width: 19%; min-width: 150px; aspect-ratio: 9 / 20;
+  overflow: hidden; isolation: isolate; border-radius: 30px; border: 6px solid var(--md-sys-color-surface-container-lowest);
+  background: var(--md-sys-color-surface-container-lowest); box-shadow: 0 30px 60px rgba(40, 20, 80, .22);
   transform: rotate(4deg); transition: transform .6s var(--m3-spring);
 }
 .stage:hover .stage-phone { transform: rotate(0deg) translateY(-8px); }
+.stage-phone img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.stage-phone img.on { opacity: 1; z-index: 1; }
+.stage-phone img.entering { opacity: 1; z-index: 2; animation: .7s var(--m3-emphasized) both; }
+/* The motion each screen arrives with, as in Wanda: container transform from an album cover,
+   the player sheet rising from the mini player, a fade for lyrics, a shared-axis slide for tabs. */
+.stage-phone img.entering[data-enter="grow"] { animation-name: enter-grow; }
+.stage-phone img.entering[data-enter="rise"] { animation-name: enter-rise; }
+.stage-phone img.entering[data-enter="fade"] { animation-name: enter-fade; }
+.stage-phone img.entering[data-enter="slide"] { animation-name: enter-slide; }
+@keyframes enter-grow { from { opacity: 0; transform: scale(.6) translateY(-12%); clip-path: inset(18% 22% 40% 22% round 24px); } to { clip-path: inset(0 round 0); } }
+@keyframes enter-rise { from { transform: translateY(88%); clip-path: inset(0 3% 0 3% round 22px); } to { clip-path: inset(0 round 0); } }
+@keyframes enter-fade { from { opacity: 0; } }
+@keyframes enter-slide { from { opacity: 0; transform: translateX(28%); } }
 
 /* Screenshot rail: real Wanda screens, scrolled by swipe, wheel or the arrow buttons. */
 .tour-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
@@ -96,6 +112,12 @@
   transition: transform .5s var(--m3-spring), border-radius .5s var(--m3-spring);
 }
 .tour-rail figure:hover img { transform: translateY(-6px); border-radius: 36px; }
+.tour-rail.will-rise figure { opacity: 0; transform: translateY(48px) scale(.94); }
+.tour-rail.risen figure {
+  opacity: 1; transform: none;
+  transition: opacity .5s ease, transform .8s var(--m3-spring);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
 .tour-rail figcaption { margin-top: 10px; font-size: 13px; font-weight: 650; text-align: center; color: var(--md-sys-color-on-surface-variant); }
 
 @media (max-width: 720px) {

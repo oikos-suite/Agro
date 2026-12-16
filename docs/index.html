@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Agro: the open-source server behind Wanda and Wander</title>
     <meta name="description" content="Agro is an open-source, self-hosted music server that gives Wanda and Wander handoff, jam rooms, friends and stats, with presence and handoff sealed end to end." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Agro" />
+    <meta property="og:title" content="Agro: the open-source server behind Wanda and Wander" />
+    <meta property="og:description" content="Handoff, jam rooms, friends and stats for Wanda and Wander. Self-hosted, open source, sealed end to end." />
+    <meta property="og:url" content="https://oikos-suite.github.io/Agro/" />
+    <meta property="og:image" content="https://oikos-suite.github.io/Agro/assets/og/agro.png" />
+    <meta property="og:image:alt" content="Agro's dashboard showing listening stats, beside Wanda's player on a phone" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script src="./theme.js"></script>
     <link rel="stylesheet" href="./fonts.css" />
     <link rel="stylesheet" href="./css/tokens.css" />
@@ -16,7 +24,6 @@
   </head>
   <body>
     <div class="backdrop-shapes" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i></div>
-
     <div class="navbar-wrapper" id="navbar-wrapper">
       <header class="navbar glass">
         <div class="navbar-inner">
@@ -42,7 +49,6 @@
         </div>
       </header>
     </div>
-
     <main>
       <section class="hero">
         <div class="container">
@@ -76,18 +82,23 @@
             <li><span class="chip-icon tone-rose"><span class="material-symbols-rounded">lock</span></span>Sealed end to end</li>
             <li><span class="chip-icon tone-wander"><span class="material-symbols-rounded">memory</span></span>20–30 MB at idle</li>
           </ul>
-
           <div class="stage">
             <figure class="window glass">
               <div class="window-bar"><i></i><i></i><i></i><span>agro.example.com</span></div>
               <img class="only-light" src="./assets/shots/agro-dashboard.webp" alt="Agro's web dashboard: listening stats across a phone and a desktop" />
               <img class="only-dark" src="./assets/shots/agro-dashboard-dark.webp" alt="Agro's web dashboard: listening stats across a phone and a desktop" />
             </figure>
-            <img class="stage-phone" src="./assets/shots/wanda/player.webp" alt="Wanda's player on Android" />
+            <div class="stage-phone" id="stage-phone" role="img" aria-label="Wanda on Android, moving from Home to an album, the player and its lyrics">
+              <img class="on" data-enter="fade" src="./assets/shots/wanda/home.webp" alt="" />
+              <img data-enter="grow" src="./assets/shots/wanda/album.webp" alt="" />
+              <img data-enter="rise" src="./assets/shots/wanda/player.webp" alt="" />
+              <img data-enter="fade" src="./assets/shots/wanda/lyrics.webp" alt="" />
+              <img data-enter="slide" src="./assets/shots/wanda/library.webp" alt="" />
+              <img data-enter="slide" src="./assets/shots/wanda/search.webp" alt="" />
+            </div>
           </div>
         </div>
       </section>
-
       <section id="apps">
         <div class="container">
           <span class="section-badge">One server, two apps</span>
@@ -112,7 +123,6 @@
           </div>
         </div>
       </section>
-
       <section id="tour">
         <div class="container">
           <div class="tour-head">
@@ -128,16 +138,15 @@
           </div>
         </div>
         <div class="tour-rail" id="tour-rail">
-          <figure><img src="./assets/shots/wanda/home.webp" alt="Home with quick picks" loading="lazy" /><figcaption>Home</figcaption></figure>
-          <figure><img src="./assets/shots/wanda/album.webp" alt="An album page" loading="lazy" /><figcaption>Album</figcaption></figure>
-          <figure><img src="./assets/shots/wanda/player.webp" alt="The player" loading="lazy" /><figcaption>Player</figcaption></figure>
-          <figure><img src="./assets/shots/wanda/lyrics.webp" alt="Synced lyrics" loading="lazy" /><figcaption>Lyrics</figcaption></figure>
-          <figure><img src="./assets/shots/wanda/library.webp" alt="The library" loading="lazy" /><figcaption>Library</figcaption></figure>
-          <figure><img src="./assets/shots/wanda/search.webp" alt="Search across sources" loading="lazy" /><figcaption>Search</figcaption></figure>
-          <figure><img src="./assets/shots/wanda/welcome.webp" alt="Choosing sources on first start" loading="lazy" /><figcaption>First start</figcaption></figure>
+          <figure style="--i: 0"><img src="./assets/shots/wanda/home.webp" alt="Home with quick picks" loading="lazy" /><figcaption>Home</figcaption></figure>
+          <figure style="--i: 1"><img src="./assets/shots/wanda/album.webp" alt="An album page" loading="lazy" /><figcaption>Album</figcaption></figure>
+          <figure style="--i: 2"><img src="./assets/shots/wanda/player.webp" alt="The player" loading="lazy" /><figcaption>Player</figcaption></figure>
+          <figure style="--i: 3"><img src="./assets/shots/wanda/lyrics.webp" alt="Synced lyrics" loading="lazy" /><figcaption>Lyrics</figcaption></figure>
+          <figure style="--i: 4"><img src="./assets/shots/wanda/library.webp" alt="The library" loading="lazy" /><figcaption>Library</figcaption></figure>
+          <figure style="--i: 5"><img src="./assets/shots/wanda/search.webp" alt="Search across sources" loading="lazy" /><figcaption>Search</figcaption></figure>
+          <figure style="--i: 6"><img src="./assets/shots/wanda/welcome.webp" alt="Choosing sources on first start" loading="lazy" /><figcaption>First start</figcaption></figure>
         </div>
       </section>
-
       <section id="features">
         <div class="container split">
           <div class="split-text">
@@ -157,7 +166,6 @@
           </ul>
         </div>
       </section>
-
       <section id="privacy">
         <div class="container split split-reverse">
           <div class="split-text">
@@ -174,7 +182,6 @@
           </ul>
         </div>
       </section>
-
       <section id="numbers">
         <div class="container">
           <ul class="stats">
@@ -185,14 +192,13 @@
           </ul>
         </div>
       </section>
-
       <section id="start">
         <div class="container">
           <span class="section-badge">Get started</span>
           <h2 class="section-title">Two ways in</h2>
           <div class="start-grid">
             <div class="start-card">
-              <span class="pill tone-agro">Self-host</span>
+              <span class="pill">Self-host</span>
               <h3>Run your own server</h3>
               <p>One container or one native binary, for amd64 and arm64. A Raspberry Pi will do.</p>
               <pre class="code"><span class="cmt"># Docker</span>
@@ -206,7 +212,7 @@ curl -fsSL https://raw.githubusercontent.com/oikos-suite/Agro/main/scripts/insta
               <a href="https://github.com/oikos-suite/Agro#readme" target="_blank" rel="noopener" class="btn btn-tonal">Full guide<span class="material-symbols-rounded">arrow_forward</span></a>
             </div>
             <div class="start-card start-cloud">
-              <span class="pill tone-wanda">Agro Cloud</span>
+              <span class="pill">Agro Cloud</span>
               <h3>Use the hosted instance</h3>
               <p>Nothing to install or maintain. The same clients, keys and privacy rules as your own server.</p>
               <ul class="ticks">
@@ -218,7 +224,6 @@ curl -fsSL https://raw.githubusercontent.com/oikos-suite/Agro/main/scripts/insta
           </div>
         </div>
       </section>
-
       <section id="faq">
         <div class="container split">
           <div class="split-text"><h2 class="section-title">Questions</h2></div>
@@ -231,7 +236,6 @@ curl -fsSL https://raw.githubusercontent.com/oikos-suite/Agro/main/scripts/insta
           </div>
         </div>
       </section>
-
       <section class="cta">
         <div class="container">
           <div class="cta-card">
@@ -247,7 +251,6 @@ curl -fsSL https://raw.githubusercontent.com/oikos-suite/Agro/main/scripts/insta
         </div>
       </section>
     </main>
-
     <footer>
       <div class="container footer-row">
         <div class="footer-brand">
@@ -268,7 +271,6 @@ curl -fsSL https://raw.githubusercontent.com/oikos-suite/Agro/main/scripts/insta
       </div>
       <div class="container footer-bottom">© 2026 Agro · AGPL-3.0</div>
     </footer>
-
     <div class="modal-backdrop" id="modal-backdrop" onclick="handleBackdropClick(event)">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="connect-title">
         <button class="modal-close" onclick="closeModal()" aria-label="Close dialog"><span class="material-symbols-rounded">close</span></button>
@@ -281,17 +283,9 @@ curl -fsSL https://raw.githubusercontent.com/oikos-suite/Agro/main/scripts/insta
         </div>
       </div>
     </div>
-
-    <div class="modal-backdrop" id="legal-backdrop" onclick="handleLegalBackdropClick(event)">
-      <div class="modal modal-legal" role="dialog" aria-modal="true" aria-labelledby="legal-title">
-        <button class="modal-close" onclick="closeLegal()" aria-label="Close dialog"><span class="material-symbols-rounded">close</span></button>
-        <h3 id="legal-title"></h3>
-        <div class="legal-body" id="legal-content"></div>
-      </div>
-    </div>
-
     <script src="./nav.js"></script>
     <script src="./site.js"></script>
+    <script src="./phone.js"></script>
     <script src="./legal.js"></script>
     <script src="./lightbox.js"></script>
     <script src="./cursor.js"></script>

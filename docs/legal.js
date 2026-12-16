@@ -1,8 +1,17 @@
-// The footer's legal notices, shown in a dialog.
+// The footer's legal notices, shown in a dialog this script adds to the page.
 
-const legalBackdrop = document.getElementById('legal-backdrop');
-const legalTitle = document.getElementById('legal-title');
-const legalContent = document.getElementById('legal-content');
+const legalBackdrop = document.createElement('div');
+legalBackdrop.className = 'modal-backdrop';
+legalBackdrop.innerHTML = `<div class="modal modal-legal" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+    <button class="modal-close" aria-label="Close dialog"><span class="material-symbols-rounded">close</span></button>
+    <h3 id="legal-title"></h3>
+    <div class="legal-body"></div>
+  </div>`;
+document.body.append(legalBackdrop);
+const legalTitle = legalBackdrop.querySelector('h3');
+const legalContent = legalBackdrop.querySelector('.legal-body');
+legalBackdrop.addEventListener('click', (e) => { if (e.target === legalBackdrop) closeLegal(); });
+legalBackdrop.querySelector('.modal-close').addEventListener('click', () => closeLegal());
 
 const LEGAL_DOCS = {
   takedown: {
@@ -31,4 +40,3 @@ function openLegal(key) {
   legalBackdrop.classList.add('open');
 }
 function closeLegal() { legalBackdrop.classList.remove('open'); }
-function handleLegalBackdropClick(e) { if (e.target === legalBackdrop) closeLegal(); }
