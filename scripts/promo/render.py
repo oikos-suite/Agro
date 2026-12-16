@@ -1,144 +1,109 @@
 #!/usr/bin/env python3
-"""Renders the promo images used by docs/index.html and the READMEs.
+"""Renders the two promo images in the README, in the suite's README style: devices standing
+upright on a light ground with a fine dot grid. The screens bring the colour; the ground stays
+plain. Run from the repository root:
 
-Every image is a dark stage with a tinted oval and a few device frames holding real screenshots:
-phones for Wanda, a desktop window for Wander. Run from the repository root:
+    python3 scripts/promo/render.py
 
-    python3 scripts/promo/render.py [--wander-shots DIR]
-
-Needs Pillow. The Wander screenshots are not stored in this repository; pass the folder holding
-wander-home.png and wander-focus.png (the ones in Wander's README).
+Needs Pillow. Every screen is a real capture: Agro's dashboard from docs/assets/shots, Wanda's
+screens from docs/assets/shots/wanda (the site's set, light and dark) and the older social captures
+in docs/assets/shots.
 """
-import argparse
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
-SCALE = 2  # draw at twice the size, then downsample, for clean anti-aliased edges
 W, H = 1600, 1000
-STAGE = (19, 18, 24)
 SHOTS = Path("docs/assets/shots")
 OUT = Path("docs/assets/mockups")
-
-# Outer oval colour, inner highlight colour.
-TINTS = {
-    "violet": ((130, 95, 215), (200, 182, 248)),
-    "magenta": ((178, 72, 160), (236, 134, 200)),
-    "blue": ((52, 110, 200), (110, 170, 230)),
-    "teal": ((38, 140, 120), (110, 205, 175)),
-}
+BODY, HAIRLINE = (24, 26, 28, 255), (255, 255, 255, 200)
 
 
-def s(v):
-    return int(round(v * SCALE))
+def ground():
+    """A soft top-to-bottom light, and a dot every 24 px, barely darker than the ground."""
+    canvas = Image.new("RGB", (W, H), (252, 252, 253))
+    canvas.paste((245, 245, 247), mask=Image.linear_gradient("L").resize((W, H)))
+    draw = ImageDraw.Draw(canvas)
+    for y in range(0, H, 24):
+        for x in range(0, W, 24):
+            r, g, b = canvas.getpixel((x, y))
+            draw.rectangle((x, y, x + 1, y + 1), fill=(r - 10, g - 10, b - 10))
+    return canvas.convert("RGBA")
 
 
-def stage(tint):
-    outer, inner = TINTS[tint]
-    img = Image.new("RGB", (s(W), s(H)), STAGE)
-    d = ImageDraw.Draw(img)
-    d.ellipse([s(210), s(58), s(1510), s(962)], fill=outer)
-    d.ellipse([s(430), s(250), s(1250), s(960)], fill=inner)
-    return img.convert("RGBA")
+def rounded(image, radius):
+    mask = Image.new("L", image.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, image.width - 1, image.height - 1), radius, fill=255)
+    image = image.convert("RGBA")
+    image.putalpha(mask)
+    return image
 
 
-def rounded_mask(size, radius):
-    m = Image.new("L", size, 0)
-    ImageDraw.Draw(m).rounded_rectangle([0, 0, size[0] - 1, size[1] - 1], radius, fill=255)
-    return m
-
-
-def phone(shot, width):
-    """A phone frame around `shot`, `width` px wide at output scale."""
-    screen_w = s(width - 24)
-    src = Image.open(SHOTS / shot).convert("RGB")
-    screen_h = int(screen_w * src.height / src.width)
-    screen = src.resize((screen_w, screen_h), Image.LANCZOS)
-    bezel = s(12)
-    fw, fh = screen_w + 2 * bezel, screen_h + 2 * bezel
-    frame = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
-    d = ImageDraw.Draw(frame)
-    d.rounded_rectangle([0, 0, fw - 1, fh - 1], s(64), fill=(28, 27, 34), outline=(70, 66, 82), width=s(3))
-    frame.paste(screen, (bezel, bezel), rounded_mask(screen.size, s(52)))
-    cx = fw // 2
-    d.ellipse([cx - s(9), bezel + s(18), cx + s(9), bezel + s(36)], fill=(8, 8, 10))
-    d.rounded_rectangle([cx - s(70), fh - bezel - s(16), cx + s(70), fh - bezel - s(10)], s(3),
-                        fill=(220, 220, 228, 200))
-    return frame
+def phone(shot, height):
+    """The screenshot in a thin dark body with a light hairline, as a phone seen from the front."""
+    screen = Image.open(SHOTS / shot).convert("RGB")
+    screen = screen.resize((round(height * screen.width / screen.height), height), Image.LANCZOS)
+    bezel, radius = 10, int(height * 0.055)
+    body = Image.new("RGBA", (screen.width + 2 * bezel, height + 2 * bezel), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(body)
+    draw.rounded_rectangle((0, 0, body.width - 1, body.height - 1), radius + bezel, fill=BODY)
+    draw.rounded_rectangle((1, 1, body.width - 2, body.height - 2), radius + bezel - 1, outline=HAIRLINE, width=2)
+    body.alpha_composite(rounded(screen, radius), (bezel, bezel))
+    return body
 
 
 def window(shot, width):
-    """A desktop window with traffic lights around `shot`, `width` px wide at output scale."""
-    inner_w = s(width)
-    src = Image.open(shot).convert("RGB")
-    inner_h = int(inner_w * src.height / src.width)
-    content = src.resize((inner_w, inner_h), Image.LANCZOS)
-    bar = s(34)
-    frame = Image.new("RGBA", (inner_w, inner_h + bar), (0, 0, 0, 0))
-    d = ImageDraw.Draw(frame)
-    d.rounded_rectangle([0, 0, inner_w - 1, inner_h + bar - 1], s(16), fill=(24, 23, 30),
-                        outline=(70, 66, 82), width=s(2))
-    frame.paste(content, (0, bar))
-    frame.putalpha(Image.composite(frame.getchannel("A"), Image.new("L", frame.size, 0),
-                                   rounded_mask(frame.size, s(16))))
-    for i, c in enumerate([(255, 95, 87), (254, 188, 46), (40, 200, 64)]):
-        x = s(20 + i * 22)
-        d.ellipse([x, s(11), x + s(12), s(23)], fill=c)
+    """A browser window around the screenshot: a light title bar with three dots and an address pill."""
+    page = Image.open(SHOTS / shot).convert("RGB")
+    page = page.resize((width, round(width * page.height / page.width)), Image.LANCZOS)
+    bar, radius = 44, 22
+    frame = Image.new("RGBA", (width, page.height + bar), (243, 242, 247, 255))
+    frame.paste(page, (0, bar))
+    frame = rounded(frame, radius)
+    draw = ImageDraw.Draw(frame)
+    for i in range(3):
+        draw.ellipse((22 + i * 22, 16, 34 + i * 22, 28), fill=(205, 202, 214))
+    draw.rounded_rectangle((width // 2 - 150, 10, width // 2 + 150, 34), 12, fill=(255, 255, 255))
+    draw.rounded_rectangle((0, 0, width - 1, frame.height - 1), radius, outline=(0, 0, 0, 30), width=1)
     return frame
 
 
-def place(canvas, device, center, angle=0):
-    if angle:
-        device = device.rotate(angle, Image.BICUBIC, expand=True)
-    alpha = device.getchannel("A")
-    shadow = Image.new("RGBA", device.size, (0, 0, 0, 0))
-    shadow.putalpha(alpha.point(lambda a: a * 0.7))
-    pad = s(60)
-    blurred = Image.new("RGBA", (device.width + 2 * pad, device.height + 2 * pad), (0, 0, 0, 0))
-    blurred.paste(shadow, (pad, pad))
-    blurred = blurred.filter(ImageFilter.GaussianBlur(s(22)))
-    x, y = s(center[0]) - device.width // 2, s(center[1]) - device.height // 2
-    canvas.alpha_composite(blurred, (x - pad, y - pad + s(18)))
-    canvas.alpha_composite(device, (x, y))
+def place(canvas, body, x, y):
+    """Sets a device down at (x, y) with a soft shadow under it, blurred at quarter size."""
+    pad = 84
+    alpha = body.getchannel("A").point(lambda v: int(v * 0.18))
+    spread = Image.new("L", (body.width + 2 * pad, body.height + 2 * pad), 0)
+    spread.paste(alpha, (pad, pad))
+    spread = spread.resize((spread.width // 4, spread.height // 4)).filter(ImageFilter.GaussianBlur(7))
+    spread = spread.resize((body.width + 2 * pad, body.height + 2 * pad))
+    dark = Image.new("RGBA", spread.size, (0, 0, 0, 255))
+    dark.putalpha(spread)
+    canvas.alpha_composite(dark, (x - pad, y - pad + 30))
+    canvas.alpha_composite(body, (x, y))
 
 
 def save(canvas, name):
-    out = canvas.convert("RGB").resize((W, H), Image.LANCZOS)
-    out.save(OUT / name, quality=88, optimize=True, progressive=True)
+    canvas.convert("RGB").save(OUT / name, quality=90, progressive=True)
     print(OUT / name)
 
 
-def render(wander):
-    # Agro: one account across Wander and Wanda (handoff, merged stats).
-    c = stage("violet")
-    place(c, window(wander / "wander-home.png", 1120), (720, 350), 0)
-    place(c, phone("wanda-stats.jpg", 330), (260, 650), 12)
-    place(c, phone("wanda-player.jpg", 360), (1300, 610), 0)
+def render():
+    # Agro: one account behind every device, its dashboard counting plays from all of them.
+    c = ground()
+    place(c, window("agro-dashboard.webp", 1120), 240, 70)
+    place(c, phone("wanda/light/home-playing.webp", 640), 110, 300)
+    place(c, phone("wanda/dark/player.webp", 640), 1186, 260)
     save(c, "promo-agro-devices.jpg")
-
-    # Agro: friends, jam rooms and playlists edited together.
-    c = stage("magenta")
-    place(c, phone("wanda-friends.jpg", 380), (390, 560), 22)
-    place(c, phone("wanda-playlist-share.jpg", 380), (1210, 560), -22)
-    place(c, phone("wanda-jam.jpg", 400), (800, 515), 0)
+    # Agro: friends, jam rooms and playlists edited together; the phones side by side, middle raised.
+    c = ground()
+    bodies = [phone(f"wanda-{name}.jpg", 820) for name in ("friends", "jam", "playlist-share")]
+    gap = 70
+    x = (W - sum(b.width for b in bodies) - 2 * gap) // 2
+    for body, top in zip(bodies, (150, 90, 150)):
+        place(c, body, x, top)
+        x += body.width + gap
     save(c, "promo-agro-social.jpg")
-
-    # Wanda: Navidrome, local files, YouTube Music and Deezer as one library.
-    c = stage("blue")
-    place(c, phone("wanda-mix.jpg", 380), (390, 560), 22)
-    place(c, phone("wanda-search.jpg", 380), (1210, 560), -22)
-    place(c, phone("wanda-home.jpg", 400), (800, 515), 0)
-    save(c, "promo-wanda-sources.jpg")
-
-    # Wanda: recognition, lyrics and playlist import, all on the phone.
-    c = stage("teal")
-    place(c, phone("wanda-import.jpg", 380), (390, 560), 22)
-    place(c, phone("wanda-lyrics.jpg", 380), (1210, 560), -22)
-    place(c, phone("wanda-recognize.jpg", 400), (800, 515), 0)
-    save(c, "promo-wanda-discovery.jpg")
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser()
-    p.add_argument("--wander-shots", type=Path, required=True)
-    render(p.parse_args().wander_shots)
+    render()

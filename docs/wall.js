@@ -1,18 +1,21 @@
 // Builds the "See it in action" wall: columns of real Wanda screens, every other column drifting
-// the other way, each at its own pace. The screens follow the page's theme, light or dark, and
-// swap when the visitor flips it. Hovering the wall or pressing pause stops the drift.
+// the other way, each at its own pace. shots.js points each screen at the page's theme, light or
+// dark. Hovering the wall or pressing pause stops the drift.
 (() => {
   const wall = document.getElementById('wall');
   if (!wall) return;
-  const SCREENS = ['home', 'album', 'player', 'lyrics', 'library', 'search', 'home-playing'];
+  const SCREENS = [
+    'home', 'album', 'player', 'lyrics', 'library', 'search', 'hold-menu',
+    'queue', 'playlist', 'home-playing', 'playlists', 'settings',
+  ];
   const ALT = {
     home: 'Home with quick picks', album: 'An album page', player: 'The player', lyrics: 'Synced lyrics',
-    library: 'The library', search: 'Search across sources', 'home-playing': 'Home while a song plays',
+    library: 'The library, by album', search: 'Search across sources', 'hold-menu': "A track's long-press menu",
+    queue: 'The queue', playlist: 'A playlist', 'home-playing': 'Home while a song plays',
+    playlists: 'Playlists from every source', settings: 'Settings',
   };
   const COLUMNS = 9;
   const PER_COLUMN = 4;
-  const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
-  const src = (name) => `./assets/shots/wanda/${theme()}/${name}.webp`;
 
   for (let c = 0; c < COLUMNS; c++) {
     const column = document.createElement('div');
@@ -23,10 +26,9 @@
     // The same screens twice in a row, so the loop has no seam.
     for (let copy = 0; copy < 2; copy++) {
       for (let i = 0; i < PER_COLUMN; i++) {
-        const name = SCREENS[(c * 3 + i) % SCREENS.length];
+        const name = SCREENS[(c * PER_COLUMN + i) % SCREENS.length];
         const img = document.createElement('img');
-        img.dataset.screen = name;
-        img.src = src(name);
+        img.dataset.shot = name;
         img.alt = copy ? '' : ALT[name];
         img.loading = 'lazy';
         img.decoding = 'async';
@@ -36,10 +38,6 @@
     column.append(strip);
     wall.append(column);
   }
-
-  new MutationObserver(() => {
-    wall.querySelectorAll('img').forEach((img) => { img.src = src(img.dataset.screen); });
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   const section = document.getElementById('tour');
   const pause = document.getElementById('wall-pause');
