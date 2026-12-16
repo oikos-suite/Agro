@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Renders the promo image in the README, in the suite's README style: devices standing
-upright on a light ground with a fine dot grid. The screens bring the colour; the ground stays
-plain. Run from the repository root:
+upright, each on a soft halo of its own screen's most vivid colour, over a light ground with a fine
+dot grid. Run from the repository root:
 
     python3 scripts/promo/render.py
 
@@ -19,15 +19,51 @@ BODY, HAIRLINE = (24, 26, 28, 255), (255, 255, 255, 200)
 
 
 def ground():
-    """A soft top-to-bottom light, and a dot every 24 px, barely darker than the ground."""
+    """A soft top-to-bottom light."""
     canvas = Image.new("RGB", (W, H), (252, 252, 253))
-    canvas.paste((245, 245, 247), mask=Image.linear_gradient("L").resize((W, H)))
-    draw = ImageDraw.Draw(canvas)
-    for y in range(0, H, 24):
-        for x in range(0, W, 24):
-            r, g, b = canvas.getpixel((x, y))
-            draw.rectangle((x, y, x + 1, y + 1), fill=(r - 10, g - 10, b - 10))
+    canvas.paste((244, 244, 247), mask=Image.linear_gradient("L").resize((W, H)))
     return canvas.convert("RGBA")
+
+
+def dots(canvas):
+    """A dot every 22 px, darkening whatever is under it a little, halos included."""
+    grid = Image.new("L", (W, H), 0)
+    draw = ImageDraw.Draw(grid)
+    for y in range(0, H, 22):
+        for x in range(0, W, 22):
+            draw.rectangle((x, y, x + 1, y + 1), fill=255)
+    darker = canvas.point(lambda v: int(v * 0.93))
+    return Image.composite(darker, canvas, grid)
+
+
+def vivid(shot):
+    """The screen's main colour: the commonest hue among its vivid pixels, so a blue sky and a
+    yellow sun give blue, not the grey their mean would be."""
+    small = Image.open(SHOTS / shot).convert("RGB").resize((108, 240))
+    rgb, hsv = small.tobytes(), small.convert("HSV").tobytes()
+    lively = [(tuple(rgb[i:i + 3]), hsv[i] * 12 // 256) for i in range(0, len(rgb), 3)
+              if hsv[i + 1] > 90 and hsv[i + 2] > 80]
+    if not lively:
+        return (190, 190, 200)
+    counts = [0] * 12
+    for _, hue_bin in lively:
+        counts[hue_bin] += 1
+    chosen = [rgb for rgb, hue_bin in lively if hue_bin == counts.index(max(counts))]
+    mean = tuple(sum(channel) // len(chosen) for channel in zip(*chosen))
+    hue, sat, _ = Image.new("RGB", (1, 1), mean).convert("HSV").getpixel((0, 0))
+    # As a glow, not a stain: always saturated and bright, whatever the screen's own shade.
+    return Image.new("HSV", (1, 1), (hue, max(sat, 150), 235)).convert("RGB").getpixel((0, 0))
+
+
+def halos(canvas, devices):
+    """A wide, soft glow behind each device, in its screen's colour, drawn and blurred at quarter size."""
+    layer = Image.new("RGBA", (W // 4, H // 4), (0, 0, 0, 0))
+    for shot, body, x, y in devices:
+        glow = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+        box = ((x - 170) // 4, (y - 70) // 4, (x + body.width + 170) // 4, (y + body.height + 160) // 4)
+        ImageDraw.Draw(glow).ellipse(box, fill=vivid(shot) + (165,))
+        layer.alpha_composite(glow.filter(ImageFilter.GaussianBlur(24)))
+    canvas.alpha_composite(layer.resize((W, H), Image.BICUBIC))
 
 
 def rounded(image, radius):
@@ -88,10 +124,16 @@ def save(canvas, name):
 
 def render():
     # Agro: one account behind every device, its dashboard counting plays from all of them.
+    devices = [
+        ("agro-dashboard.webp", window("agro-dashboard.webp", 1120), 240, 70),
+        ("wanda/light/home-playing.webp", phone("wanda/light/home-playing.webp", 640), 110, 300),
+        ("wanda/dark/player.webp", phone("wanda/dark/player.webp", 640), 1186, 260),
+    ]
     c = ground()
-    place(c, window("agro-dashboard.webp", 1120), 240, 70)
-    place(c, phone("wanda/light/home-playing.webp", 640), 110, 300)
-    place(c, phone("wanda/dark/player.webp", 640), 1186, 260)
+    halos(c, devices)
+    c = dots(c)
+    for _, body, x, y in devices:
+        place(c, body, x, y)
     save(c, "promo-agro-devices.jpg")
 
 
