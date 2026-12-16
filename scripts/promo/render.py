@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Renders the two promo images in the README, in the suite's README style: devices standing
+"""Renders the promo image in the README, in the suite's README style: devices standing
 upright on a light ground with a fine dot grid. The screens bring the colour; the ground stays
 plain. Run from the repository root:
 
     python3 scripts/promo/render.py
 
-Needs Pillow. Every screen is a real capture: Agro's dashboard from docs/assets/shots, Wanda's
-screens from docs/assets/shots/wanda (the site's set, light and dark) and the older social captures
-in docs/assets/shots.
+Needs Pillow. Every screen is a real capture: Agro's dashboard from docs/assets/shots and Wanda's
+screens from docs/assets/shots/wanda (the site's set, light and dark).
 """
 from pathlib import Path
 
@@ -94,15 +93,6 @@ def render():
     place(c, phone("wanda/light/home-playing.webp", 640), 110, 300)
     place(c, phone("wanda/dark/player.webp", 640), 1186, 260)
     save(c, "promo-agro-devices.jpg")
-    # Agro: friends, jam rooms and playlists edited together; the phones side by side, middle raised.
-    c = ground()
-    bodies = [phone(f"wanda-{name}.jpg", 820) for name in ("friends", "jam", "playlist-share")]
-    gap = 70
-    x = (W - sum(b.width for b in bodies) - 2 * gap) // 2
-    for body, top in zip(bodies, (150, 90, 150)):
-        place(c, body, x, top)
-        x += body.width + gap
-    save(c, "promo-agro-social.jpg")
 
 
 if __name__ == "__main__":
