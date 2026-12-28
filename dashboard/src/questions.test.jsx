@@ -50,7 +50,7 @@ describe('a device', () => {
     open({ unregisterNode: false });
     press('Remove');
     await answerDialog('Remove');
-    expect(await screen.findByText('That device is no longer on this account.')).toBeTruthy();
+    expect(await screen.findByText('That device is no longer paired.')).toBeTruthy();
   });
 
   it('loses its sign-in once that is confirmed', async () => {

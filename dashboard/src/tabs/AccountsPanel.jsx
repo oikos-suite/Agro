@@ -110,24 +110,24 @@ export default function AccountsPanel({ me, onUnauthorized }) {
   async function remove(account) {
     // Typed, not clicked. This takes the account's devices, sessions, settings and credentials
     // with it, and there is no undo.
-    const typed = await askText(`Delete ${nameOf(account)}?`, {
+    const typed = await askText(`Erase ${nameOf(account)} from this server?`, {
       text: 'This removes their devices, saved session, synced settings and every sign-in. It cannot be undone.\n\n' +
         (links[account.username]
           ? 'Their kolbxyz account stays, so they could come back as someone new. To keep them out, suspend them instead.\n\n'
           : '') +
         `Type ${account.username} to confirm.`,
-      action: 'Delete',
+      action: 'Erase',
       danger: true
     });
     if (typed !== account.username) return;
     void run(account.username, DELETE_ACCOUNT, { user: account.username },
-      `${nameOf(account)} deleted.`);
+      `${nameOf(account)} is erased from this server.`);
   }
 
   return (
     <div className="card">
       <div className="card-header">
-        <div className="card-title">Accounts</div>
+        <div className="card-title">People</div>
         <span className="feature-count">{accounts.length}</span>
       </div>
 
@@ -201,8 +201,8 @@ export default function AccountsPanel({ me, onUnauthorized }) {
                   className="icon-btn danger"
                   disabled={busy === account.username || isSelf}
                   onClick={() => remove(account)}
-                  aria-label="Delete account"
-                  title={isSelf ? 'You cannot delete yourself here' : 'Delete this account'}
+                  aria-label="Erase from this server"
+                  title={isSelf ? 'You cannot erase yourself' : 'Erase from this server'}
                 >
                   <Trash2 size={16} />
                 </button>

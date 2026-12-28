@@ -208,7 +208,7 @@ describe('administering people', () => {
 
   it('says that erasing someone does not keep them out', async () => {
     const server = await open('#/management/people', { role: 'admin', graphql: people });
-    fireEvent.click((await screen.findAllByRole('button', { name: 'Delete account' }))[1]);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Erase from this server' }))[1]);
     expect((await screen.findByRole('dialog')).textContent).toMatch(/kolbxyz account stays.*suspend them instead/s);
     await answerDialog('Cancel');
     expect(server.asked('deleteAccount')).toBe(false);

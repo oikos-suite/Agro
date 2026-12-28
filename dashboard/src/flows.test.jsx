@@ -118,8 +118,8 @@ describe('accounts', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Change quota' }));
     await answerDialog('Save', '100');
     await waitFor(() => expect(server.asked('setAccountQuota')).toBe(true));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete account' }));
-    await answerDialog('Delete', 'bob');
+    fireEvent.click(screen.getByRole('button', { name: 'Erase from this server' }));
+    await answerDialog('Erase', 'bob');
     await waitFor(() => expect(server.asked('deleteAccount')).toBe(true));
   });
 });

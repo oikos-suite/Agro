@@ -65,6 +65,7 @@
 
   /* The suggestion keeps to one line of buttons: its reason is for wider screens. */
   .nudge { gap: 10px; padding: 12px 8px 12px 18px; }
+  .nudge-text { flex-basis: 160px; }
   .nudge-why { display: none; }
 
   .segmented-btn { padding: 0 15px; }

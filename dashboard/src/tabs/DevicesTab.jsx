@@ -76,7 +76,7 @@ export default function DevicesTab({ username, nodes = [], onChanged, onUnauthor
       const body = await res.json();
       if (body?.errors?.length) throw new Error(body.errors[0].message);
       // Both mutations answer `false` when no such device was found.
-      if (Object.values(body?.data ?? {})[0] !== true) throw new Error('That device is no longer on this account.');
+      if (Object.values(body?.data ?? {})[0] !== true) throw new Error('That device is no longer paired.');
       setNotice(done);
       onChanged?.();
     } catch (err) {

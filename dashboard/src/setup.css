@@ -23,11 +23,11 @@
 @media (prefers-reduced-motion: reduce) { .setup-body { animation: none; } }
 
 /* Two-factor suggestion banner (SecurityNudge.jsx). */
-.nudge { display: flex; align-items: center; gap: 14px; padding: 14px 14px 14px 22px; }
+.nudge { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px 14px 14px 22px; }
 .nudge-icon { flex-shrink: 0; color: var(--mark); }
-.nudge-text { flex: 1; font-size: 15px; line-height: 1.45; color: var(--text-secondary); }
+.nudge-text { flex: 1 1 240px; font-size: 15px; line-height: 1.45; color: var(--text-secondary); }
 .nudge-text strong { color: var(--text-primary); }
 .nudge-text code { font-family: 'JetBrains Mono', monospace; font-size: 13.5px; padding: 1px 6px; border-radius: 6px; background: var(--md-sys-color-surface-container-high); }
-.nudge-action { flex-shrink: 0; }
+.nudge-action { flex-shrink: 0; margin-left: auto; }
 .nudge-close { flex-shrink: 0; padding: 6px; border-radius: 50%; color: var(--text-muted); background: none; border: none; cursor: pointer; }
 .nudge-close:hover { color: var(--text-primary); background: var(--md-sys-color-surface-container-high); }

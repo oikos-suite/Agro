@@ -1,7 +1,7 @@
 import { CircleAlert, CircleCheck, X } from 'lucide-react';
 
 const WORDS = {
-  confirmed: 'It is you. For the next five minutes, you can change other people’s accounts.',
+  confirmed: 'It is you. For the next five minutes, you can manage the people here.',
   linked: 'Everything you had here now goes with your kolbxyz account. Sign in with it from now on.'
 };
 
