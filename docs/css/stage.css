@@ -83,6 +83,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dance, .poses img, .dancer::before, .is-listening img { animation: none; }
+  .dance, .poses img, .dancer::before, .is-listening img, .notes svg { animation: none; }
   .notes { display: none; }
 }

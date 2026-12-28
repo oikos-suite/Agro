@@ -35,7 +35,9 @@ export function turntable() {
     if (canvas.width !== size) canvas.width = canvas.height = size;
     const sway = Math.sin((played * Math.PI) / (BEAT * 8)) * 0.028;
     const drawn = paint(context, size, { planet, image, reach, spin, lean: lean + sway, turn: played * SPIN });
-    if (drawn !== globe.drawn) globe.onDrawn((globe.drawn = drawn));
+    if (drawn === globe.drawn) return;
+    globe.drawn = drawn;
+    globe.onDrawn(drawn);
   }
 
   /** Too much for this machine? Fewer points first, and if that is not enough, hold still. */
@@ -57,7 +59,10 @@ export function turntable() {
       if (!moves(globe)) continue;
       const on = globe.playing && globe.drawn ? past : 0; // it starts in the pose of its picture
       globe.played += on;
-      if (!globe.held) globe.spin += (globe.push *= 0.95) + on * TURN;
+      if (!globe.held) {
+        globe.push *= 0.95;
+        globe.spin += globe.push + on * TURN;
+      }
       draw(globe);
     }
     wake();

@@ -6,7 +6,7 @@ const { PI, sin, cos, hypot, min, max, floor, round } = Math;
 const clamp = (x) => min(1, max(0, x));
 export const step = (from, to, x) => { const t = clamp((x - from) / (to - from)); return t * t * (3 - 2 * t); };
 
-const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const channels = (hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
 /** `b` over `a` by `t`, as two colours are mixed on a screen. */
 export const mix = (a, b, t) => {
   const from = channels(a), to = channels(b);
@@ -89,17 +89,21 @@ export function turned(outline, around = 18, steps = 12) {
   return lathe(line, around);
 }
 
+/** The steps around a slab's edge, front to back: how far in, where along z, and which way they face. */
+function rim(depth, soft, z) {
+  const quarter = [0, 1, 2, 3].map((k) => (k / 3) * (PI / 2));
+  return [
+    ...quarter.map((a) => [soft * (1 - sin(a)), z - soft * (1 - cos(a)), sin(a), cos(a)]),
+    ...quarter.reverse().map((a) => [soft * (1 - sin(a)), z - depth + soft * (1 - cos(a)), sin(a), -cos(a)]),
+  ];
+}
 /** A flat outline (counterclockwise, never hollow) with soft edges, its front at `z`. */
 export function slab(outline, depth, soft, z = 0) {
-  const at = [], up = [], n = outline.length, wide = n + 1, rings = [];
+  const at = [], up = [], n = outline.length, wide = n + 1, rings = rim(depth, soft, z);
   const out = outline.map((p, i) => {
     const [ax, ay] = outline[(i + n - 1) % n], [bx, by] = outline[(i + 1) % n], l = hypot(bx - ax, by - ay);
     return [p[0], p[1], (by - ay) / l, (ax - bx) / l];
   });
-  for (const back of [0, 1]) for (let k = 0; k <= 3; k++) {
-    const a = ((back ? 3 - k : k) / 3) * (PI / 2), side = back ? -1 : 1;
-    rings.push([soft * (1 - sin(a)), back ? z - depth + soft * (1 - cos(a)) : z - soft * (1 - cos(a)), sin(a), side * cos(a)]);
-  }
   for (const [inset, far, flat, face] of rings) for (let i = 0; i <= n; i++) {
     const [x, y, nx, ny] = out[i % n];
     at.push(x - nx * inset, y - ny * inset, far);
