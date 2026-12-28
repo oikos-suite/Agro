@@ -2,9 +2,14 @@ import { Save, Check } from 'lucide-react';
 import Avatar from '../../Avatar.jsx';
 import PrivacyTiles from './PrivacyTiles.jsx';
 
-/** How friends see you, beside who may see what. Saved together, as one form. */
+/**
+ * How friends see you, beside who may see what. Saved together, as one form.
+ *
+ * `namedByKolbxyz` is for whoever has a kolbxyz account: their name and picture are changed there.
+ */
 export default function ProfileSection({
   username,
+  namedByKolbxyz,
   profile,
   onProfileChange,
   visibility,
@@ -18,30 +23,34 @@ export default function ProfileSection({
         <div className="profile-preview">
           <Avatar username={username} size={88} />
           <span className="profile-preview-name">{profile.displayName || username}</span>
-          <span className="profile-preview-bio">{profile.bio || '@' + username}</span>
+          <span className="profile-preview-bio">{profile.bio || (namedByKolbxyz ? '' : `@${username}`)}</span>
         </div>
 
         <div className="profile-fields">
-          <label className="field">
-            <span className="form-label">Name</span>
-            <input
-              type="text"
-              className="form-input"
-              value={profile.displayName}
-              placeholder="Your name"
-              onChange={(e) => onProfileChange({ ...profile, displayName: e.target.value })}
-            />
-          </label>
-          <label className="field">
-            <span className="form-label">Avatar link</span>
-            <input
-              type="url"
-              className="form-input"
-              value={profile.avatarUrl}
-              placeholder="https://example.com/avatar.png"
-              onChange={(e) => onProfileChange({ ...profile, avatarUrl: e.target.value })}
-            />
-          </label>
+          {!namedByKolbxyz && (
+            <>
+              <label className="field">
+                <span className="form-label">Name</span>
+                <input
+                  type="text"
+                  className="form-input"
+                  value={profile.displayName}
+                  placeholder="Your name"
+                  onChange={(e) => onProfileChange({ ...profile, displayName: e.target.value })}
+                />
+              </label>
+              <label className="field">
+                <span className="form-label">Avatar link</span>
+                <input
+                  type="url"
+                  className="form-input"
+                  value={profile.avatarUrl}
+                  placeholder="https://example.com/avatar.png"
+                  onChange={(e) => onProfileChange({ ...profile, avatarUrl: e.target.value })}
+                />
+              </label>
+            </>
+          )}
           <label className="field field-wide">
             <span className="form-label">Bio</span>
             <textarea

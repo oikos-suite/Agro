@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Copy, Check, Loader2, TerminalSquare, ShieldCheck, KeyRound } from 'lucide-react';
-import { login } from './api.js';
+import { login } from './signIn.js';
 import { bootstrapAdmin } from './setup.js';
 import { unlockPresence } from './vault.js';
 import Field from './components/form/Field.jsx';

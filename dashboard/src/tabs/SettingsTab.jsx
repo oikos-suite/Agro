@@ -10,11 +10,11 @@ import ImportHistorySection from './settings/ImportHistorySection.jsx';
  * `#/settings/links` or an old `#/links` link scrolls to them. `#/settings/import` opens on the
  * history import.
  */
-export default function SettingsTab({ username, onUnauthorized }) {
+export default function SettingsTab({ username, signIn, onUnauthorized }) {
   useSectionLink('settings', { links: 'links' });
   return (
     <>
-      <AccountSettingsTab username={username} onUnauthorized={onUnauthorized} />
+      <AccountSettingsTab username={username} signIn={signIn} onUnauthorized={onUnauthorized} />
       <Section id="import" title="Import history">
         <ImportHistorySection username={username} onUnauthorized={onUnauthorized} />
       </Section>
