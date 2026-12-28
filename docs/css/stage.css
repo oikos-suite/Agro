@@ -1,72 +1,25 @@
-/* The stage: an animal dancing on its planet, with the record that plays around it as a ring.
-   Pictures and a few gradients, moved by transforms only, so it costs next to nothing to leave on
-   screen; all of it holds still for whoever asks for less motion. */
+/* The stage: an animal dancing on its planet, with the record that plays around it as a ring. The
+   planet, the record and the clouds are drawn by globe/; the dancer is a sheet of poses. All of it
+   holds still for whoever asks for less motion. */
 
 .planet-stage {
   /* Everything is measured from the planet's own radius; its centre stands 1.15 above the floor. */
   --r: clamp(92px, min((100vh - 280px) / 3.75, 10.6vw), 158px);
-  position: relative; flex: none; width: calc(var(--r) * 3.7); height: calc(var(--r) * 3.72);
+  position: relative; flex: none; width: calc(var(--r) * 3.8); height: calc(var(--r) * 3.72);
   /* The ring's corners, which nobody sees, must not widen a phone's page. */
   overflow-x: clip;
 }
 .planet-stage > * { position: absolute; }
+.planet-stage > .orb { left: 50%; bottom: calc(var(--r) * -0.8); width: calc(var(--r) * 3.9); height: calc(var(--r) * 3.9); translate: -50% 0; }
 
-/* ── The planet ────────────────────────────────────────────────────────────────────────────── */
+/* ── A planet: a picture until the globe is drawn in its place, in the same pose ───────────── */
 
-/* The picture is three radii wide. It is lit from the front, the same all the way around, so it can
-   turn in place; the light from the upper left lies still on top of it. */
-.planet { left: 50%; bottom: calc(var(--r) * -0.35); width: calc(var(--r) * 3); height: calc(var(--r) * 3); translate: -50% 0; }
-.planet img { width: 100%; height: 100%; user-select: none; }
-.turns { animation: turn 72s linear infinite; }
-@keyframes turn { to { transform: rotate(-360deg); } }
-.planet-light {
-  position: absolute; inset: 15.2%; overflow: hidden; border-radius: 50%;
-  -webkit-mask: radial-gradient(closest-side, #000 93%, transparent); mask: radial-gradient(closest-side, #000 93%, transparent);
-  background:
-    radial-gradient(circle at 30% 22%, rgb(255 255 255 / 0.34), transparent 44%),
-    radial-gradient(circle at 36% 30%, transparent 52%, rgb(62 36 128 / 0.4) 100%);
-}
-/* The shadow the near half of the ring throws on the ground. */
-.planet-light::after {
-  content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--r) * 3.7); height: calc(var(--r) * 1.11);
-  background: radial-gradient(closest-side, transparent 66%, rgb(62 36 128 / 0.42) 78% 88%, transparent);
-  clip-path: inset(50% 0 0 0); translate: -50% calc(-50% + var(--r) * 0.13); rotate: -11deg;
-}
-
-/* ── The record ────────────────────────────────────────────────────────────────────────────── */
-
-/* It is there twice: whole behind the planet, and its near half again in front, so that no seam
-   shows where the two meet. */
-.record {
-  --d: calc(var(--r) * 3.7); --hole: 71%; --lean: -11deg;
-  left: 50%; bottom: calc(var(--r) * 1.13); width: var(--d); height: var(--d);
-  margin: 0 0 calc(var(--d) / -2) calc(var(--d) / -2); pointer-events: none;
-  animation: lean 4.96s ease-in-out infinite alternate; rotate: var(--lean);
-}
-@keyframes lean { from { rotate: calc(var(--lean) - 1.6deg); } to { rotate: calc(var(--lean) + 1.6deg); } }
-.record-near { clip-path: inset(50% 0 0 0); }
-
-/* The disc is spun flat, then its parent lays it down. */
-.record-tilt { position: absolute; inset: 0; transform: scaleY(0.3); }
-.record-disc, .record-tilt::before, .record-tilt::after {
-  position: absolute; inset: 0; border-radius: 50%;
-  -webkit-mask: radial-gradient(closest-side, transparent var(--hole), #000 calc(var(--hole) + 0.4%));
-  mask: radial-gradient(closest-side, transparent var(--hole), #000 calc(var(--hole) + 0.4%));
-}
-/* Its edge, seen from the side: the cover's own colour, a shade deeper. */
-.record-tilt::before { content: ''; background: var(--edge); transform: translateY(3.6%); }
-.record-disc { background: var(--cover) center / var(--zoom, 100%); animation: spin 7.44s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-/* The light on it stays where it is while the disc turns below, and so do the gaps between songs. */
-.record-tilt::after {
-  content: '';
-  background:
-    conic-gradient(from 292deg, transparent, rgb(255 255 255 / 0.62) 6%, transparent 13% 50%, rgb(255 255 255 / 0.46) 57%, transparent 65%),
-    radial-gradient(closest-side, transparent 78%, rgb(255 255 255 / 0.3) 78.4% 78.8%, transparent 79.2% 85.6%, rgb(255 255 255 / 0.3) 86% 86.4%, transparent 86.8% 97%, rgb(255 255 255 / 0.42) 98.4%);
-}
-/* Enlarged, the slice of citrus fills the ring: its flesh and pith go around, its rind is the rim. */
-.plays-citrus { --cover: url('../assets/covers/citrus.svg'); --zoom: 150%; --edge: #d9622f; }
-.plays-orbit { --cover: url('../assets/covers/orbit.svg'); --edge: #b98fd6; }
+.orb { display: block; }
+.orb > * { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
+.orb canvas { opacity: 0; cursor: grab; touch-action: pan-y; }
+.orb canvas:active { cursor: grabbing; }
+.orb.is-globe canvas { opacity: 1; }
+.orb.is-globe img { visibility: hidden; }
 
 /* ── The dancers ───────────────────────────────────────────────────────────────────────────── */
 
@@ -85,19 +38,14 @@
   48% { transform: translateY(-3%) scale(0.985, 1.02); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
 }
 
-.dancer { left: 50%; bottom: calc(var(--r) * 1.87); width: calc(var(--r) * 1.72); translate: -50% 0; }
-.dancer::before {
+.dancer { pointer-events: none; left: 50%; bottom: calc(var(--r) * 1.87); width: calc(var(--r) * 1.72); translate: -50% 0; }
+.dancer::before, .jam .dance::before {
   content: ''; position: absolute; left: 24%; right: 24%; bottom: 5.5%; height: 8%;
   background: radial-gradient(closest-side, rgb(62 36 128 / 0.55), transparent); animation: footing 0.62s ease-in-out infinite;
 }
 @keyframes footing { 48% { transform: scale(0.82); opacity: 0.6; } }
 
-/* ── The air ───────────────────────────────────────────────────────────────────────────────── */
-
-.cloud { width: calc(var(--r) * 0.62); height: auto; animation: drift 11s ease-in-out infinite alternate; }
-.cloud:nth-of-type(1) { left: 5%; top: 47%; width: calc(var(--r) * 0.44); animation-duration: 14s; animation-direction: alternate-reverse; }
-.cloud:nth-of-type(2) { right: 0; bottom: 6%; }
-@keyframes drift { from { transform: translateX(-16%); } to { transform: translateX(22%); } }
+/* ── Notes in the air ──────────────────────────────────────────────────────────────────────── */
 
 .notes { inset: 0; pointer-events: none; }
 .notes svg {
@@ -135,6 +83,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .turns, .record, .record-disc, .dance, .poses img, .dancer::before, .cloud, .is-listening img { animation: none; }
+  .dance, .poses img, .dancer::before, .is-listening img { animation: none; }
   .notes { display: none; }
 }

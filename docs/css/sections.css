@@ -20,8 +20,9 @@ main > #numbers { padding-block: 0; }
 .tile h3 { font-size: 30px; line-height: 1.2; letter-spacing: -0.02em; }
 .tile-kind { font-weight: 800; }
 .tile p { margin-top: 10px; font-size: 16.5px; line-height: 1.5; text-wrap: pretty; }
-.tile > img { position: absolute; right: -112px; bottom: -196px; width: 420px; max-width: none; height: auto; transition: rotate 0.7s var(--spring-soft), translate 0.7s var(--spring-soft); }
-a.tile:hover > img { rotate: -8deg; translate: 0 -10px; }
+.tile > .orb { position: absolute; right: -112px; bottom: -196px; width: 420px; aspect-ratio: 1; transition: rotate 0.7s var(--spring-soft), translate 0.7s var(--spring-soft); }
+a.tile:hover > .orb { rotate: -8deg; translate: 0 -10px; }
+.tile canvas { pointer-events: none; }
 
 /* ── Privacy ───────────────────────────────────────────────────────────────────────────────── */
 
@@ -59,7 +60,7 @@ a.tile:hover > img { rotate: -8deg; translate: 0 -10px; }
 .way pre { width: 100%; padding: 18px 22px; overflow-x: auto; border-radius: var(--radius-inner); background: var(--well); font-size: 14px; line-height: 1.7; }
 .way pre span { color: var(--quiet); }
 .tile.way { padding-bottom: 240px; }
-.tile.way > img { right: -110px; bottom: -272px; width: 540px; }
+.tile.way > .orb { right: -110px; bottom: -272px; width: 540px; }
 .tile.way > .btn { z-index: 1; }
 .ticks { display: grid; gap: 8px; font-weight: 800; }
 .ticks li { display: flex; align-items: center; gap: 10px; }
@@ -98,7 +99,7 @@ footer p { grid-column: 1 / -1; font-size: 14.5px; color: var(--quiet); }
   .split, .ways, .tiles { grid-template-columns: minmax(0, 1fr); }
   .split > :first-child { position: static; }
   .tile { padding-right: 38%; padding-bottom: 28px; min-height: 230px; }
-  .tile > img { right: -120px; bottom: -120px; width: 380px; }
+  .tile > .orb { right: -120px; bottom: -120px; width: 380px; }
   .tile.way { padding-right: 30px; }
   .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   footer { grid-template-columns: minmax(0, 1fr); }
@@ -109,7 +110,7 @@ footer p { grid-column: 1 / -1; font-size: 14.5px; color: var(--quiet); }
   .press-play { flex-direction: column; align-items: flex-start; padding: 32px 28px; }
   .crowd { align-self: center; margin-bottom: -84px; }
   .tile { padding-right: 28px; padding-bottom: 170px; }
-  .tile:not(.way) > img { bottom: -222px; }
+  .tile:not(.way) > .orb { bottom: -222px; }
 }
 @media (max-width: 480px) {
   .numbers li { padding: 20px; font-size: 15px; }

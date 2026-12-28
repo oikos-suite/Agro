@@ -54,7 +54,7 @@
 .feature-jam { grid-column: span 7; }
 .jam { --r: clamp(84px, 11.4vw, 142px); position: relative; height: calc(var(--r) * 1.95); margin: auto 0 -6px; }
 .jam > * { position: absolute; }
-.jam .record { --d: calc(var(--r) * 3.7); --hole: 7%; left: 50%; bottom: calc(var(--r) * 0.52); --lean: -3deg; }
+.jam .orb { left: 50%; bottom: calc(var(--r) * -1.36); width: calc(var(--r) * 3.9); height: calc(var(--r) * 3.9); translate: -50% 0; pointer-events: none; }
 .jam .dance { left: 50%; width: calc(var(--r) * 0.98); }
 /* Back row, then front row; each on its own beat. */
 .jam .dance:nth-child(2) { bottom: calc(var(--r) * 0.72); translate: -118% 0; --beat: -0.3s; }
