@@ -7,7 +7,7 @@ import PeopleTab from '../tabs/PeopleTab.jsx';
 import FriendRequests from '../tabs/social/FriendRequests.jsx';
 import FriendsGrid from '../tabs/social/FriendsGrid.jsx';
 import ProfileSection from '../tabs/settings/ProfileSection.jsx';
-import { danceOf, lookFrom, lookOf, pictureOf } from './look.js';
+import { danceOf, lookFrom, lookOf, pictureOf, sleepOf } from './look.js';
 import PersonName from './PersonName.jsx';
 import { forgetPeople } from './people.js';
 
@@ -38,11 +38,11 @@ describe('people with a kolbxyz account', () => {
     expect(container.textContent).toBe('K');
   });
 
-  it('dance on their own planet', async () => {
+  it('sleep on their own planet while nothing plays', async () => {
     linked();
     const { container } = render(<NowStage username="kolb" handoff={null} nodes={[]} />);
     expect(await screen.findByRole('heading', { name: 'Hi, K!' })).toBeTruthy();
-    expect(container.querySelector('.dancer img').getAttribute('src')).toBe('/friends/dance-penguin-1.webp');
+    expect(container.querySelector('.dancer img').getAttribute('src')).toBe('/friends/sleep-penguin-1.webp');
     expect(container.querySelector('.globe img').getAttribute('src')).toBe('/planets/snow.webp');
   });
 
@@ -138,6 +138,7 @@ describe('a look newer than this dashboard', () => {
     expect(pictureOf(look, 'dance')).toBe(`${account}/pics/a-otter.webp`);
     expect(look.planet.page).toBe('#ffddaa');
     expect(danceOf(look)).toBe('');
+    expect(sleepOf(look)).toBe('');
     expect(pictureOf(lookFrom({ ...chosen, coat: 9 }), 'face')).toBe('/friends/face-penguin-0.webp');
   });
 });

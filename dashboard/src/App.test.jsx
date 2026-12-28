@@ -7,7 +7,7 @@ import App from './App.jsx';
 
 const playbackHandoff = {
   trackTitle: 'Slow Tide', artistName: 'Marlow Quay', albumName: 'Low Water', artworkUrl: '',
-  positionMs: 1000, durationMs: 180000, isPlaying: true, deviceId: 'd1', encryptedPayload: null
+  positionMs: 1000, durationMs: 180000, isPlaying: true, updatedAt: new Date().toISOString(), deviceId: 'd1', encryptedPayload: null
 };
 const activeNodes = [{ deviceId: 'd1', clientType: 'wanda', petname: 'Pocket', isOnline: true, lanAddress: null, currentTrack: null }];
 const serve = (role = 'member', state = { playbackHandoff, activeNodes }) => installFakeServer({
@@ -32,6 +32,15 @@ afterEach(() => {
 });
 
 describe('the dashboard', () => {
+  it('lets the animal sleep once a player has gone quiet without a word', async () => {
+    const updatedAt = new Date(Date.now() - 6 * 60_000).toISOString();
+    serve('member', { playbackHandoff: { ...playbackHandoff, updatedAt }, activeNodes });
+    const { container } = render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Slow Tide' })).toBeTruthy();
+    expect(container.querySelector('.is-playing')).toBeNull();
+    await waitFor(() => expect(container.querySelector('.dancer.is-asleep')).toBeTruthy());
+  });
+
   it('plays on the stage on Social, and in the bar on every other page', async () => {
     serve();
     const { container } = render(<App />);

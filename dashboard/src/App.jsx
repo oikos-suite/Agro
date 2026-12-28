@@ -19,6 +19,7 @@ import './setup.css';
 import './styles/link.css';
 import PageHeader from './expressive/PageHeader.jsx';
 import NowStage from './stage/NowStage.jsx';
+import { stillPlaying } from './stage/useNowPlaying.js';
 import { usePerson } from './friends/people.js';
 import EnrolTotpScreen from './EnrolTotpScreen.jsx';
 
@@ -134,7 +135,7 @@ export default function App() {
       const res = await gql(
         `query AgroState($who: String!) {
           activeNodes(userId: $who) { deviceId clientType petname isOnline lanAddress currentTrack }
-          playbackHandoff(userId: $who) { trackTitle artistName albumName artworkUrl positionMs durationMs isPlaying deviceId encryptedPayload }
+          playbackHandoff(userId: $who) { trackTitle artistName albumName artworkUrl positionMs durationMs isPlaying updatedAt deviceId encryptedPayload }
         }`,
         { who }
       );
@@ -154,7 +155,7 @@ export default function App() {
           opened: !!opened,
           positionMs: data.playbackHandoff.positionMs || 0,
           durationMs: data.playbackHandoff.durationMs || 0,
-          isPlaying: !!data.playbackHandoff.isPlaying,
+          isPlaying: stillPlaying(data.playbackHandoff, Date.parse(res.headers.get('Date')) || Date.now()),
           deviceId: data.playbackHandoff.deviceId || 'fleet',
           encryptedPayload: data.playbackHandoff.encryptedPayload || null
         });

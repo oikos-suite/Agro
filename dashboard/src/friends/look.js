@@ -63,3 +63,8 @@ export function pictureOf({ animal, coat, picture }, pose) {
 export function danceOf({ animal, coat, picture }) {
   return picture ? '' : `/friends/dance-${animal}-${coat}.avif`;
 }
+
+/** The same animal asleep on its belly. Empty for one that only has its account's picture. */
+export function sleepOf({ animal, coat, picture }) {
+  return picture ? '' : `/friends/sleep-${animal}-${coat}.webp`;
+}

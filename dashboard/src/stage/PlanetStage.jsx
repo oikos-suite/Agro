@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Music2 } from 'lucide-react';
 import Globe from './Globe.jsx';
 
@@ -19,20 +19,27 @@ function Dance({ still, sheet }) {
 }
 
 /**
- * An animal dancing on its planet, and the planet wearing the record that plays as its ring. All of
- * it holds still when the music pauses or the system asks for less motion: `dancer` is the still
- * picture, `dance` the sheet of poses.
+ * An animal dancing on its planet, and the planet wearing the record that plays as its ring. Without
+ * music the planet holds still and the animal lies down to sleep. `dancer` is its picture standing,
+ * `dance` its sheet of poses, `asleep` its picture lying down; one that has none just stands there.
  */
-export default function PlanetStage({ dancer, dance, planet, artwork, playing, record }) {
+export default function PlanetStage({ dancer, dance, asleep, planet, artwork, playing, record }) {
+  const sleeps = !playing && !!asleep;
+  // Both are at hand before the music changes, so that the animal never blinks out of sight.
+  useEffect(() => {
+    for (const url of [dancer, asleep]) if (url) new Image().src = url;
+  }, [dancer, asleep]);
+
   return (
     <div className={`planet-stage ${playing ? 'is-playing' : ''}`}>
       {planet && <Globe planet={planet} artwork={artwork} playing={!!playing} record={!!record} />}
       {/* The key starts the hop, its shadow and the poses together, on the same beat. */}
-      <span className="dancer" key={dancer}>
+      <span className={`dancer ${sleeps ? 'is-asleep' : ''}`} key={dancer}>
         {dancer && (playing && !calm()
           ? <Dance still={dancer} sheet={dance} />
-          : <img src={dancer} alt="" draggable="false" referrerPolicy="no-referrer" />)}
+          : <img src={sleeps ? asleep : dancer} alt="" draggable="false" referrerPolicy="no-referrer" />)}
       </span>
+      {sleeps && <span className="snores" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span>}
       {playing && <span className="notes" aria-hidden="true"><Music2 /><Music2 /><Music2 /></span>}
     </div>
   );
