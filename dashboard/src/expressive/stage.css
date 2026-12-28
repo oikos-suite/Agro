@@ -132,7 +132,11 @@
 .now-words .now-progress { margin-top: 20px; }
 .time-display { min-width: 40px; font-size: 14.5px; font-weight: 800; color: var(--quiet); font-variant-numeric: tabular-nums; }
 .now-progress-track { flex: 1; height: 12px; border-radius: 9px; background: var(--pale); overflow: hidden; }
-.now-progress-fill { width: 0; height: 100%; border-radius: 9px; background: var(--md-sys-color-primary); }
+.now-progress-fill {
+  height: 100%; border-radius: 9px; background: var(--md-sys-color-primary);
+  transform: translateX(-100%); animation: along linear both;
+}
+@keyframes along { to { transform: none; } }
 
 .now-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
 

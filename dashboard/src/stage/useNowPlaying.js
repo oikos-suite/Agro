@@ -25,27 +25,24 @@ export function describeSession(handoff, nodes) {
 }
 
 /**
- * Moves the progress line and its clock between two polls, straight on the elements: a state change
- * a frame would render the whole page sixty times a second.
+ * Keeps the elapsed time right between two polls, straight on its element. It wakes once a second,
+ * when the text changes; the line beside it is moved by CSS alone.
  */
-export function useProgress({ positionMs, durationMs, isPlaying }) {
-  const fill = useRef(null);
+export function useClock({ positionMs, durationMs, isPlaying }) {
   const clock = useRef(null);
 
   useEffect(() => {
     const started = Date.now();
-    let frame = 0;
+    let timer = 0;
 
     const draw = () => {
       const now = isPlaying ? Math.min(positionMs + Date.now() - started, durationMs || Infinity) : positionMs;
-      const text = formatDuration(Math.floor(now / 1000));
-      if (clock.current && clock.current.textContent !== text) clock.current.textContent = text;
-      if (fill.current) fill.current.style.width = durationMs > 0 ? `${Math.min(100, (now / durationMs) * 100)}%` : '0%';
-      if (isPlaying) frame = requestAnimationFrame(draw);
+      clock.current.textContent = formatDuration(Math.floor(now / 1000));
+      if (isPlaying && !(now >= durationMs && durationMs > 0)) timer = setTimeout(draw, 1000 - (now % 1000));
     };
     draw();
-    return () => cancelAnimationFrame(frame);
+    return () => clearTimeout(timer);
   }, [positionMs, durationMs, isPlaying]);
 
-  return { fill, clock };
+  return clock;
 }

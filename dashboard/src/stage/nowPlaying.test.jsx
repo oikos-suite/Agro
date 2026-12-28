@@ -106,20 +106,23 @@ describe('the progress line', () => {
     expect(clock.textContent).toBe('1:00');
     vi.advanceTimersByTime(30_050);
     expect(clock.textContent).toBe('1:30');
-    expect(parseFloat(fill.style.width)).toBeCloseTo(50, 0);
+    expect(fill.style.animationDuration).toBe('180000ms');
+    expect(fill.style.animationDelay).toBe('-60000ms');
+    expect(fill.style.animationPlayState).toBe('running');
   });
 
   it('stops at the end of the song', () => {
-    const { clock, fill } = line({ ...session, positionMs: 179_000 });
+    const { clock } = line({ ...session, positionMs: 179_000 });
     vi.advanceTimersByTime(10_000);
     expect(clock.textContent).toBe('3:00');
-    expect(fill.style.width).toBe('100%');
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('stays where it is when paused, and empty when the length is unknown', () => {
-    const { clock, fill } = line({ ...session, isPlaying: false, durationMs: 0 });
+    const { clock, fill } = line({ ...session, isPlaying: false });
     vi.advanceTimersByTime(5000);
     expect(clock.textContent).toBe('1:00');
-    expect(fill.style.width).toBe('0%');
+    expect(fill.style.animationPlayState).toBe('paused');
+    expect(line({ ...session, durationMs: 0 }).fill.style.animation).toMatch(/none/);
   });
 });
