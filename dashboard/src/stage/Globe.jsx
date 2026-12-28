@@ -36,7 +36,7 @@ export default function Globe({ planet, artwork, playing, record }) {
   useEffect(() => {
     if (!globe) return undefined;
     let gone = false;
-    if (record) globe.sleeve(artwork).then((image) => { if (!gone) globe.change({ image }); });
+    if (record) globe.sleeve(artwork ?? '').then((image) => { if (!gone) globe.change({ image }); });
     else globe.change({ image: null });
     return () => { gone = true; };
   }, [globe, artwork, record]);

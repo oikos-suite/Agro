@@ -59,7 +59,7 @@ export function pictureOf({ animal, coat, picture }, pose) {
   return picture || `/friends/${pose}-${animal}-${coat}.webp`;
 }
 
-/** The same animal really dancing, two beats that loop. Empty for one that only has a still picture. */
+/** The same animal really dancing: 24 poses in one sheet, 6 by 4. Empty for one that only has a still picture. */
 export function danceOf({ animal, coat, picture }) {
   return picture ? '' : `/friends/dance-${animal}-${coat}.avif`;
 }

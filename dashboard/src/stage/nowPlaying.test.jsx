@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { installFakeServer } from '../test/fakeServer.js';
 import { forgetPeople } from '../friends/people.js';
 import NowBar from '../components/NowBar.jsx';
@@ -63,7 +63,7 @@ describe('the stage', () => {
     expect(screen.getByRole('heading', { name: 'Slow Tide' })).toBeTruthy();
     expect(screen.getByText('Marlow Quay')).toBeTruthy();
     expect(container.querySelector('.planet-stage').classList.contains('is-playing')).toBe(true);
-    await waitFor(() => expect(container.querySelector('.dancer source').getAttribute('srcset')).toBe(danceOf(lookOf('kolb'))));
+    await waitFor(() => expect(container.querySelector('.poses img').getAttribute('src')).toBe(danceOf(lookOf('kolb'))));
     await waitFor(() => expect(change).toHaveBeenCalledWith({ image: { url: '/art.jpg' } }));
   });
 
@@ -71,7 +71,27 @@ describe('the stage', () => {
     const { container } = stage({ ...session, isPlaying: false });
     await waitFor(() => expect(container.querySelector('.dancer img')).toBeTruthy());
     expect(container.querySelector('.is-playing')).toBeNull();
-    expect(container.querySelector('.dancer source')).toBeNull();
+    expect(container.querySelector('.dance')).toBeNull();
+  });
+
+  it('keeps the still picture until the dance is unpacked, and for good when it is lost', async () => {
+    const { container } = stage(session);
+    const poses = await waitFor(() => container.querySelector('.poses img') ?? Promise.reject(new Error('no poses')));
+    const still = () => container.querySelector('.dance > img');
+    poses.decode = vi.fn(() => Promise.reject(new Error('an empty file')));
+    await act(async () => { fireEvent.load(poses); });
+    expect(still().getAttribute('src')).toBe(pictureOf(lookOf('kolb'), 'dance'));
+    poses.decode = vi.fn(() => Promise.resolve());
+    await act(async () => { fireEvent.load(poses); });
+    expect(still()).toBeNull();
+  });
+
+  it('does not dance for somebody who asks for less motion', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const { container } = stage(session);
+    await waitFor(() => expect(container.querySelector('.dancer img')).toBeTruthy());
+    expect(container.querySelector('.dance')).toBeNull();
+    vi.unstubAllGlobals();
   });
 
   it('offers to unlock a private session without giving anything away', async () => {
