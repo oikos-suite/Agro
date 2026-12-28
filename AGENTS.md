@@ -29,6 +29,7 @@ Detailed developer guides and architectural specifications in `docs/dev/`:
 | **Architecture & Subsystems** | [`docs/dev/architecture/overview.md`](docs/dev/architecture/overview.md) |
 | **Security & Zero-Knowledge Vault** | [`docs/dev/architecture/security-and-vault.md`](docs/dev/architecture/security-and-vault.md) |
 | **Boundary Test Contracts** | [`docs/dev/architecture/boundary-contracts.md`](docs/dev/architecture/boundary-contracts.md) |
+| **Signing in with kolbxyz** | [`docs/dev/architecture/kolbxyz-sign-in.md`](docs/dev/architecture/kolbxyz-sign-in.md) |
 | **Wanda Parity & Normalization** | [`docs/dev/architecture/wanda-parity.md`](docs/dev/architecture/wanda-parity.md) |
 | **Commands & Testing** | [`docs/dev/tools/commands-and-testing.md`](docs/dev/tools/commands-and-testing.md) |
 

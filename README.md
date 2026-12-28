@@ -251,7 +251,7 @@ Archived files are created `0664`, so a setgid library shared with another servi
 | Variable | Description |
 |---|---|
 | `AGRO_SIGNUP` | `approval` (default), `invite`, or `closed`. See [Multi-user & privacy](#multi-user--privacy). |
-| `AGRO_SECRET_KEY` | Encrypts two-factor secrets at rest. Optional: unset, the server generates one into `agro_secret.key` beside the database (mode 0600), so keep that file with your backups. Never change it afterwards, or enrolled secrets stop opening. |
+| `AGRO_SECRET_KEY` | Encrypts two-factor secrets and kolbxyz sign-ins at rest. Optional: unset, the server generates one into `agro_secret.key` beside the database (mode 0600), so keep that file with your backups. Never change it afterwards, or enrolled secrets stop opening. |
 | `AGRO_REQUIRE_TOTP_ADMIN` | `1` makes two-factor mandatory for administrators. Default off: recommended, never forced. |
 | `AGRO_TOTP_ISSUER` | Name shown in authenticator apps. Default `Agro`. |
 | `AGRO_TOKEN_IDLE_DAYS` | A device token unused for this long expires. Default `180`. |
@@ -269,6 +269,20 @@ Enabled when the first four are set.
 | `AGRO_OIDC_DISPLAY_NAME` | Label on the sign-in button. Default `SSO`. |
 | `AGRO_OIDC_SCOPES` | Default `openid profile email`. |
 | `AGRO_OIDC_AUTO_APPROVE` | `1` lets new SSO accounts skip the approval queue. |
+
+### Signing in with a kolbxyz account
+
+Hands signing in over to a kolbxyz account: one account with a passkey, for several services. Off unless the first two are set, along with `AGRO_PUBLIC_URL`. Nobody then has an account at Agro any more: their name and picture come from the kolbxyz one, and this server keeps their listening, playlists, devices and friends. People who were here before bring theirs over once, with their passphrase. [How it works](docs/dev/architecture/kolbxyz-sign-in.md).
+
+| Variable | Description |
+|---|---|
+| `AGRO_KOLBXYZ_URL` | The account service's address, such as `https://account.example.com`. |
+| `AGRO_KOLBXYZ_KEY` | This server's key, from `kolbxyz-account app-key agro` on that service's machine. |
+| `AGRO_KOLBXYZ_LINK_DAYS` | How long people who were here before have to do so, from the day this server first reaches the service. Their devices stop syncing afterwards, until they have. Default `60`, `0` = no limit. |
+| `AGRO_KOLBXYZ_APP` | The name this server goes by there. Default `agro`. |
+| `AGRO_NEW_RELAY_DAILY_GB` | What somebody who came by themselves may move through the audio relay in a day, until an administrator lifts it. Default `1`. |
+
+There, `AGRO_SIGNUP` unset lets newcomers straight in; `approval` makes them wait, and `invite` or `closed` takes nobody new. If the service is out of reach, `agro admin-link` on the server prints a link that signs an administrator in for an hour.
 
 ### Turning features off
 
