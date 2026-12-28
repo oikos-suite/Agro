@@ -9,7 +9,7 @@ import math
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 W, H = 1600, 1000
-FONT = "dashboard/public/fonts/google-sans-flex.ttf"
+FONT = "dashboard/public/fonts/m-plus-rounded-1c-latin-800-normal.woff2"
 
 # base: the ground; glow: a soft light in its upper right; light: arcs, ribbon and shapes.
 AGRO = dict(base=(78, 50, 160), glow=(122, 92, 214), light=(208, 188, 255))
@@ -38,7 +38,6 @@ def ribbon(canvas, tone, word):
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(layer)
     font = ImageFont.truetype(FONT, 19)
-    font.set_variation_by_axes([650, 65])
     text = f"{word.upper()}   •   " * 40
     for y, x in ((20, -60), (H - 42, -160)):
         for char in text:
