@@ -144,7 +144,7 @@ export default function ReviewApply({ title, folder, listing, request, cover, se
           })}
         </ol>
         {stopped && <div className="ed-error" role="alert">{stopped}</div>}
-        <div className="ed-row ed-apply-row">
+        <div className="ed-row">
           {batches.phase === 'applied' ? (
             <button type="button" className="btn btn-primary" onClick={onApplied}><Check size={18} /> Back to the album</button>
           ) : (

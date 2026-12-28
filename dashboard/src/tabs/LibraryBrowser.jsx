@@ -126,11 +126,7 @@ export default function LibraryBrowser({ username, isAdmin = false, devices, onU
           ))}
         </div>
 
-        <select
-          className="browse-select"
-          value={device}
-          onChange={event => setDevice(event.target.value)}
-        >
+        <select value={device} onChange={event => setDevice(event.target.value)} aria-label="Device">
           <option value="">All devices</option>
           {devices.map(node => (
             <option key={node.deviceId} value={node.deviceId}>

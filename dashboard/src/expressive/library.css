@@ -63,13 +63,24 @@
 .detail-cover { position: relative; width: clamp(180px, 21vw, 250px); border-radius: 32px; background: var(--card); box-shadow: none; overflow: visible; }
 .detail-cover > img, .detail-cover .mosaic { border-radius: 32px; overflow: hidden; }
 
-.detail-hero:not(.ed-hero) .detail-cover { isolation: isolate; margin-right: clamp(50px, 6vw, 72px); }
+.detail-hero:not(.ed-hero) .detail-cover { isolation: isolate; margin-right: clamp(50px, 6vw, 72px); background: none; }
+
+/* The sleeve is a layer of its own: a background on the cover would sit under the record, and
+   without a picture to hide it the record would be drawn in front. */
+.detail-hero:not(.ed-hero) .detail-cover::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 32px;
+  background: var(--card);
+}
 
 /* The record itself, slid a third of the way out of its sleeve. */
 .detail-hero:not(.ed-hero) .detail-cover::after {
   content: '';
   position: absolute;
-  z-index: -1;
+  z-index: -2;
   inset: 4%;
   border-radius: 50%;
   background:
