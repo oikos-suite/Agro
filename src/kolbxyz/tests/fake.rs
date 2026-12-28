@@ -4,11 +4,13 @@ use crate::lock::LockExt;
 use answers::{changes, finish, person, sign_out, user};
 use axum::routing::{get, post};
 use axum::Router;
+use friends::{between, Between};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 mod answers;
+mod friends;
 
 pub(super) const KEY: &str = "the-key-of-agro";
 
@@ -68,6 +70,7 @@ struct World {
     changes: Vec<String>,
     everyone: bool,
     down: bool,
+    between: Between,
 }
 
 #[derive(Clone)]
@@ -89,6 +92,7 @@ impl FakeAccount {
             .route("/v1/apps/agro/signout", post(sign_out))
             .route("/v1/apps/agro/changes", get(changes))
             .route("/v1/apps/agro/people/{id}", get(person))
+            .route("/v1/apps/agro/people/{id}/friends", post(between))
             .with_state(account.clone());
         tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
         account

@@ -64,7 +64,8 @@ pub(super) async fn tick(state: &AppState, kolbxyz: &Kolbxyz) -> Result<(), No> 
     if anyone {
         state.ws_hub.recheck_credentials();
     }
-    tidy(state, kolbxyz).await
+    tidy(state, kolbxyz).await?;
+    friends::hand_over_what_waits(state, kolbxyz, A_ROUND).await
 }
 
 /// Reads what changed since the last time and marks whom to ask about.
@@ -81,8 +82,14 @@ async fn hear(state: &AppState, kolbxyz: &Kolbxyz) -> Result<(), No> {
         state.db.set_kolbxyz_link_by(link_by)?;
     }
 
+    // From the first time the account keeps friends, what it says of each person counts.
+    let began = heard.friends != state.db.kolbxyz_keeps_friends()?;
+    if began {
+        state.db.set_kolbxyz_keeps_friends(heard.friends)?;
+    }
+
     let next = heard.next.to_string();
-    if cursor.is_none() || heard.everyone {
+    if cursor.is_none() || heard.everyone || began {
         state.db.kolbxyz_ask_about_everyone(&next)?;
     } else if cursor.as_deref() != Some(&next) {
         let people: Vec<String> = heard.changes.into_iter().map(|c| c.user).collect();
@@ -97,8 +104,12 @@ async fn ask_about_people(state: &AppState, kolbxyz: &Kolbxyz) -> Result<bool, N
     let mut anyone = false;
     for subject in state.db.kolbxyz_people_to_ask(now, A_ROUND)? {
         let standing = match kolbxyz.account.person(&subject).await {
-            Ok(person) => {
+            Ok((person, theirs)) => {
                 state.db.refresh_kolbxyz_person(&person)?;
+                if let Some(theirs) = theirs {
+                    let news = state.db.apply_kolbxyz_friends(&subject, &theirs)?;
+                    friends::tell(&state.ws_hub, &news, None);
+                }
                 Standing::Active
             }
             Err(No::Suspended { until }) => Standing::Suspended { until },

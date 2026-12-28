@@ -1,8 +1,13 @@
 //! Friend requests, codes, removal and blocks.
+//!
+//! Between two people who both have a kolbxyz account, all of it happens at that account, which then
+//! tells both ([`at_the_account`]). What decides whether somebody may be asked at all, such as being
+//! `discoverable`, is asked here either way.
 
 use super::*;
 use crate::db::Db;
 use crate::db_social::FriendState;
+use crate::kolbxyz::{at_the_account, Act};
 use crate::schema::{caller, normalise_username};
 use async_graphql::{Context, Object};
 
@@ -35,6 +40,9 @@ impl SocialFriendsMutation {
             return Ok(false);
         }
 
+        if let Some(sent) = at_the_account(ctx, authed.username(), Act::Ask, &subject).await? {
+            return Ok(sent);
+        }
         let sent = db.send_friend_request(authed.username(), &subject)?;
         if sent {
             ctx.data::<std::sync::Arc<crate::ws::WsHub>>()?.notify_user(
@@ -55,6 +63,9 @@ impl SocialFriendsMutation {
         let db = ctx.data::<Db>()?;
         let subject = normalise_username(&username)?;
 
+        if let Some(done) = at_the_account(ctx, authed.username(), Act::Accept, &subject).await? {
+            return Ok(done);
+        }
         let accepted = db.accept_friend_request(authed.username(), &subject)?;
         if accepted {
             ctx.data::<std::sync::Arc<crate::ws::WsHub>>()?.notify_user(
@@ -129,6 +140,12 @@ impl SocialFriendsMutation {
             return Ok(None);
         }
 
+        let befriend = at_the_account(ctx, authed.username(), Act::Befriend, &owner).await?;
+        if befriend.is_some() {
+            // The account goes by blocks this server may not have heard of yet.
+            return Ok(db.are_friends(authed.username(), &owner)?.then_some(owner));
+        }
+
         // Two halves of one handshake. `send_friend_request` then `accept_friend_request` reuses
         // the paths that already know how to build the edge, rather than writing a third one that
         // has to agree with them.
@@ -159,6 +176,9 @@ impl SocialFriendsMutation {
         // Whoever is following whom, the session cannot outlive the friendship that permitted it.
         db.clear_listen_along(authed.username())?;
         db.clear_listen_along(&subject)?;
+        if let Some(done) = at_the_account(ctx, authed.username(), Act::Remove, &subject).await? {
+            return Ok(done);
+        }
         let removed = db.remove_friend(authed.username(), &subject)?;
         if removed {
             // Tells the other side, so a request they sent stops sitting in their outgoing list
@@ -179,6 +199,9 @@ impl SocialFriendsMutation {
 
         db.clear_listen_along(authed.username())?;
         db.clear_listen_along(&subject)?;
+        if let Some(done) = at_the_account(ctx, authed.username(), Act::Block, &subject).await? {
+            return Ok(done);
+        }
         db.block_user(authed.username(), &subject)
             .map_err(Into::into)
     }
@@ -191,6 +214,9 @@ impl SocialFriendsMutation {
         let authed = caller(ctx)?;
         let db = ctx.data::<Db>()?;
         let subject = normalise_username(&username)?;
+        if let Some(done) = at_the_account(ctx, authed.username(), Act::Unblock, &subject).await? {
+            return Ok(done);
+        }
         db.unblock_user(authed.username(), &subject)
             .map_err(Into::into)
     }

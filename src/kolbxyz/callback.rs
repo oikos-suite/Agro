@@ -70,6 +70,10 @@ async fn come_back(
                 tracing::error!("the kolbxyz account refuses this server: {why}");
                 Refused::Away
             }
+            No::Refused { code, .. } => {
+                tracing::error!("the kolbxyz account refused a sign-in: {code}");
+                Refused::Away
+            }
             No::Away(why) => {
                 tracing::warn!("the kolbxyz account could not finish a sign-in: {why}");
                 Refused::Away

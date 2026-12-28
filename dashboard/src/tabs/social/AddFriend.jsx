@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { gql } from '../../api.js';
+import { usePerson } from '../../friends/people.js';
 
 const SEND_REQUEST = `mutation Send($name: String!) { sendFriendRequest(username: $name) }`;
 const REDEEM_CODE = `mutation Redeem($code: String!) { redeemFriendCode(code: $code) }`;
@@ -11,9 +12,11 @@ const USERNAME_MAX = 32;
 /**
  * One field for both ways of adding someone: a username sends a request they accept, a friend
  * code from their screen makes you friends at once. The two cannot be confused, because no
- * username is as long as a code.
+ * username is as long as a code. The friends of somebody with a kolbxyz account are that account's,
+ * which has a link to send to whoever is not here yet.
  */
-export default function AddFriend({ onClose, onAdded, onUnauthorized }) {
+export default function AddFriend({ username, onClose, onAdded, onUnauthorized }) {
+  const { account } = usePerson(username);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
@@ -75,6 +78,11 @@ export default function AddFriend({ onClose, onAdded, onUnauthorized }) {
       <p className="add-friend-hint">
         {notice || 'A friend code comes from the Add friend screen in Wanda or Wander, and lasts a few minutes.'}
       </p>
+      {account && (
+        <p className="add-friend-hint">
+          Not here yet? <a href={`${account}/#friends`} target="_blank" rel="noopener noreferrer">Send them a friend link</a> from your kolbxyz account.
+        </p>
+      )}
     </form>
   );
 }

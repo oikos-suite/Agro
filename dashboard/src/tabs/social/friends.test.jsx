@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { forgetPeople } from '../../friends/people.js';
 import { installFakeServer } from '../../test/fakeServer.js';
 import ActivityFeed from './ActivityFeed.jsx';
+import AddFriend from './AddFriend.jsx';
 import FriendsGrid from './FriendsGrid.jsx';
 
 const friend = (username, nowPlaying = null, profile = {}) => ({
@@ -52,6 +53,25 @@ describe('the friends list', () => {
     expect(screen.getByText('Not playing')).toBeTruthy();
     expect(screen.getByText(/^Last heard/)).toBeTruthy();
     expect(screen.getByText('Keeps it private')).toBeTruthy();
+  });
+});
+
+describe('adding a friend', () => {
+  it('sends whoever has a kolbxyz account there for a link', async () => {
+    installFakeServer({
+      graphql: { looks: [{ username: 'ada', name: 'Ada', animal: 'fox', coat: 1, planet: 'mint', colour: '', picture: '' }] },
+      rest: { '/api/v1/kolbxyz/config': { body: { enabled: true, account: 'https://account.example.com' } } }
+    });
+    render(<AddFriend username="ada" />);
+    const link = await screen.findByRole('link', { name: 'Send them a friend link' });
+    expect(link.getAttribute('href')).toBe('https://account.example.com/#friends');
+  });
+
+  it('and says nothing of it on a server with its own accounts', async () => {
+    const server = installFakeServer({ rest: { '/api/v1/kolbxyz/config': { body: { enabled: false } } } });
+    render(<AddFriend username="ada" />);
+    await waitFor(() => expect(server.fetched('/api/v1/kolbxyz/config')).toBe(true));
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });
 

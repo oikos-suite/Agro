@@ -18,8 +18,9 @@
 //! # What shapes it
 //!
 //! > **There is one account, and it is the kolbxyz one.** What Agro keeps under a username of its
-//! > own is that person's things: their library, their devices, their friends. Nobody is asked to
-//! > make, name or look after anything here.
+//! > own is that person's things: their library, their devices, their backups. Nobody is asked to
+//! > make, name or look after anything here. Friends are the account's too: the same in every
+//! > service ([`friends`]).
 //!
 //! > **A person is never matched to anything here by name.** What was here before kolbxyz was is
 //! > claimed with its passphrase, once.
@@ -43,6 +44,7 @@ mod arrival;
 mod browser;
 mod callback;
 mod config;
+mod friends;
 mod link;
 mod refused;
 mod start;
@@ -55,6 +57,7 @@ mod tests;
 pub use arrival::{__path_arrival, __path_create, __path_session, arrival, create, session};
 pub use callback::{__path_callback, callback};
 pub use config::{__path_config, config, Config};
+pub use friends::{at_the_account, Act};
 pub use link::{__path_link, link, LinkBody};
 pub use refused::Refused;
 pub use start::{

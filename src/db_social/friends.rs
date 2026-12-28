@@ -12,11 +12,14 @@ impl Db {
     /// A block is reported from whichever side holds it. The caller cannot be allowed to see a
     /// difference between "they blocked me" and "we are not friends", so both must arrive here as
     /// the same answer to the only question that matters: no.
+    ///
+    /// Nor may they see that `subject` is here because of a request they made in another service.
     pub fn friend_state(&self, viewer: &str, subject: &str) -> Result<Option<FriendState>> {
         let conn = self.read();
         let mut stmt = conn.prepare(
             "SELECT state FROM friendships
-              WHERE (user_id = ?1 COLLATE NOCASE AND friend_id = ?2 COLLATE NOCASE)
+              WHERE (user_id = ?1 COLLATE NOCASE AND friend_id = ?2 COLLATE NOCASE
+                     AND asked_elsewhere = 0)
                  OR (user_id = ?2 COLLATE NOCASE AND friend_id = ?1 COLLATE NOCASE)",
         )?;
         let states: Vec<FriendState> = stmt
@@ -75,7 +78,7 @@ impl Db {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
         let promoted = tx.execute(
-            "UPDATE friendships SET state = 'accepted'
+            "UPDATE friendships SET state = 'accepted', at_kolbxyz = 0, asked_elsewhere = 0
               WHERE user_id = ?1 COLLATE NOCASE AND friend_id = ?2 COLLATE NOCASE
                 AND state = 'pending'",
             params![from, to],
@@ -92,14 +95,17 @@ impl Db {
         Ok(true)
     }
 
-    /// Removes both rows, whatever state they were in. Declining and unfriending are the same
-    /// operation on the data; only the word in front of the user differs.
+    /// Removes a friendship or a request, whichever way it went. Declining and unfriending are the
+    /// same operation on the data; only the word in front of the user differs.
+    ///
+    /// A block is neither: it stays until whoever made it lifts it ([`Self::unblock_user`]).
     pub fn remove_friend(&self, a: &str, b: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
         let removed = conn.execute(
             "DELETE FROM friendships
-              WHERE (user_id = ?1 COLLATE NOCASE AND friend_id = ?2 COLLATE NOCASE)
-                 OR (user_id = ?2 COLLATE NOCASE AND friend_id = ?1 COLLATE NOCASE)",
+              WHERE state <> 'blocked'
+                AND ((user_id = ?1 COLLATE NOCASE AND friend_id = ?2 COLLATE NOCASE)
+                  OR (user_id = ?2 COLLATE NOCASE AND friend_id = ?1 COLLATE NOCASE))",
             params![a.trim(), b.trim()],
         )?;
         // Sealed presence outlives nothing. The feed already re-checks friendship before it sends,
@@ -152,20 +158,25 @@ impl Db {
         .map(|edges| edges.into_iter().map(|e| e.profile).collect())
     }
 
-    /// Requests waiting on this account to answer.
+    /// Requests waiting on this account to answer. Not those of people it blocked, which a kolbxyz
+    /// account lets wait for ever so that their sender learns nothing.
     pub fn incoming_requests(&self, username: &str) -> Result<Vec<FriendEdge>> {
         self.edges_where(
             username,
-            "f.friend_id = ?1 COLLATE NOCASE AND f.state = 'pending'",
+            "f.friend_id = ?1 COLLATE NOCASE AND f.state = 'pending'
+             AND NOT EXISTS (SELECT 1 FROM friendships mine
+                              WHERE mine.user_id = f.friend_id COLLATE NOCASE
+                                AND mine.friend_id = f.user_id COLLATE NOCASE
+                                AND mine.state = 'blocked')",
             "f.user_id",
         )
     }
 
-    /// Requests this account has sent and not had answered.
+    /// Requests this account has sent from here and not had answered.
     pub fn outgoing_requests(&self, username: &str) -> Result<Vec<FriendEdge>> {
         let mut edges = self.edges_where(
             username,
-            "f.user_id = ?1 COLLATE NOCASE AND f.state = 'pending'",
+            "f.user_id = ?1 COLLATE NOCASE AND f.state = 'pending' AND f.asked_elsewhere = 0",
             "f.friend_id",
         )?;
         for edge in &mut edges {

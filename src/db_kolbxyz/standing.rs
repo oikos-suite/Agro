@@ -11,9 +11,14 @@ impl Db {
     pub fn kolbxyz_arrived(&self, person: &Person) -> Result<()> {
         self.refresh_kolbxyz_person(person)?;
         self.set_kolbxyz_standing(&person.id, Standing::Active)?;
+        self.kolbxyz_ask_about(&person.id)
+    }
+
+    /// Has somebody asked about in the next round.
+    pub fn kolbxyz_ask_about(&self, subject: &str) -> Result<()> {
         self.conn.lock_recover().execute(
             "UPDATE kolbxyz_links SET asked_at = 0 WHERE subject = ?1",
-            params![person.id],
+            params![subject],
         )?;
         Ok(())
     }

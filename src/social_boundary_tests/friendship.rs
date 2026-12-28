@@ -48,6 +48,35 @@ pub(super) async fn a_block_is_not_reported_to_the_blocked_account() {
     );
 }
 
+/// Whatever the blocked account does, the block is not theirs to end.
+#[tokio::test]
+pub(super) async fn a_block_outlasts_what_the_blocked_account_does() {
+    let h = harness();
+    h.db.block_user("alpha", "beta").unwrap();
+
+    for mutation in ["removeFriend", "unblockUser", "blockUser", "unblockUser"] {
+        let query = format!(r#"mutation {{ {mutation}(username: "alpha") }}"#);
+        assert_allowed(&h.run_as(&h.beta, &query).await, mutation);
+    }
+    let r = h
+        .run_as(
+            &h.beta,
+            r#"mutation { sendFriendRequest(username: "alpha") }"#,
+        )
+        .await;
+    assert_eq!(r.data.to_string(), "{sendFriendRequest: false}");
+}
+
+/// Nor is it disclosed by the copy of their own data anybody may ask for.
+#[tokio::test]
+pub(super) async fn a_block_is_not_in_the_export_of_the_blocked_account() {
+    let h = harness();
+    h.db.block_user("alpha", "beta").unwrap();
+    let rows = |who: &str| h.db.export_account_data(who).unwrap()["friendships"].clone();
+    assert_eq!(rows("beta"), serde_json::json!([]));
+    assert_eq!(rows("alpha")[0]["state"], "blocked");
+}
+
 // ── Requests ────────────────────────────────────────────────────────────────────────────────
 
 #[tokio::test]

@@ -1,9 +1,10 @@
 //! Talking to the kolbxyz account: who someone is, and whether that still stands.
 
 use super::*;
-use crate::db_kolbxyz::Person;
+use crate::db_kolbxyz::{Friends, Person};
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
+use serde_json::Value;
 
 const TIMEOUT: Duration = Duration::from_secs(10);
 
@@ -29,6 +30,11 @@ pub(super) enum No {
     Unknown,
     /// The code was used, too old, or not for this verifier.
     StartAgain,
+    /// What they asked for about somebody else cannot be. `message` is for people to read.
+    Refused {
+        code: String,
+        message: String,
+    },
     /// The kolbxyz account does not accept this server's key or name: the operator's to fix.
     Setup(String),
     /// Down, overloaded, or not making sense.
@@ -70,6 +76,9 @@ pub(super) struct Changes {
     /// This server missed some, so everyone is to be asked about.
     #[serde(default)]
     pub(super) everyone: bool,
+    /// The account keeps this server's friends. An older one does not.
+    #[serde(default)]
+    pub(super) friends: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -97,6 +106,7 @@ impl std::fmt::Display for Cursor {
 #[derive(Deserialize)]
 struct Whose {
     user: Person,
+    friends: Option<Friends>,
 }
 
 #[derive(Deserialize)]
@@ -107,6 +117,8 @@ struct Refusal {
 #[derive(Deserialize)]
 struct RefusalBody {
     code: String,
+    #[serde(default)]
+    message: String,
     /// In milliseconds since 1970, like every time over there.
     until: Option<i64>,
 }
@@ -145,16 +157,29 @@ impl Account {
         answer(request).await
     }
 
-    /// How a person stands, whether or not any sign-in of theirs is left.
-    pub(super) async fn person(&self, id: &str) -> Result<Person, No> {
-        let url = format!(
-            "{}/v1/apps/{}/people/{}",
-            self.url,
-            self.app,
-            urlencoding::encode(id)
-        );
-        let whose: Whose = answer(self.http.get(url).bearer_auth(&self.key)).await?;
-        Ok(whose.user)
+    fn person_url(&self, id: &str) -> String {
+        let id = urlencoding::encode(id);
+        format!("{}/v1/apps/{}/people/{id}", self.url, self.app)
+    }
+
+    /// How a person stands, whether or not any sign-in of theirs is left, and their friends where
+    /// the account keeps them.
+    pub(super) async fn person(&self, id: &str) -> Result<(Person, Option<Friends>), No> {
+        let request = self.http.get(self.person_url(id)).bearer_auth(&self.key);
+        let whose: Whose = answer(request).await?;
+        Ok((whose.user, whose.friends))
+    }
+
+    /// Does what a person does here about somebody else, and answers their friends as they are now.
+    pub(super) async fn friend_act(&self, id: &str, what: &Value) -> Result<Friends, No> {
+        #[derive(Deserialize)]
+        struct Theirs {
+            friends: Friends,
+        }
+        let url = format!("{}/friends", self.person_url(id));
+        let request = self.http.post(url).bearer_auth(&self.key).json(what);
+        let theirs: Theirs = answer(request).await?;
+        Ok(theirs.friends)
     }
 
     /// Whether one sign-in still stands.
@@ -168,7 +193,7 @@ impl Account {
     pub(super) async fn sign_out(&self, token: &str) -> Result<(), No> {
         let url = format!("{}/v1/apps/{}/signout", self.url, self.app);
         let request = self.http.post(url).bearer_auth(token).json(&json!({}));
-        match answer::<serde_json::Value>(request).await {
+        match answer::<Value>(request).await {
             // Suspended, deleted or signed out already: there is nothing left to end.
             Ok(_) | Err(No::SignedOut | No::Suspended { .. } | No::Deleted) => Ok(()),
             Err(no) => Err(no),
@@ -213,6 +238,10 @@ async fn answer<T: DeserializeOwned>(request: reqwest::RequestBuilder) -> Result
         (410, "account_deleted") => No::Deleted,
         (404, "no_person") => No::Unknown,
         (400, "start_again") => No::StartAgain,
+        (409, _) | (404, "no_request") => No::Refused {
+            code: error.code,
+            message: error.message,
+        },
         (_, code) => No::Setup(format!("it answered {status} {code}")),
     })
 }

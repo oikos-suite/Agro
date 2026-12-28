@@ -61,6 +61,7 @@
 .add-friend-row { display: flex; gap: 10px; align-items: center; }
 .add-friend-input { flex: 1; min-width: 0; }
 .add-friend-hint { margin-top: 10px; font-size: 15px; color: var(--quiet); }
+.add-friend-hint a { color: inherit; font-weight: 700; }
 .key-row:has(.friend-request-actions) .key-sub { white-space: normal; }
 .friend-request-actions { display: flex; gap: 8px; flex-shrink: 0; }
 

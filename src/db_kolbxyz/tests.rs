@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::db_identity::{AccountState, Role, Trust};
+use crate::db_social::FriendState;
 
 fn person(subject: &str, name: &str) -> Person {
     Person::for_tests(subject, name)
@@ -51,6 +52,7 @@ fn signed_in(db: &Db, username: &str) -> (String, String) {
 
 mod asking;
 mod devices;
+mod friends;
 mod people;
 
 #[test]

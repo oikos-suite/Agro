@@ -60,9 +60,14 @@ impl Db {
             "listening_history",
             "SELECT * FROM scrobbles WHERE user_id = ?1",
         )?;
+        // Without the blocks of others, which are not disclosed to whom they are about, and without
+        // this person's own requests and blocks that belong to their kolbxyz account. That has an
+        // export too, and does not say who of those people is here.
         dump(
             "friendships",
-            "SELECT * FROM friendships WHERE user_id = ?1 OR friend_id = ?1",
+            "SELECT user_id, friend_id, state, created_at FROM friendships
+              WHERE (user_id = ?1 AND (state = 'accepted' OR at_kolbxyz = 0))
+                 OR (friend_id = ?1 AND state <> 'blocked')",
         )?;
         dump(
             "track_drops",

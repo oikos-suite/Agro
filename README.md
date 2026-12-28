@@ -272,7 +272,7 @@ Enabled when the first four are set.
 
 ### Signing in with a kolbxyz account
 
-Hands signing in over to a kolbxyz account: one account with a passkey, for several services. Off unless the first two are set, along with `AGRO_PUBLIC_URL`. Nobody then has an account at Agro any more: their name and picture come from the kolbxyz one, and this server keeps their listening, playlists, devices and friends. People who were here before bring theirs over once, with their passphrase. [How it works](docs/dev/architecture/kolbxyz-sign-in.md).
+Hands signing in over to a kolbxyz account: one account with a passkey, for several services. Off unless the first two are set, along with `AGRO_PUBLIC_URL`. Nobody then has an account at Agro any more: their name and picture come from the kolbxyz one, and this server keeps their listening, playlists and devices. Their friends are that account's too, the same in every service; what friends see is still chosen here. People who were here before bring theirs over once, with their passphrase. [How it works](docs/dev/architecture/kolbxyz-sign-in.md).
 
 | Variable | Description |
 |---|---|
