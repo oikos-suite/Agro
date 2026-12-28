@@ -92,7 +92,7 @@ pub async fn proxy_handler(
     }
 
     // After the cache, because an answer already here costs nobody anything.
-    if !state.proxy.admits(user.username()) {
+    if !state.proxy.admits(&user.account) {
         return (
             StatusCode::TOO_MANY_REQUESTS,
             [(header::RETRY_AFTER, "300")],

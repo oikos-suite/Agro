@@ -1,5 +1,5 @@
 /**
- * Centralized API & Authentication Client for Agro Dashboard.
+ * The session this browser holds, and the GraphQL client that uses it. Signing in is `signIn.js`.
  */
 
 import { forgetPresence } from './vault.js';
@@ -42,153 +42,38 @@ export function setToken(value) {
   }
 }
 
-/**
- * Thrown when the passphrase was right but a second factor is still needed.
- *
- * A distinct type rather than a flag on a generic error so the sign-in screen can tell "ask for a
- * code" apart from "those credentials were refused" — showing the code field after a wrong
- * passphrase would be a way to find out which usernames have 2FA.
- */
-export class TotpRequiredError extends Error {
-  constructor(message) {
-    super(message || 'Enter the code from your authenticator');
-    this.name = 'TotpRequiredError';
-    this.totpRequired = true;
-  }
-}
-
-/**
- * Signs in, optionally with a second factor.
- *
- * One round trip, repeated: the first attempt goes without a code and may come back asking for one,
- * and the second sends the passphrase again alongside it. The passphrase has to be resent because
- * the vault envelope can only be handed over in a response the client receives while it still holds
- * it — see SECURITY.md.
- *
- * `label` names this device in the credential list. Without one every browser sign-in shows up as
- * "device", which makes the device list useless for the thing it exists for: telling two
- * credentials apart when revoking one.
- */
-export async function login(username, passphrase, totpCode) {
-  const res = await fetch('/api/v1/login', {
+/** Ends one session on the server. One that cannot be ended stays in the list of sign-ins. */
+export async function revoke(token) {
+  await fetch('/graphql', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      username: username.trim(),
-      passphrase,
-      label: deviceLabel(),
-      ...(totpCode ? { totpCode: totpCode.trim() } : {}),
-    }),
-  });
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    if (data.totpRequired) throw new TotpRequiredError(data.error);
-    throw new Error(data.error || `Sign-in refused (${res.status})`);
-  }
-
-  const token = data.token || data.device_token || '';
-  if (!token) throw new Error('Server returned no token');
-  setToken(token);
-  return {
-    token,
-    username: data.username || username.trim(),
-    role: data.role || 'member',
-    // Null on an account that has not enrolled a vault key. The client generates one and enrols it
-    // sealed; the server never sees the key or the secret that wraps it.
-    vaultSalt: data.vaultSalt ?? null,
-    vaultKeyWrapped: data.vaultKeyWrapped ?? null,
-    // True when this admin may do nothing but enrol a second factor.
-    totpEnrolmentRequired: Boolean(data.totpEnrolmentRequired),
-  };
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ query: 'mutation { signOut }' }),
+  }).catch((err) => console.error('The session is closed here but not on the server', err));
 }
 
-/** A human-recognisable name for this browser, for the device list. */
-function deviceLabel() {
-  const agent = navigator.userAgent || '';
-  const browser =
-    /Firefox/.test(agent) ? 'Firefox'
-    : /Edg\//.test(agent) ? 'Edge'
-    : /Chrome/.test(agent) ? 'Chrome'
-    : /Safari/.test(agent) ? 'Safari'
-    : 'Browser';
-  const platform =
-    /Android/.test(agent) ? 'Android'
-    : /iPhone|iPad/.test(agent) ? 'iOS'
-    : /Mac/.test(agent) ? 'macOS'
-    : /Windows/.test(agent) ? 'Windows'
-    : /Linux/.test(agent) ? 'Linux'
-    : '';
-  return platform ? `${browser} on ${platform}` : browser;
-}
-
-/** Whether this server offers SSO, and what to call the button. */
-export async function ssoConfig() {
-  try {
-    const res = await fetch('/api/v1/oidc/config');
-    if (!res.ok) return { enabled: false };
-    return await res.json();
-  } catch {
-    return { enabled: false };
-  }
-}
-
-/**
- * Reads the values the SSO callback left in the URL fragment, and clears it.
- *
- * A fragment rather than a query string because fragments are never sent to a server, so the token
- * does not land in an access log on the way past. Cleared immediately so it does not sit in the
- * address bar or the browser history.
- */
-export function consumeSsoFragment() {
-  const raw = window.location.hash.replace(/^#/, '');
-  if (!raw) return null;
-  const params = new URLSearchParams(raw);
-
-  const rawError = params.get('ssoError');
-  const rawToken = params.get('token');
-  if (!rawError && !rawToken && !params.has('linked')) return null;
-
-  window.history.replaceState(null, '', window.location.pathname + window.location.search);
-
-  if (rawError) {
-    const error = typeof rawError === 'string' ? rawError.slice(0, 256) : 'SSO Error';
-    return { error };
-  }
-  if (params.has('linked') && !rawToken) return { linked: true };
-
-  const token = sanitizeToken(rawToken);
-  if (token) {
-    setToken(token);
-  }
-
-  const rawUsername = params.get('username') || '';
-  const username = typeof rawUsername === 'string' ? rawUsername.trim().slice(0, 64) : '';
-
-  return {
-    token,
-    username,
-    vaultSalt: params.get('vaultSalt') || null,
-    vaultKeyWrapped: params.get('vaultKeyWrapped') || null,
-  };
-}
-
-export async function logout() {
+export async function signOut() {
+  const token = getToken();
   setToken('');
+  if (token) await revoke(token);
 }
 
 /**
- * Called when the server refuses a request until the account enrols a second factor.
+ * Called with the code of a refusal that asks something of the person before anything else.
  *
- * Set by `App` so any caller anywhere can raise the enrolment screen. The refusal arrives on
- * *every* query at once — the gate refuses a whole document, and the dashboard's documents fetch
+ * Set by `App` so any caller anywhere can raise the right screen. `TOTP_ENROLMENT_REQUIRED` arrives
+ * on *every* query at once — the gate refuses a whole document, and the dashboard's documents fetch
  * several things together — so handling it in each caller would mean handling it in all of them.
+ * `CONFIRM_FIRST` can come from anything an administrator does to somebody.
  */
-let onEnrolmentRequired = () => {};
+let onRefusal = () => {};
 
-export function setEnrolmentRequiredHandler(handler) {
-  onEnrolmentRequired = handler;
+export function setRefusalHandler(handler) {
+  onRefusal = handler;
 }
+
+/** Why the server shut this browser out, as `LINK_FIRST` or `NOT_ACTIVE`, when it said. */
+let shutOut = '';
+export const whyShutOut = () => shutOut;
 
 /** The token the server last accepted. Requests on it go out in parallel; any other waits. */
 let acceptedToken = '';
@@ -236,29 +121,33 @@ export async function gql(query, variables = {}) {
     if (checking && tokenCheck === request) tokenCheck = null;
   }
 
-  // 403 here only ever means the account was suspended (see `auth::not_active`). The token would be
+  // 403 here only ever means the account is closed (see `auth::not_active`). The token would be
   // refused the same way on every poll, and `http-generic-403-bf` counts those just as the 401 rule
   // does, so it is dropped the same way and the sign-in screen says why.
   if (res.status === 401 || res.status === 403) {
     // Only forget the token this request carried: a sign-in may have replaced it meanwhile.
     if (getToken() === token) setToken('');
     if (acceptedToken === token) acceptedToken = '';
+    if (res.status === 403) shutOut = await refusalCode(res);
     throw unauthorizedError();
   }
   acceptedToken = token;
 
-  // Peeked at without consuming the body: callers all read `res.json()` themselves, so this
-  // clones rather than reading, and stays silent on anything that is not JSON.
-  try {
-    const body = await res.clone().json();
-    if (body?.errors?.some((e) => e?.extensions?.code === 'TOTP_ENROLMENT_REQUIRED')) {
-      onEnrolmentRequired();
-    }
-  } catch {
-    // Not JSON, or already consumed. Nothing to detect.
-  }
+  // Peeked at without consuming the body: callers all read `res.json()` themselves.
+  const code = await refusalCode(res.clone());
+  if (code) onRefusal(code);
 
   return res;
+}
+
+/** The first code in a refused document, or nothing: not every answer is JSON, or a refusal. */
+async function refusalCode(res) {
+  try {
+    const body = await res.json();
+    return body?.errors?.map((e) => e?.extensions?.code).find(Boolean) ?? '';
+  } catch {
+    return '';
+  }
 }
 
 export function formatBytes(bytes) {

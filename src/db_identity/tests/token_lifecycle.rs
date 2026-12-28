@@ -1,5 +1,6 @@
 //! A token that never stops working makes every other credential control decorative, so these
 //! pin both halves: that expiry is enforced, and that it does not fire on anyone it shouldn't.
+use super::super::lifetime::DEFAULT_TOKEN_IDLE_DAYS;
 use super::*;
 
 fn account_with_token(db: &Db) -> String {

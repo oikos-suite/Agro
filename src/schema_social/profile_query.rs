@@ -2,9 +2,30 @@
 
 use super::*;
 use crate::db::Db;
-use crate::db_social::FriendState;
+use crate::db_social::{FriendState, Profile};
 use crate::schema::{caller, forbidden, normalise_username, require_admin};
 use async_graphql::{Context, Object};
+
+/// Somebody's profile and how the viewer stands with them, when it is the viewer's to look up.
+///
+/// Someone who is neither discoverable nor connected to the viewer is not, and neither is anybody
+/// on the other side of a block.
+pub(crate) fn card(
+    db: &Db,
+    viewer: &str,
+    subject: &str,
+) -> rusqlite::Result<Option<(Profile, Option<FriendState>)>> {
+    let Some(profile) = db.profile(subject)? else {
+        return Ok(None);
+    };
+    let state = db.friend_state(viewer, subject)?;
+    let reachable = match state {
+        Some(FriendState::Blocked) => false,
+        Some(FriendState::Accepted | FriendState::Pending) => true,
+        None => profile.discoverable || viewer.eq_ignore_ascii_case(subject),
+    };
+    Ok(reachable.then_some((profile, state)))
+}
 
 #[derive(Default)]
 pub struct SocialProfileQuery;
@@ -37,7 +58,7 @@ impl SocialProfileQuery {
         Ok(TotpStatus {
             is_enabled: db.totp_is_confirmed(authed.username())?,
             recovery_codes_remaining: db.recovery_codes_remaining(authed.username())?,
-            is_available: crate::totp::is_configured(),
+            is_available: crate::sealing::is_configured(),
         })
     }
 
@@ -66,21 +87,9 @@ impl SocialProfileQuery {
         let db = ctx.data::<Db>()?;
         let subject = normalise_username(&username)?;
 
-        let Some(profile) = db.profile(&subject)? else {
+        let Some((profile, state)) = card(db, authed.username(), &subject)? else {
             return Ok(None);
         };
-        let state = db.friend_state(authed.username(), &subject)?;
-
-        // Someone who is neither discoverable nor connected to the caller is not theirs to look up.
-        let reachable = authed.username().eq_ignore_ascii_case(&subject)
-            || profile.discoverable
-            || matches!(
-                state,
-                Some(FriendState::Accepted) | Some(FriendState::Pending)
-            );
-        if !reachable || state == Some(FriendState::Blocked) {
-            return Ok(None);
-        }
 
         let outgoing = db
             .outgoing_requests(authed.username())?

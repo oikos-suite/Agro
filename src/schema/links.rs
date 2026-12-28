@@ -165,6 +165,7 @@ impl LinksMutation {
                 return Ok(existing);
             }
         }
+        crate::trust::room_for_a_link(ctx)?;
         use rand::Rng;
         const CHARSET: &[u8] = b"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
         let mut rng = rand::thread_rng();
@@ -238,6 +239,7 @@ impl LinksMutation {
         authorize(ctx, &user_id)?;
         let db = ctx.data::<Db>()?;
         crate::features::Feature::ShareLinks.require(db)?;
+        crate::trust::room_for_a_link(ctx)?;
         let ttl = ttl_hours.unwrap_or(24);
         let token = db.create_ephemeral_share(
             &user_id,

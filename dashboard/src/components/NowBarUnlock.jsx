@@ -49,10 +49,10 @@ export default function NowBarUnlock({ onUnlocked }) {
         type="password"
         autoFocus
         autoComplete="current-password"
-        placeholder="Passphrase"
+        placeholder="Passphrase or vault code"
         value={passphrase}
         onChange={(e) => setPassphrase(e.target.value)}
-        style={{ width: '160px' }}
+        style={{ width: '190px' }}
       />
       <button className="btn btn-secondary" style={{ padding: '4px 10px' }} disabled={busy || !passphrase.trim()}>
         {busy ? <Loader2 size={12} className="auth-spin" /> : 'Open'}

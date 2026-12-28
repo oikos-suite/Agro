@@ -119,6 +119,10 @@ const SHIPPED: &[&str] = &[
     "b13680827a693bcb",
     // Short-link preview metadata.
     "e2590841439b0395",
+    // Playlist edits, undone as one.
+    "a638ce93d1e095fb",
+    // Signing in with kolbxyz.
+    "72443b94a1caeb81",
 ];
 
 fn digest(migration: &str) -> String {
@@ -141,6 +145,11 @@ fn digest(migration: &str) -> String {
 /// database that has been running — which is to say, only in production.
 #[test]
 fn migrations_are_append_only() {
+    assert_eq!(
+        MIGRATIONS.len(),
+        SHIPPED.len(),
+        "a migration without its line in SHIPPED is one nothing here protects"
+    );
     for (index, shipped) in SHIPPED.iter().enumerate() {
         let current = MIGRATIONS.get(index).unwrap_or_else(|| {
             panic!(

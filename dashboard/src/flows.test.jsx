@@ -68,6 +68,20 @@ describe('copying something shown only once', () => {
   });
 });
 
+describe('the passphrase form', () => {
+  it('says nothing about a field that was only passed through', async () => {
+    const server = installFakeServer();
+    render(<AuthScreen onSignedIn={noop} sso={{ enabled: true, displayName: 'Authelia' }} />);
+    fireEvent.blur(screen.getByLabelText('Username'));
+    expect(screen.queryByText('Enter your username.')).toBeNull();
+
+    // Pressing the button is asking for it.
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+    expect(screen.getByText('Enter your username.')).toBeTruthy();
+    expect(server.fetched('/api/v1/login')).toBe(false);
+  });
+});
+
 describe('invites', () => {
   it('copies a listed code, and a new one as soon as it is made', async () => {
     const server = installFakeServer({

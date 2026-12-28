@@ -3,7 +3,7 @@
 use crate::db::Db;
 use async_graphql::{Context, Object, SimpleObject};
 
-use super::{authorize, public_url};
+use super::{authorize, caller, public_url};
 
 /// Everything a newly created account needs, shown exactly once.
 /// A scannable pairing payload, shown once.
@@ -57,7 +57,7 @@ impl PairingMutation {
             .filter(|l| !l.is_empty())
             .ok_or("Name the device, so its token can be told apart from the others")?
             .to_string();
-        let token = db.mint_device_token(&user_id, &label)?;
+        let token = db.mint_device_token_from(&user_id, &label, &caller(ctx)?.token_hash)?;
         db.record_event(
             crate::audit::Event::TokenMinted,
             crate::audit::Record::new()

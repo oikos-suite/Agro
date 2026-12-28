@@ -18,6 +18,7 @@ const OWNED_BY_ID: &[&str] = &[
     "app_passwords",
     "totp_recovery_codes",
     "federated_identities",
+    "kolbxyz_links",
 ];
 
 /// Tables whose `user_id` column holds the username.

@@ -11,6 +11,7 @@ mod blend_contract_tests;
 mod blend_recipe;
 mod blend_tests;
 mod catalog_boundary_tests;
+mod command;
 mod cover_lookup;
 mod credentials;
 mod db;
@@ -25,6 +26,7 @@ mod db_feed;
 mod db_identity;
 mod db_jam;
 mod db_jam_recap;
+mod db_kolbxyz;
 mod db_library;
 mod db_library_album;
 mod db_playlist_edits;
@@ -49,6 +51,7 @@ mod importer;
 mod jam_clock;
 mod jam_recap;
 mod jam_recap_forget;
+mod kolbxyz;
 mod library;
 mod listen;
 mod listen_playlist;
@@ -88,6 +91,7 @@ mod schema_replay;
 mod schema_snapshot_tests;
 mod schema_social;
 mod schema_vault;
+mod sealing;
 mod secret_key_file;
 mod security_headers;
 mod setup_status;
@@ -98,6 +102,7 @@ mod stats_wrapped;
 mod storage;
 mod sweeper;
 mod totp;
+mod trust;
 mod vault_contract_tests;
 mod vault_http;
 mod ws;
@@ -148,6 +153,8 @@ pub struct AppState {
     pub popular_rate_limiter: Arc<rate_limit::FixedWindow>,
     /// SSO sign-ins waiting for the browser to come back. See [`oidc::FlowStore`].
     pub oidc_flows: Arc<oidc::FlowStore>,
+    /// Signing in with a kolbxyz account, on a server that hands that over. See [`kolbxyz`].
+    pub kolbxyz: Option<Arc<kolbxyz::Kolbxyz>>,
     /// The metadata editor: its music server, live grants and write lock. See [`edit`].
     pub edit: Arc<edit::EditState>,
 }
@@ -201,8 +208,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Err(e) => tracing::error!("Could not migrate credentials: {e}"),
     }
 
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    if let Some(answer) = command::run(&db, &arguments) {
+        println!("{}", answer?);
+        return Ok(());
+    }
+
     let setup_token = auth::SetupToken::for_fresh_server(db.user_count().unwrap_or(0));
     let http_client = reqwest::Client::builder().build()?;
+
+    let delegated = match kolbxyz::Config::from_env() {
+        Some(config) => Some(Arc::new(kolbxyz::Kolbxyz::new(config)?)),
+        None => None,
+    };
 
     let state = AppState {
         db: db.clone(),
@@ -216,6 +234,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         rate_limiter: Arc::new(login::RateLimiter::new()),
         popular_rate_limiter: Arc::new(rate_limit::FixedWindow::new()),
         oidc_flows: Arc::new(oidc::FlowStore::new()),
+        kolbxyz: delegated,
         edit: edit::EditState::from_env(),
     };
 
@@ -228,9 +247,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
 
+    // Here and not above, so that a command typed without the server's environment changes nothing.
+    db.set_kolbxyz_on(state.kolbxyz.is_some())?;
+
     let schema = app_schema::build(&state, setup_token);
 
     sweeper::spawn(&state);
+    kolbxyz::spawn(&state);
 
     let app = routes::build(state, schema);
 

@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::db::Db;
+use crate::db_kolbxyz::NOT_HELD;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
 
@@ -186,14 +187,10 @@ impl Db {
         let conn = self.read();
         let sql = format!(
             "SELECT {columns}, f.state FROM friendships f
-               JOIN users u ON u.username = {other_column} COLLATE NOCASE
-              WHERE {predicate} AND u.state = 'active'
-              ORDER BY u.username",
-            columns = PROFILE_COLUMNS
-                .split(", ")
-                .map(|c| format!("u.{c}"))
-                .collect::<Vec<_>>()
-                .join(", "),
+               JOIN users ON users.username = {other_column} COLLATE NOCASE
+              WHERE {predicate} AND users.state = 'active' AND users.id {NOT_HELD}
+              ORDER BY users.username",
+            columns = profile_columns(),
         );
         let mut stmt = conn.prepare(&sql)?;
         let edges = stmt
@@ -202,7 +199,7 @@ impl Db {
                     profile: profile_from_row(row)?,
                     // Derived, not written down: `f.state` sits immediately after the profile
                     // columns, and a hardcoded index silently reads the wrong column the next
-                    // time one is added to PROFILE_COLUMNS.
+                    // time one is added to them.
                     state: FriendState::parse(&row.get::<_, String>(PROFILE_COLUMN_COUNT)?),
                     outgoing: false,
                 })

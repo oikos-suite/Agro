@@ -127,49 +127,12 @@ pub(super) fn malformed_codes_are_refused_without_panicking() {
     }
 }
 
-#[test]
-pub(super) fn a_sealed_secret_round_trips() {
-    let _env = with_key();
-    let e = begin("alpha").unwrap();
-    assert_eq!(unseal(&e.sealed).unwrap(), e.secret_base32);
-}
-
 /// The point of sealing: the stored blob must not be the secret.
 #[test]
 pub(super) fn the_sealed_form_does_not_contain_the_secret() {
     let _env = with_key();
     let e = begin("alpha").unwrap();
     assert!(!e.sealed.contains(&e.secret_base32));
-}
-
-/// Two enrolments of the same secret must not produce identical ciphertext, or the nonce is
-/// not doing its job.
-#[test]
-pub(super) fn sealing_is_randomised() {
-    let _env = with_key();
-    assert_ne!(
-        seal("JBSWY3DPEHPK3PXP").unwrap(),
-        seal("JBSWY3DPEHPK3PXP").unwrap()
-    );
-}
-
-#[test]
-pub(super) fn a_secret_sealed_under_a_different_key_does_not_open() {
-    let _env = with_key();
-    let sealed = seal("JBSWY3DPEHPK3PXP").unwrap();
-    std::env::set_var("AGRO_SECRET_KEY", "a-completely-different-key-value");
-    assert!(unseal(&sealed).is_err());
-    // The key is restored by `EnvGuard::drop`.
-}
-
-/// A garbled column must be an error, never a panic and never an empty secret that verifies
-/// against nothing in a way the caller might read as success.
-#[test]
-pub(super) fn a_corrupt_sealed_secret_is_an_error() {
-    let _env = with_key();
-    assert!(unseal("not-valid-base64!!!").is_err());
-    assert!(unseal("AAAA").is_err());
-    assert!(unseal("").is_err());
 }
 
 #[test]
@@ -207,6 +170,6 @@ pub(super) fn enrolment_refuses_without_a_key() {
     // gap. `EnvGuard::drop` puts the key back.
     let _env = with_key();
     std::env::remove_var("AGRO_SECRET_KEY");
-    assert!(!is_configured());
+    assert!(!crate::sealing::is_configured());
     assert!(begin("alpha").is_err());
 }

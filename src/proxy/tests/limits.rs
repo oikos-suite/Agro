@@ -89,3 +89,21 @@ async fn a_partial_answer_is_not_stored_as_the_whole_one() {
     let whole = outside.ask("beta", "/lyrics", &[]).await;
     assert_eq!(text(whole).await, "la la la");
 }
+
+#[tokio::test]
+async fn a_new_account_may_ask_for_less() {
+    let (outside, _) = counting(b"la la la").await;
+    outside
+        .state
+        .db
+        .set_account_trust("alpha", crate::db_identity::Trust::New)
+        .unwrap();
+    for track in 0..crate::trust::NEW_PROXY_REQUESTS {
+        let response = outside.ask("alpha", &format!("/lyrics/{track}"), &[]).await;
+        assert_eq!(response.status(), StatusCode::OK);
+    }
+    let refused = outside.ask("alpha", "/lyrics/one-more", &[]).await;
+    assert_eq!(refused.status(), StatusCode::TOO_MANY_REQUESTS);
+    let regular = outside.ask("beta", "/lyrics/one-more", &[]).await;
+    assert_eq!(regular.status(), StatusCode::OK);
+}

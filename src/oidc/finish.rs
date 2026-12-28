@@ -50,6 +50,9 @@ pub(super) fn finish_sign_in(state: &AppState, config: &Config, claims: &Claims)
         }
     };
 
+    if crate::kolbxyz::signs_in_with_kolbxyz(state, &account.username) {
+        return fail("this account signs in with kolbxyz");
+    }
     if !account.state.is_active() {
         state.db.record_event(
             crate::audit::Event::LoginFailed,
@@ -101,6 +104,10 @@ pub(super) fn create_account_for(
     // — only the creation of new accounts stops.
     if crate::login::signups_are_closed() {
         return Err("this server is not accepting new accounts".into());
+    }
+
+    if state.kolbxyz.is_some() {
+        return Err("new accounts on this server are created with kolbxyz".into());
     }
 
     let preferred = claims
