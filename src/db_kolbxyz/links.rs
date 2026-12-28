@@ -1,5 +1,6 @@
 //! Which person an account belongs to.
 
+use super::hand_over::friends_are_ours_again;
 use super::*;
 use crate::db_identity::Account;
 use crate::lock::LockExt;
@@ -81,6 +82,7 @@ impl Db {
                     "DELETE FROM kolbxyz_links WHERE user_id = ?1",
                     params![user_id],
                 )?;
+                friends_are_ours_again(&tx, Some(username))?;
             }
             Some(_) => return Err(LinkRefused::AccountTaken),
         }
@@ -107,6 +109,7 @@ impl Db {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
         let owner = "(SELECT id FROM users WHERE username = ?1 COLLATE NOCASE)";
+        friends_are_ours_again(&tx, Some(username))?;
         let unlinked = tx.execute(
             &format!("DELETE FROM kolbxyz_links WHERE user_id = {owner}"),
             params![username.trim()],

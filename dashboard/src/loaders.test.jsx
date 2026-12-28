@@ -51,7 +51,7 @@ const pages = [
   ['LinksTab', () => <LinksTab username="me" onUnauthorized={noop} />, 'Links'],
   ['PeopleTab', () => <PeopleTab me="me" onUnauthorized={noop} />, 'pendingAccounts'],
   ['PlaylistDetail', () => <PlaylistDetail id="p1" me="me" onBack={noop} onUnauthorized={noop} />, 'playlist'],
-  ['SocialTab', () => <SocialTab onUnauthorized={noop} />, 'friendActivity'],
+  ['SocialTab', () => <SocialTab username="ada" onUnauthorized={noop} />, 'friendActivity'],
   ['StatsTab', () => <StatsTab username="me" nodes={[]} onUnauthorized={noop} />, 'listeningStats'],
   ['YearInReview', () => <YearInReview username="me" year={2026} month={0} onUnauthorized={noop} />, 'agroWrapped']
 ];

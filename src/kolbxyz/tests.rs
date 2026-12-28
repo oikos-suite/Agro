@@ -11,6 +11,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 mod fake;
+mod friends;
 mod linking;
 mod newcomers;
 mod proving;

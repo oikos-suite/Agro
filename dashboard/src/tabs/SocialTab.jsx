@@ -28,7 +28,7 @@ const PERIODS = [
  * listening now matters most, the recap least. `#/social/activity` and `#/social/circle` scroll to
  * their part.
  */
-export default function SocialTab({ onUnauthorized }) {
+export default function SocialTab({ username, onUnauthorized }) {
   useSectionLink('social');
   const [days, setDays] = useState(14);
   const [period, setPeriod] = useState('MONTH');
@@ -75,7 +75,7 @@ export default function SocialTab({ onUnauthorized }) {
           </button>
         )}
       >
-        {adding && <AddFriend onClose={() => setAdding(false)} onAdded={loadData} onUnauthorized={onUnauthorized} />}
+        {adding && <AddFriend username={username} onClose={() => setAdding(false)} onAdded={loadData} onUnauthorized={onUnauthorized} />}
         <FriendRequests requests={requests} onChanged={loadData} onUnauthorized={onUnauthorized} />
         <FriendsGrid friends={friends} loaded={loaded} />
       </Section>

@@ -5,13 +5,13 @@ services. It is off unless `AGRO_KOLBXYZ_URL` is set, and a server without it ke
 accounts, as it always has.
 
 **There is one account, and it is the kolbxyz one.** Agro keeps what is Agro's: listening,
-playlists, devices, friends, backups. Nobody is asked to make, name or look after an account here,
+playlists, devices, backups, and what each person lets their friends see. Nobody is asked to make, name or look after an account here,
 and no screen says that there are two.
 
 | Who decides | What |
 | --- | --- |
-| The kolbxyz account | Who exists, what they are called, their animal and planet, who is suspended everywhere, passkeys and recovery. |
-| This server | Roles, quotas, limits, suspension from here, and every device token. |
+| The kolbxyz account | Who exists, what they are called, their animal and planet, who is suspended everywhere, passkeys and recovery. Who is whose friend, and who blocked whom. |
+| This server | Roles, quotas, limits, suspension from here, what friends see, and every device token. |
 
 Being an administrator there gives nothing here, and the reverse.
 
@@ -81,6 +81,27 @@ service that is down, overloaded or not making sense signs nobody out.
 | Suspended | Every device of theirs is refused, open sockets included. Lifted the same way. |
 | Signed out of Agro | The devices that came from that sign-in, and any added from them, end. |
 | Deleted | Refused at once, erased a month later. An administrator is not erased. |
+| A friend asked, accepted, removed or blocked | The same here, and the devices of whoever it concerns are told. |
+
+## Friends
+
+They belong to the kolbxyz account, so they are the same in every service. `friendships` is a copy
+(`src/db_kolbxyz/friends.rs`), and everything here that asks who is whose friend goes on reading it.
+
+- **What is done here is done there first** (`src/kolbxyz/friends.rs`), and what the account answers
+  is written down. When it does not answer, nothing has changed and the person is told so.
+- **Friends from before come along.** Whatever was made here (`at_kolbxyz = 0`) is handed over as
+  soon as both people have a kolbxyz account (`src/db_kolbxyz/hand_over.rs`): friendships, requests
+  and blocks. A block made there since is the last word.
+- **With somebody who has no kolbxyz account, it stays Agro's**, and works without the account.
+- **It opens nothing.** Now playing, stats and the rest are each still closed until their owner opens
+  them, here, and the account never hears of it.
+- **It does not tell who is here.** Anybody can ask anybody at the account. A request made there is
+  shown here to whoever was asked, never to whoever asked (`asked_elsewhere`): only `discoverable`
+  people can be found here. Nobody learns that they were blocked.
+
+An older kolbxyz account that keeps no friends does not say `friends: true`, and they all stay here
+until it does. The two can be brought up to date in either order.
 
 ## Administering
 

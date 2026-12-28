@@ -248,7 +248,7 @@ export default function App() {
             <SecurityNudge isAdmin={isAdmin} onOpenSettings={() => handleTabSelect('settings')} />
           )}
 
-          {activeTab === 'social' && <SocialTab onUnauthorized={lockOut} />}
+          {activeTab === 'social' && <SocialTab username={username} onUnauthorized={lockOut} />}
 
           {activeTab === 'devices' && (
             <DevicesTab username={username} nodes={nodes} onChanged={poll} onUnauthorized={lockOut} />

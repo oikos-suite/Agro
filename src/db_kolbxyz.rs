@@ -1,11 +1,14 @@
 //! What this server keeps about people who sign in with a kolbxyz account. See [`crate::kolbxyz`].
 //!
-//! Five things: which person an account belongs to ([`links`]), who they are ([`people`]), how they
-//! stand ([`standing`]), the sign-ins their devices came from ([`sessions`]), and where the
-//! conversation with the kolbxyz account has got to ([`state`]).
+//! Six things: which person an account belongs to ([`links`]), who they are ([`people`]), how they
+//! stand ([`standing`]), who their friends are ([`friends`], [`hand_over`]), the sign-ins their
+//! devices came from ([`sessions`]), and where the conversation with the kolbxyz account has got to
+//! ([`state`]).
 
 use crate::db::Db;
 
+mod friends;
+mod hand_over;
 mod links;
 mod people;
 mod sessions;
@@ -14,6 +17,8 @@ mod state;
 #[cfg(test)]
 mod tests;
 
+pub use friends::{FriendNews, Friends};
+pub use hand_over::HandOver;
 pub(crate) use people::{SHOWN_NAME, SHOWN_PICTURE};
 pub use sessions::Session;
 

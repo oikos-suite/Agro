@@ -8,12 +8,12 @@ use axum::response::{IntoResponse, Response};
 use axum::Json;
 use sha2::{Digest, Sha256};
 
-fn no(status: StatusCode, code: &str) -> Response {
+pub(super) fn no(status: StatusCode, code: &str) -> Response {
     let body = json!({"error": {"code": code, "message": "For people to read."}});
     (status, Json(body)).into_response()
 }
 
-fn stands(world: &World, id: &str) -> Response {
+pub(super) fn stands(world: &World, id: &str) -> Response {
     let Some(someone) = world.people.get(id) else {
         return no(StatusCode::NOT_FOUND, "no_person");
     };
@@ -38,7 +38,7 @@ fn bearer(headers: &HeaderMap) -> &str {
 }
 
 /// The refusals that come before any other: it is down, or the key is not the app's.
-fn turned_away(world: &World, headers: &HeaderMap, needs_key: bool) -> Option<Response> {
+pub(super) fn turned_away(world: &World, headers: &HeaderMap, needs_key: bool) -> Option<Response> {
     if world.down {
         // What a proxy in front of it says, which is nobody's JSON.
         return Some((StatusCode::BAD_GATEWAY, "Bad gateway").into_response());
@@ -121,6 +121,9 @@ pub(super) async fn changes(
     if std::mem::take(&mut world.everyone) {
         answer["everyone"] = json!(true);
     }
+    if !world.between.unheard_of {
+        answer["friends"] = json!(true);
+    }
     Json(answer).into_response()
 }
 
@@ -130,5 +133,13 @@ pub(super) async fn person(
     Path(id): Path<String>,
 ) -> Response {
     let world = account.world.lock_recover();
-    turned_away(&world, &headers, true).unwrap_or_else(|| stands(&world, &id))
+    if let Some(refusal) = turned_away(&world, &headers, true) {
+        return refusal;
+    }
+    let answer = stands(&world, &id);
+    if answer.status() != StatusCode::OK || world.between.unheard_of {
+        return answer;
+    }
+    let user = world.people[&id].as_user(&id);
+    Json(json!({"user": user, "friends": world.between.lists(&id)})).into_response()
 }

@@ -123,6 +123,8 @@ const SHIPPED: &[&str] = &[
     "a638ce93d1e095fb",
     // Signing in with kolbxyz.
     "72443b94a1caeb81",
+    // Friends that are the kolbxyz account's.
+    "a1f1b41eae097071",
 ];
 
 fn digest(migration: &str) -> String {

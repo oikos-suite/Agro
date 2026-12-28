@@ -183,4 +183,11 @@ pub(super) const ENTRIES: &[&str] = &[
      ALTER TABLE app_passwords ADD COLUMN rescue INTEGER NOT NULL DEFAULT 0;
      CREATE INDEX IF NOT EXISTS idx_app_passwords_kolbxyz ON app_passwords(kolbxyz_session);
      ALTER TABLE users ADD COLUMN trust TEXT NOT NULL DEFAULT 'trusted';",
+    // 58 — friends that belong to the kolbxyz account. See `db_kolbxyz::friends`.
+    //
+    // 1 where the account knows of this row and decides about it. 0 for everything from before, and
+    // for whatever involves somebody without a kolbxyz account. A request that was made in another
+    // service is `asked_elsewhere`: whoever made it is not shown it here.
+    "ALTER TABLE friendships ADD COLUMN at_kolbxyz INTEGER NOT NULL DEFAULT 0;
+     ALTER TABLE friendships ADD COLUMN asked_elsewhere INTEGER NOT NULL DEFAULT 0;",
 ];

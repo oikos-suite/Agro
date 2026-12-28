@@ -1,5 +1,6 @@
 //! Where the conversation with the kolbxyz account has got to, and what depends on it.
 
+use super::hand_over::friends_are_ours_again;
 use super::*;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result, Transaction};
@@ -11,6 +12,9 @@ impl Db {
     pub fn set_kolbxyz_on(&self, on: bool) -> Result<()> {
         if !on {
             self.set_kolbxyz_link_by(None)?;
+            // And their friends are only here again, to be handed over if it is ever turned back on.
+            self.set_kolbxyz_keeps_friends(false)?;
+            friends_are_ours_again(&self.conn.lock_recover(), None)?;
         }
         self.set_state("on", Some(i64::from(on)))
     }
@@ -100,7 +104,7 @@ impl Db {
         Ok(changed > 0)
     }
 
-    fn state<T: rusqlite::types::FromSql>(&self, key: &str) -> Result<Option<T>> {
+    pub(super) fn state<T: rusqlite::types::FromSql>(&self, key: &str) -> Result<Option<T>> {
         self.read()
             .query_row(
                 "SELECT value FROM kolbxyz_state WHERE key = ?1",
@@ -110,7 +114,7 @@ impl Db {
             .optional()
     }
 
-    fn set_state(&self, key: &str, value: Option<i64>) -> Result<()> {
+    pub(super) fn set_state(&self, key: &str, value: Option<i64>) -> Result<()> {
         let conn = self.conn.lock_recover();
         match value {
             Some(value) => conn.execute(
