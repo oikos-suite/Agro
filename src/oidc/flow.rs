@@ -1,6 +1,7 @@
 //! In-flight sign-in flows: single-use and short-lived.
 
 use crate::lock::LockExt;
+use crate::pending::Pending;
 use std::collections::HashMap;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -27,9 +28,23 @@ pub(super) struct PendingFlow {
 /// invalidating half-finished sign-ins is the correct behaviour rather than a bug. The shape is
 /// deliberately the same as `login::RateLimiter` — a mutex, a map, and an opportunistic sweep —
 /// so there is one pattern for this in the codebase and not two.
-#[derive(Default)]
 pub struct FlowStore {
     pub(super) flows: Mutex<HashMap<String, PendingFlow>>,
+    /// The usernames whose sign-in is over and whose page has not asked for its session yet. See
+    /// [`super::arrived`].
+    pub(super) arrived: Pending<String>,
+}
+
+/// How long a page has to ask for its session once it is back. It does so as it opens.
+const ARRIVED_TTL: Duration = Duration::from_secs(60);
+
+impl Default for FlowStore {
+    fn default() -> Self {
+        Self {
+            flows: Mutex::default(),
+            arrived: Pending::new(ARRIVED_TTL),
+        }
+    }
 }
 
 impl FlowStore {

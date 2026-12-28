@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 /// More than this many waiting at once is not people. The oldest make room.
 const MOST: usize = 4096;
 
-pub(super) struct Pending<T> {
+pub struct Pending<T> {
     ttl: Duration,
     /// By the hash of the secret, so that nothing usable sits in memory.
     waiting: Mutex<HashMap<String, (Instant, T)>>,
@@ -18,7 +18,7 @@ pub(super) struct Pending<T> {
 }
 
 impl<T> Pending<T> {
-    pub(super) fn new(ttl: Duration) -> Self {
+    pub fn new(ttl: Duration) -> Self {
         Self {
             ttl,
             waiting: Mutex::default(),
@@ -26,7 +26,7 @@ impl<T> Pending<T> {
         }
     }
 
-    pub(super) fn put(&self, secret: &str, value: T) {
+    pub fn put(&self, secret: &str, value: T) {
         let mut waiting = self.waiting.lock_recover();
         let mut gone = Vec::new();
         if waiting.len() >= MOST {
@@ -44,7 +44,7 @@ impl<T> Pending<T> {
     }
 
     /// Takes what waits under `secret`. Once: it is gone afterwards, whatever becomes of it.
-    pub(super) fn take(&self, secret: &str) -> Option<T> {
+    pub fn take(&self, secret: &str) -> Option<T> {
         let (since, value) = self.waiting.lock_recover().remove(&hash_token(secret))?;
         if since.elapsed() < self.ttl {
             return Some(value);
@@ -54,14 +54,14 @@ impl<T> Pending<T> {
     }
 
     /// Looks at what waits under `secret` and leaves it there.
-    pub(super) fn look<R>(&self, secret: &str, with: impl FnOnce(&T) -> R) -> Option<R> {
+    pub fn look<R>(&self, secret: &str, with: impl FnOnce(&T) -> R) -> Option<R> {
         let waiting = self.waiting.lock_recover();
         let (since, value) = waiting.get(&hash_token(secret))?;
         (since.elapsed() < self.ttl).then(|| with(value))
     }
 
     /// Everything nobody came for in time, so that what it held can be let go of properly.
-    pub(super) fn take_abandoned(&self) -> Vec<T> {
+    pub fn take_abandoned(&self) -> Vec<T> {
         let mut waiting = self.waiting.lock_recover();
         let late: Vec<String> = waiting
             .iter()

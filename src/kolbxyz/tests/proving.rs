@@ -56,10 +56,10 @@ async fn a_token_that_was_stolen_cannot_administer_anyone() {
     }
     assert!(server.db.account("beta").unwrap().is_some());
 
-    let confirm = format!("{CONFIRM}?token={token}");
-    let away = browser.follow(&confirm).await;
+    browser.device = Some(token.clone());
+    let away = browser.follow(CONFIRM).await;
     assert!(away.contains("&fresh=1"), "{away}");
-    assert_eq!(browser.arrive(&confirm, &who, NOW).await, "/#confirmed");
+    assert_eq!(browser.arrive(CONFIRM, &who, NOW).await, "/#confirmed");
     assert_eq!(
         server.account.open_sign_ins(),
         1,
@@ -78,7 +78,6 @@ async fn an_old_sign_in_the_recovery_code_or_somebody_else_prove_nothing() {
     let who = server.linked("alpha");
     let other = server.linked("beta");
     let token = server.db.mint_device_token("alpha", "laptop").unwrap();
-    let confirm = format!("{CONFIRM}?token={token}");
     let recovered = fake::SignsIn {
         recovered: true,
         ..NOW
@@ -93,7 +92,8 @@ async fn an_old_sign_in_the_recovery_code_or_somebody_else_prove_nothing() {
         (&other, NOW, "other_person"),
     ] {
         let mut browser = server.browser();
-        let at = browser.arrive(&confirm, who, how).await;
+        browser.device = Some(token.clone());
+        let at = browser.arrive(CONFIRM, who, how).await;
         assert_eq!(at, format!("/#kolbxyzError={why}"));
         let answer = graphql(&server, &token, GRAVE[0]).await;
         assert_eq!(code(&answer), Some("CONFIRM_FIRST"));

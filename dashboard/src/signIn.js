@@ -1,7 +1,7 @@
 /**
  * Signing in: with a passphrase, with single sign-on, and what every way in ends with.
  */
-import { sanitizeToken, setToken } from './api.js';
+import { getToken, revoke, setToken } from './api.js';
 
 /**
  * Thrown when the passphrase was right but a second factor is still needed.
@@ -69,6 +69,14 @@ export function keepSession(data) {
   };
 }
 
+/** Keeps a new session in place of the one this browser had, and ends that one. */
+export async function changeSession(data) {
+  const before = getToken();
+  const session = keepSession(data);
+  if (before && before !== session.token) await revoke(before);
+  return session;
+}
+
 /** A human-recognisable name for this browser, for the device list. */
 export function deviceLabel() {
   const agent = navigator.userAgent || '';
@@ -100,41 +108,29 @@ export async function ssoConfig() {
 }
 
 /**
- * Reads the values the SSO callback left in the URL fragment, and clears it.
+ * Reads what single sign-on left in the address, and clears it: `{ came: 'sso' }` or `{ error }`.
  *
- * A fragment rather than a query string because fragments are never sent to a server, so the token
- * does not land in an access log on the way past. Cleared immediately so it does not sit in the
- * address bar or the browser history.
+ * The address says that a sign-in ended and never whose, because anyone can write one.
  */
 export function consumeSsoFragment() {
-  const raw = window.location.hash.replace(/^#/, '');
-  if (!raw) return null;
-  const params = new URLSearchParams(raw);
-
-  const rawError = params.get('ssoError');
-  const rawToken = params.get('token');
-  if (!rawError && !rawToken && !params.has('linked')) return null;
-
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const error = params.get('ssoError');
+  if (!error && !params.has('sso')) return null;
   window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  return error ? { error: error.slice(0, 256) } : { came: 'sso' };
+}
 
-  if (rawError) {
-    const error = typeof rawError === 'string' ? rawError.slice(0, 256) : 'SSO Error';
-    return { error };
-  }
-  if (params.has('linked') && !rawToken) return { linked: true };
-
-  const token = sanitizeToken(rawToken);
-  if (token) {
-    setToken(token);
-  }
-
-  const rawUsername = params.get('username') || '';
-  const username = typeof rawUsername === 'string' ? rawUsername.trim().slice(0, 64) : '';
-
-  return {
-    token,
-    username,
-    vaultSalt: params.get('vaultSalt') || null,
-    vaultKeyWrapped: params.get('vaultKeyWrapped') || null,
-  };
+/**
+ * Opens the session of the single sign-on that has just ended in this browser, which the server
+ * knows by a cookie no script can read. See `src/oidc/arrived.rs`.
+ */
+export async function openSsoSession() {
+  const res = await fetch('/api/v1/oidc/session', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{}'
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Sign-in refused (${res.status})`);
+  return changeSession(data);
 }

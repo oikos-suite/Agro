@@ -73,6 +73,7 @@ impl Server {
         Browser {
             server: self,
             cookie: None,
+            device: None,
         }
     }
 
@@ -118,20 +119,29 @@ fn client() -> reqwest::Client {
 struct Browser<'a> {
     server: &'a Server,
     cookie: Option<String>,
+    /// The device token of the dashboard that is signed in here, in the cookie it keeps it in.
+    device: Option<String>,
 }
 
 impl Browser<'_> {
-    /// Follows a link, and says where it ends up being sent.
-    async fn follow(&mut self, address: &str) -> String {
+    fn cookies(&self) -> String {
+        let device = self.device.as_ref().map(|token| format!("token={token}"));
+        let all: Vec<String> = self.cookie.iter().cloned().chain(device).collect();
+        all.join("; ")
+    }
+
+    async fn open(&self, address: &str) -> reqwest::Response {
         let address = match address.starts_with('/') {
             true => format!("{}{address}", self.server.url),
             false => address.to_string(),
         };
-        let mut request = client().get(address);
-        if let Some(cookie) = &self.cookie {
-            request = request.header("cookie", cookie);
-        }
-        let answer = request.send().await.unwrap();
+        let request = client().get(address).header("cookie", self.cookies());
+        request.send().await.unwrap()
+    }
+
+    /// Follows a link, and says where it ends up being sent.
+    async fn follow(&mut self, address: &str) -> String {
+        let answer = self.open(address).await;
         assert!(answer.status().is_redirection(), "{}", answer.status());
         if let Some(set) = answer.headers().get("set-cookie") {
             let set = set.to_str().unwrap();
@@ -167,10 +177,8 @@ impl Browser<'_> {
             .await
     }
 
-    async fn send(&self, mut request: reqwest::RequestBuilder) -> (StatusCode, Value) {
-        if let Some(cookie) = &self.cookie {
-            request = request.header("cookie", cookie);
-        }
+    async fn send(&self, request: reqwest::RequestBuilder) -> (StatusCode, Value) {
+        let request = request.header("cookie", self.cookies());
         let answer = request.send().await.unwrap();
         (answer.status(), answer.json().await.unwrap_or_default())
     }

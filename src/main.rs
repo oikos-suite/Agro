@@ -63,6 +63,7 @@ mod offers;
 mod oidc;
 mod openapi;
 mod passphrase;
+mod pending;
 mod playlist_access;
 mod playlist_boundary_tests;
 mod playlist_edit_tests;

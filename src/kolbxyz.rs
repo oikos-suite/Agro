@@ -28,6 +28,7 @@
 //! someone was suspended, signed out or deleted. And only an answer *about a person* takes anything
 //! away. A kolbxyz account that is down, or refuses this server's key, signs nobody out.
 
+use crate::pending::Pending;
 use crate::rate_limit::FixedWindow;
 use crate::AppState;
 use axum::http::{HeaderMap, StatusCode};
@@ -43,7 +44,6 @@ mod browser;
 mod callback;
 mod config;
 mod link;
-mod pending;
 mod refused;
 mod start;
 mod wanda;
@@ -83,9 +83,9 @@ const TRIES_WINDOW: Duration = Duration::from_secs(300);
 pub struct Kolbxyz {
     config: Config,
     account: account::Account,
-    flows: pending::Pending<start::Flow>,
-    arrivals: pending::Pending<arrival::Arrival>,
-    hand_overs: pending::Pending<wanda::HandOver>,
+    flows: Pending<start::Flow>,
+    arrivals: Pending<arrival::Arrival>,
+    hand_overs: Pending<wanda::HandOver>,
     tries: FixedWindow,
 }
 
@@ -94,9 +94,9 @@ impl Kolbxyz {
         Ok(Self {
             account: account::Account::new(&config)?,
             config,
-            flows: pending::Pending::new(FLOW_TTL),
-            arrivals: pending::Pending::new(FLOW_TTL),
-            hand_overs: pending::Pending::new(HAND_OVER_TTL),
+            flows: Pending::new(FLOW_TTL),
+            arrivals: Pending::new(FLOW_TTL),
+            hand_overs: Pending::new(HAND_OVER_TTL),
             tries: FixedWindow::new(),
         })
     }

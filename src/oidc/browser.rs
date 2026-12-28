@@ -22,8 +22,8 @@ pub(super) fn marking_cookie(config: &Config, mark: &str) -> String {
     )
 }
 
-/// Whether the browser making this request carries `mark`.
-pub(super) fn carries_mark(config: &Config, headers: &HeaderMap, mark: &str) -> bool {
+/// The marks this browser carries. More than one only if somebody planted another.
+fn marks<'a>(config: &Config, headers: &'a HeaderMap) -> impl Iterator<Item = &'a str> {
     let name = cookie_name(config);
     headers
         .get_all(header::COOKIE)
@@ -31,7 +31,17 @@ pub(super) fn carries_mark(config: &Config, headers: &HeaderMap, mark: &str) -> 
         .filter_map(|value| value.to_str().ok())
         .flat_map(|cookies| cookies.split(';'))
         .filter_map(|cookie| cookie.trim().split_once('='))
-        .any(|(found, value)| found == name && secure_eq(value, mark))
+        .filter(move |(found, _)| *found == name)
+        .map(|(_, mark)| mark)
+}
+
+/// Whether the browser making this request carries `mark`.
+pub(super) fn carries_mark(config: &Config, headers: &HeaderMap, mark: &str) -> bool {
+    marks(config, headers).any(|found| secure_eq(found, mark))
+}
+
+pub(super) fn mark_of<'a>(config: &Config, headers: &'a HeaderMap) -> Option<&'a str> {
+    marks(config, headers).next()
 }
 
 /// `__Host-` keeps any other site under the same domain from planting the cookie. Browsers only

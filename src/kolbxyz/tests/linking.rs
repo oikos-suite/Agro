@@ -166,10 +166,10 @@ async fn an_account_with_no_passphrase_links_from_a_device_that_is_in() {
     let server = server().await;
     let who = server.account.knows("Kolb");
     let device = server.db.mint_device_token("beta", "laptop").unwrap();
-    let link = format!("/api/v1/kolbxyz/link?token={device}");
     let mut browser = server.browser();
+    browser.device = Some(device);
     assert_eq!(
-        browser.follow(&link).await,
+        browser.follow(LINK).await,
         "/#kolbxyzError=not_proved",
         "a device alone is not enough where there is a passphrase to ask for"
     );
@@ -178,11 +178,11 @@ async fn an_account_with_no_passphrase_links_from_a_device_that_is_in() {
         recovered: true,
         ..NOW
     };
-    let with_the_code = browser.arrive(&link, &who, recovered).await;
+    let with_the_code = browser.arrive(LINK, &who, recovered).await;
     assert_eq!(with_the_code, "/#kolbxyzError=not_proved");
     assert!(server.db.kolbxyz_link("beta").unwrap().is_none());
 
-    assert_eq!(browser.arrive(&link, &who, NOW).await, "/#linked");
+    assert_eq!(browser.arrive(LINK, &who, NOW).await, "/#linked");
     assert_eq!(
         server.db.kolbxyz_link("beta").unwrap().unwrap().name,
         "Kolb"
@@ -191,5 +191,28 @@ async fn an_account_with_no_passphrase_links_from_a_device_that_is_in() {
         server.account.open_sign_ins(),
         0,
         "it left a session behind"
+    );
+}
+
+/// An address can come from anyone, so it never says whose account is being tied or proved.
+#[tokio::test]
+async fn an_address_does_not_say_whose_account_it_is() {
+    let server = server().await;
+    let device = server.db.mint_device_token("beta", "laptop").unwrap();
+    server.db.mark_passphrase_unusable("beta").unwrap();
+    let mut browser = server.browser();
+    for path in [LINK, "/api/v1/kolbxyz/confirm", "/api/v1/oidc/link"] {
+        let answer = browser.open(&format!("{path}?token={device}")).await;
+        assert_eq!(answer.status(), StatusCode::UNAUTHORIZED, "{path}");
+        assert!(answer.headers().get("set-cookie").is_none(), "{path}");
+    }
+
+    // Whoever is signed in here goes on as themselves, whatever the address says.
+    let own = server.db.mint_device_token("alpha", "desktop").unwrap();
+    browser.device = Some(own);
+    assert_eq!(
+        browser.follow(&format!("{LINK}?token={device}")).await,
+        "/#kolbxyzError=not_proved",
+        "alpha has a passphrase to do it with"
     );
 }

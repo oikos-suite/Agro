@@ -7,6 +7,8 @@ use axum::http::{header, HeaderMap};
 use sha2::{Digest, Sha256};
 use std::time::{Duration, Instant};
 
+mod arrived;
+
 pub(super) fn clear_env() {
     for key in [
         "AGRO_OIDC_ISSUER",
@@ -184,56 +186,4 @@ async fn the_cookie_is_as_strict_as_the_address_allows() {
     assert!(cookie.starts_with("agro_oidc="), "{cookie}");
     assert!(!cookie.contains("Secure"), "{cookie}");
     assert!(cookie.contains("; HttpOnly"), "{cookie}");
-}
-
-/// Two ways in are fine until an account is linked: from then on kolbxyz alone decides who gets
-/// in, and single sign-on would be a way round a suspension.
-#[tokio::test]
-async fn single_sign_on_leaves_the_door_to_kolbxyz() {
-    use crate::db_identity::{AccountState, Role};
-    let db = Db::new_in_memory().unwrap();
-    db.create_account(
-        "beta",
-        "four-word-pass-phrase",
-        Role::Member,
-        AccountState::Active,
-    )
-    .unwrap();
-    let kolbxyz = crate::kolbxyz::Config {
-        account: "https://account.example".into(),
-        app: "agro".into(),
-        key: "key".into(),
-        home: "https://agro.example".into(),
-        link_days: None,
-        newcomers: Some(AccountState::Active),
-        sealer: crate::sealing::Sealer::new("a-key-for-these-tests-only").unwrap(),
-    };
-    let state = AppState {
-        kolbxyz: Some(crate::kolbxyz::Kolbxyz::new(kolbxyz).unwrap().into()),
-        ..crate::login::tests::test_state(db.clone())
-    };
-    let config = unreachable_provider("https://agro.example/api/v1/oidc/callback");
-    let claims = |sub: &str| Claims {
-        sub: sub.into(),
-        nonce: None,
-        preferred_username: Some(sub.into()),
-        email: None,
-    };
-    let lands = |sub: &str| {
-        let response = finish::finish_sign_in(&state, &config, &claims(sub));
-        let location = response.headers()[header::LOCATION].to_str().unwrap();
-        urlencoding::decode(location).unwrap().into_owned()
-    };
-
-    let new = lands("gamma");
-    assert!(new.contains("created with kolbxyz"), "{new}");
-    assert_eq!(db.user_count().unwrap(), 1);
-
-    db.link_federated_identity("beta", &config.issuer, "beta", None)
-        .unwrap();
-    assert!(lands("beta").starts_with("/#token="));
-    let person = crate::db_kolbxyz::Person::for_tests("p1", "Beta");
-    db.link_kolbxyz("beta", &person).unwrap();
-    let linked = lands("beta");
-    assert!(linked.contains("signs in with kolbxyz"), "{linked}");
 }

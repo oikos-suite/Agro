@@ -125,6 +125,7 @@ pub fn build(state: AppState, schema: AgroSchema) -> Router {
         .route("/api/v1/oidc/config", get(oidc::config))
         .route("/api/v1/oidc/start", get(oidc::start))
         .route("/api/v1/oidc/callback", get(oidc::callback))
+        .route("/api/v1/oidc/session", post(oidc::session))
         // The same with a kolbxyz account, on a server that hands signing in over to it. Each
         // counts by address, and all but `config` refuse where it is off. See `kolbxyz`.
         .route("/api/v1/kolbxyz/config", get(kolbxyz::config))

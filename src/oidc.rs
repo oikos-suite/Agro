@@ -108,11 +108,13 @@ fn fail(message: &str) -> Response {
     Redirect::to(&format!("/#ssoError={}", urlencoding::encode(message))).into_response()
 }
 
+mod arrived;
 mod browser;
 mod finish;
 mod flow;
 mod start;
 mod token;
+pub use arrived::{__path_session, session};
 use finish::finish_link;
 use finish::finish_sign_in;
 pub use flow::FlowStore;
