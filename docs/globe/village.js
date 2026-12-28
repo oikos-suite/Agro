@@ -42,13 +42,15 @@ export function village(world, { coast }) {
   const pick = (list) => list[floor(rnd() * list.length)];
   for (const home of world.homes) put(home, 1.1);
   for (let g = 0; g < 12; g++) { // groves: a tree, then others beside it
-    const first = put(pick(world.trees), 0.95 + rnd() * 0.25);
-    for (let k = floor(rnd() * 3) + 1; first && k > 0; k--) put(pick(world.trees), 0.72 + rnd() * 0.35, first);
-    if (first) put(pick(world.low), 0.8 + rnd() * 0.3, first);
+    const first = put(pick(world.trees), 0.95 + rnd() * 0.25), others = floor(rnd() * 3) + 1;
+    if (!first) continue;
+    for (let k = 0; k < others; k++) put(pick(world.trees), 0.72 + rnd() * 0.35, first);
+    put(pick(world.low), 0.8 + rnd() * 0.3, first);
   }
   for (let g = 0; g < 9; g++) {
     const first = put(pick(world.small), 0.8 + rnd() * 0.45);
-    for (let k = 0; first && k < 2; k++) put(pick(world.flowers), 1.1 + rnd() * 0.4, first);
+    if (!first) continue;
+    for (let k = 0; k < 2; k++) put(pick(world.flowers), 1.1 + rnd() * 0.4, first);
   }
   for (let g = 0; g < 12; g++) put(pick(world.flowers), 1.1 + rnd() * 0.4);
   return placed;
