@@ -68,7 +68,7 @@ export default function SocialTab({ onUnauthorized }) {
     <>
       <Section
         id="friends"
-        title={listening ? `Friends · ${listening} listening` : 'Friends'}
+        title={listening ? <>Friends <small>{listening} listening</small></> : 'Friends'}
         actions={!adding && (
           <button type="button" className="pill-btn" onClick={() => setAdding(true)}>
             <UserPlus size={14} /> Add friend

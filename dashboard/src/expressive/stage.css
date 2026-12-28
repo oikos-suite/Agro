@@ -1,0 +1,120 @@
+/* ── The stage ─────────────────────────────────────────────────────────────────────────────────
+   The person's animal on its planet, with the record that plays around it as a ring. The
+   globe draws the planet and the record (stage/Globe.jsx). */
+
+.now-stage { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+
+.planet-stage {
+  /* Everything is measured from the planet's own radius; its centre stands 1.15 above the floor. */
+  --r: clamp(92px, min((100vh - 350px) / 3.72, 11vw), 190px);
+  position: relative;
+  width: calc(var(--r) * 3.8);
+  height: calc(var(--r) * 3.72);
+  /* The ring's corners, which nobody sees, must not widen a phone's page. */
+  overflow-x: clip;
+}
+
+.planet-stage > * { position: absolute; }
+
+/* ── The planet ────────────────────────────────────────────────────────────────────────────── */
+
+/* The globe's canvas leaves room for the ring; the picture under it is three radii wide. */
+.globe { left: 50%; bottom: calc(var(--r) * -0.8); width: calc(var(--r) * 3.9); height: calc(var(--r) * 3.9); translate: -50% 0; }
+.globe > * { position: absolute; user-select: none; }
+.globe img { inset: 11.54%; width: 76.92%; height: 76.92%; }
+.globe canvas { inset: 0; width: 100%; height: 100%; opacity: 0; cursor: grab; touch-action: pan-y; }
+.globe canvas:active { cursor: grabbing; }
+.globe.is-drawn canvas { opacity: 1; }
+.globe.is-drawn img { visibility: hidden; }
+
+/* ── The dancer ────────────────────────────────────────────────────────────────────────────── */
+
+/* It stands on 90% of its own height. The dance is in the picture itself (PlanetStage.jsx). */
+.dancer { pointer-events: none; left: 50%; bottom: calc(var(--r) * 1.87); width: calc(var(--r) * 1.72); aspect-ratio: 5 / 6; translate: -50% 0; }
+.dancer::before {
+  content: ''; position: absolute; left: 24%; right: 24%; bottom: 5.5%; height: 8%;
+  background: radial-gradient(closest-side, rgb(62 36 128 / 0.55), transparent);
+}
+.dancer img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
+
+/* ── The air ───────────────────────────────────────────────────────────────────────────────── */
+
+.notes { inset: 0; pointer-events: none; }
+.notes svg {
+  position: absolute; left: 71%; top: 32%; width: calc(var(--r) * 0.25); height: calc(var(--r) * 0.25); color: var(--md-sys-color-primary);
+  fill: currentColor; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  opacity: 0; animation: note 4.96s linear infinite;
+}
+.notes svg:nth-child(2) { left: 18%; top: 27%; color: #f77fae; animation-delay: 1.24s; animation-name: note-left; }
+.notes svg:nth-child(3) { left: 77%; top: 25%; color: #8f75dd; animation-delay: 2.48s; }
+@keyframes note {
+  0% { opacity: 0; transform: translate(-60%, 60%) scale(0.4) rotate(-14deg); animation-timing-function: ease-out; }
+  12% { opacity: 1; transform: translate(0, 0) rotate(8deg); animation-timing-function: ease-in-out; }
+  32% { opacity: 1; transform: translate(34%, -80%) rotate(-8deg); animation-timing-function: ease-in-out; }
+  52%, 100% { opacity: 0; transform: translate(10%, -170%) scale(0.9) rotate(10deg); }
+}
+@keyframes note-left {
+  0% { opacity: 0; transform: translate(60%, 60%) scale(0.4) rotate(14deg); animation-timing-function: ease-out; }
+  12% { opacity: 1; transform: translate(0, 0) rotate(-8deg); animation-timing-function: ease-in-out; }
+  32% { opacity: 1; transform: translate(-34%, -80%) rotate(8deg); animation-timing-function: ease-in-out; }
+  52%, 100% { opacity: 0; transform: translate(-10%, -170%) scale(0.9) rotate(-10deg); }
+}
+
+/* ── What plays, in words ──────────────────────────────────────────────────────────────────── */
+
+.now-words { width: min(430px, 100%); margin-top: 42px; }
+.now-title { font-size: clamp(27px, 3.1vw, 40px); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.now-artist { margin-top: 5px; font-size: 18px; color: var(--quiet); text-wrap: pretty; }
+
+.now-progress { display: flex; align-items: center; gap: 12px; }
+.now-words .now-progress { margin-top: 20px; }
+.time-display { min-width: 40px; font-size: 14.5px; font-weight: 800; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.now-progress-track { flex: 1; height: 12px; border-radius: 9px; background: var(--pale); overflow: hidden; }
+.now-progress-fill {
+  height: 100%; border-radius: 9px; background: var(--md-sys-color-primary);
+  transform: translateX(-100%); animation: along linear both;
+}
+@keyframes along { to { transform: none; } }
+
+.now-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+
+.now-device {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 17px;
+  border-radius: var(--radius-pill);
+  background: var(--pale);
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ── Beside the page on a wide screen ──────────────────────────────────────────────────────── */
+
+@media (min-width: 1000px) {
+  .main-area.page-social {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+    align-items: start;
+    gap: clamp(28px, 5vw, 80px);
+    max-width: 1320px;
+  }
+
+  .page-social .now-stage {
+    position: sticky;
+    top: var(--header-height);
+    min-height: calc(100vh - var(--header-height) - 40px);
+    justify-content: center;
+  }
+}
+
+@media (max-width: 999px) {
+  .planet-stage { --r: min(23vw, 104px); }
+  .page-social .now-stage { margin-bottom: 34px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notes { display: none; }
+}

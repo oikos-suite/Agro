@@ -1,5 +1,7 @@
+import { tell } from './dialogs.js';
+
 /**
- * Puts text on the clipboard or, where the browser will not, shows it in a prompt to copy by hand.
+ * Puts text on the clipboard or, where the browser will not, shows it in a dialog to copy by hand.
  *
  * The clipboard API exists only on a secure origin, so a dashboard reached over plain HTTP on the
  * LAN has none, and a browser may refuse permission even where it exists. Both used to fail
@@ -13,7 +15,7 @@ export async function copyText(text, label = 'Copy this') {
     return true;
   } catch {
     // Not swallowed: the person gets the text itself, selected, to copy by hand.
-    window.prompt(label, text);
+    void tell(label, { copy: text });
     return false;
   }
 }

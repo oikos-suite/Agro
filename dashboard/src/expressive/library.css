@@ -1,84 +1,145 @@
 /* ── Library (tabs/Library*, PlaylistDetail, AlbumDetail) ──────────────────────────────────────
-   Covers as the content: Wanda's artwork tiles, which round further under the pointer and give a
-   little when pressed, section titles in the rounded face, and flat tonal detail heroes. */
+   Covers as the content, straight on the page: large, round, and lifting a little under the
+   pointer. A playlist or an album opens on its cover, its record slid halfway out. */
 
-.lib-section-title { font-size: 22px; font-weight: 700; font-variation-settings: var(--round-title); }
+.lib-section + .lib-section { margin-top: 38px; }
+.lib-section-head { align-items: center; }
+.lib-section-title { font-size: 23px; font-weight: 800; letter-spacing: -0.01em; }
 
-.cover-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 20px 14px; }
-
-.cover-tile { gap: 4px; transition: transform 0.35s var(--m3-spring-fast); }
-.cover-tile.clickable:active { transform: scale(0.97); }
-
-.cover-art {
-  border-radius: var(--radius-lg);
-  border: none;
-  background: var(--md-sys-color-surface-container-high);
-  transition: border-radius 0.45s var(--m3-spring-fast);
-}
-
-.cover-tile.clickable:hover .cover-art { border-radius: var(--radius-xl); }
-.cover-art img { transition: transform 0.5s var(--spring-soft); }
-.cover-tile.clickable:hover .cover-art img { transform: scale(1.05); }
+.cover-grid { grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 24px 18px; }
+.cover-tile { border-radius: 28px; }
+.cover-tile .cover-art { border: none; border-radius: 28px; background: var(--card); }
+.card .cover-art { background: var(--well); }
 
 .cover-badge {
+  left: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
   border-radius: var(--radius-pill);
-  background: var(--md-sys-color-tertiary);
-  color: var(--md-sys-color-on-tertiary);
-  font-weight: 700;
-  border: none;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
 }
 
-.cover-title { margin-top: 8px; font-size: 16px; font-weight: 600; font-variation-settings: var(--round-title); }
-.cover-sub { font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
+.cover-title { margin-top: 10px; padding: 0 6px; font-size: 17px; font-weight: 800; line-height: 1.35; }
+.cover-sub { padding: 0 6px; font-size: 14.5px; color: var(--quiet); }
+
+/* Finding something in the whole library: one well to type in. */
+.browse-controls { gap: 12px; margin-bottom: 22px; }
+
+.browse-search {
+  display: flex;
+  align-items: center;
+  flex: 1 1 240px;
+  min-width: 0;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: var(--well);
+  color: var(--quiet);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.browse-search svg { flex-shrink: 0; }
+.browse-search input { flex: 1; min-width: 0; }
+.browse-search:focus-within { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
+
+.cover-delete-btn { top: 10px; right: 10px; width: 40px; height: 40px; background: var(--card); color: var(--status-error); }
+.cover-delete-btn:hover, .cover-delete-btn:focus-visible { background: var(--status-error-container); color: var(--on-status-error-container); opacity: 1; }
+@media (hover: none) { .cover-delete-btn { opacity: 1; } }
 
 /* ── Detail pages ────────────────────────────────────────────────────────────────────────── */
 
-.detail-hero {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  padding: 28px;
-  border-radius: var(--radius-xl);
-  border: none;
-  background: var(--md-sys-color-surface-container);
+.detail-back { margin-bottom: 18px; }
+
+.detail-hero { align-items: center; gap: 30px; padding: 0; border-radius: 0; background: none; }
+
+.detail-cover { position: relative; width: clamp(180px, 21vw, 250px); border-radius: 32px; background: var(--card); box-shadow: none; overflow: visible; }
+.detail-cover > img, .detail-cover .mosaic { border-radius: 32px; overflow: hidden; }
+
+.detail-hero:not(.ed-hero) .detail-cover { isolation: isolate; margin-right: clamp(50px, 6vw, 72px); background: none; }
+
+/* The sleeve is a layer of its own: a background on the cover would sit under the record, and
+   without a picture to hide it the record would be drawn in front. */
+.detail-hero:not(.ed-hero) .detail-cover::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 32px;
+  background: var(--card);
 }
 
-.detail-cover {
-  width: 220px;
-  border-radius: var(--radius-lg);
-  box-shadow: none;
+/* The record itself, slid a third of the way out of its sleeve. */
+.detail-hero:not(.ed-hero) .detail-cover::after {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 4%;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, var(--page) 0 5%, var(--md-sys-color-primary) 5.6% 33%, transparent 33.6%),
+    conic-gradient(from 30deg, transparent 0 8%, rgb(255 255 255 / 0.2) 14%, transparent 20% 50%, rgb(255 255 255 / 0.16) 63%, transparent 70%),
+    repeating-radial-gradient(closest-side, #24223a 0 2.4%, #35325226 3%, #24223a 3.6%) #2f2c48;
+  translate: 31% 0;
+  animation: slide-out 0.8s var(--spring-soft) both;
 }
 
-.detail-title { font-weight: 800; font-variation-settings: var(--round-title); letter-spacing: -0.5px; }
-.detail-kind { letter-spacing: 0.4px; font-weight: 600; color: var(--md-sys-color-primary); }
+@keyframes slide-out { from { translate: 0 0; rotate: -120deg; } }
 
-.detail-back { margin-bottom: 14px; }
+/* Such a page carries its own title, and its way back names the Library. */
+.page-library:has(.detail-back) > .page-header { display: none; }
 
+.detail-title { font-size: clamp(32px, 5vw, 60px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+.detail-kind { font-size: 15px; font-weight: 800; color: var(--mark); }
+.detail-description, .detail-byline { font-size: 16px; }
 .detail-kind, .sync-chip, .detail-select { font-family: inherit; }
-.sync-chip { border-radius: var(--radius-pill); font-weight: 700; }
+.sync-chip { padding: 4px 12px; border-radius: var(--radius-pill); background: var(--pale); font-size: 14px; font-weight: 800; }
 
 .detail-select {
   appearance: none;
   -webkit-appearance: none;
-  height: 40px;
-  padding: 0 36px 0 16px;
+  height: 44px;
+  padding: 0 40px 0 18px;
   border: none;
   border-radius: var(--radius-pill);
-  background: var(--md-sys-color-surface-container-high) var(--select-arrow) no-repeat right 12px center / 22px;
-  color: var(--md-sys-color-on-surface);
-  font-weight: 600;
+  background: var(--pale) var(--select-arrow) no-repeat right 14px center / 20px;
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 800;
 }
 
-.detail-select:hover { background-color: var(--md-sys-color-surface-container-highest); }
+.card .detail-select { background-color: var(--well); }
+.pill-btn.danger { color: var(--status-error); }
 
-.track-table { border-collapse: separate; border-spacing: 0 2px; }
-.track-table th { font-weight: 700; color: var(--md-sys-color-outline); }
-.track-table tbody tr { transition: background-color 0.2s ease; }
-.track-table tbody tr:hover td { background: var(--md-sys-color-surface-container); }
+.track-table { border-collapse: separate; border-spacing: 0 2px; font-size: 15.5px; }
+.track-table th { border: none; font-size: 14px; font-weight: 800; color: var(--quiet); }
+.track-table tbody tr:hover td { background: var(--well); }
+.track-title { font-size: 16px; font-weight: 800; }
+.track-artist { font-size: 14.5px; color: var(--quiet); }
+.track-thumb { width: 48px; height: 48px; border-radius: 14px; background: var(--well); }
+/* A line's buttons wait for the pointer, where there is one. */
+@media (hover: hover) {
+  .track-row-actions .icon-btn { opacity: 0; }
+  :is(tr:hover, tr:focus-within) > .track-row-actions .icon-btn { opacity: 1; }
+  :is(tr:hover, tr:focus-within) > .track-row-actions .icon-btn:disabled { opacity: 0.3; }
+}
+
 .track-table tbody td:first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
 .track-table tbody td:last-child { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
 
 @media (max-width: 860px) {
-  .cover-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; }
-  .detail-cover { width: 140px; }
+  .cover-grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 20px 14px; }
+  .detail-hero { align-items: flex-start; }
+  .detail-cover { width: 170px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-hero .detail-cover::after { animation: none; }
 }

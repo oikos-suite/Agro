@@ -1,76 +1,92 @@
 /* ── Phones ────────────────────────────────────────────────────────────────────────────────────
-   Material 3's compact layout: the navigation rail becomes a bottom navigation bar, as in Wanda,
-   with the now-playing pill floating just above it, so the content gets the full width. Loaded
-   last, so it settles anything the wider layouts set. */
+   The pages move to a pill at the bottom of the screen, under the thumb, each as its drawing over
+   its name, and the player's bar floats just above it. Loaded last, so it settles anything the
+   wider layouts set. */
 
-@media (max-width: 600px) {
-  :root { --nav-bar-height: 68px; --nav-bar-gap: calc(8px + env(safe-area-inset-bottom)); }
-
-  .app-shell {
-    height: 100dvh;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "main";
-    padding: 0;
-    gap: 0;
+@media (max-width: 860px) {
+  :root {
+    --header-height: 66px;
+    --bar-height: 66px;
+    --bar-bottom: calc(10px + env(safe-area-inset-bottom));
+    --now-bar-height: 66px;
   }
 
-  /* The sidebar, re-laid as a pill along the bottom. */
-  .sidebar {
+  .app-header { display: flex; justify-content: space-between; padding-top: env(safe-area-inset-top); }
+
+  /* The header's own fade makes it a containing block for nothing: the pill is fixed to the screen. */
+  .app-nav {
     position: fixed;
-    left: 8px;
-    right: 8px;
-    bottom: var(--nav-bar-gap);
-    z-index: 110;
-    height: var(--nav-bar-height);
-    margin: 0;
-    padding: 6px;
-    flex-direction: row;
-    align-items: center;
-    gap: 4px;
-    overflow: visible;
-    border-radius: var(--radius-pill);
-    background: var(--md-sys-color-surface-container);
-    box-shadow: none;
+    z-index: 70;
+    left: 50%;
+    bottom: var(--bar-bottom);
+    translate: -50% 0;
+    width: min(520px, calc(100vw - 20px));
+    height: var(--bar-height);
+    padding: 5px;
+    background: var(--card);
+    box-shadow: 0 10px 34px light-dark(rgb(90 70 30 / 0.2), rgb(6 7 20 / 0.55));
   }
-
-  .sidebar-brand, .nav-indicator, .sidebar-footer { display: none; }
-
-  .sidebar-nav { flex: 1; flex-direction: row; justify-content: space-around; gap: 2px; }
 
   .nav-item {
     flex: 1;
-    height: 52px;
-    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
-    border-radius: 26px;
-    transition: background-color 0.25s ease, border-radius 0.35s var(--m3-spring-fast);
+    gap: 1px;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    font-size: 11.5px;
+    line-height: 1.3;
   }
 
-  .nav-item:hover { transform: none; }
-  .nav-item.active, .nav-item.active:hover { background: var(--md-sys-color-secondary-container); }
-  .nav-item:active { border-radius: 16px; }
+  .nav-item svg { display: block; }
+  .nav-indicator { top: 5px; height: calc(var(--bar-height) - 10px); }
 
-  /* The player sits on top of the navigation bar. */
-  .modern-now-bar {
-    left: 8px;
-    right: 8px;
-    bottom: calc(var(--nav-bar-gap) + var(--nav-bar-height) + 8px);
-    height: 62px;
-  }
+  .modern-now-bar { bottom: calc(var(--bar-bottom) + var(--bar-height) + 8px); width: min(520px, calc(100vw - 20px)); padding-left: 6px; }
+  .now-bar-album { display: none; }
+  .main-area { padding-top: 10px; padding-bottom: calc(var(--bar-height) + 48px); }
+  .has-player .main-area { padding-bottom: calc(var(--bar-height) + var(--now-bar-height) + 56px); }
+  .page-header { margin-bottom: 18px; }
+}
 
-  .now-bar-art, .now-bar-art-placeholder { width: 44px; height: 44px; }
+@media (max-width: 380px) {
+  .nav-item { font-size: 11px; }
+}
 
-  .page-header { margin: 0 16px; padding-top: calc(18px + env(safe-area-inset-top)); }
-  .page-header .page-title { font-size: 34px; }
-  .page-content { padding: 20px 16px calc(var(--nav-bar-height) + 62px + 48px); }
-  .app-shell:not(.has-player) .page-content { padding-bottom: calc(var(--nav-bar-height) + 32px); }
-  .main-area > .nudge { margin: 16px 16px 0; }
-
-  .card { padding: 20px; border-radius: var(--radius-lg); }
+@media (max-width: 600px) {
+  .card { padding: 20px 18px; border-radius: 28px; }
+  .card.friend-list { padding: 8px; }
   .card-header { flex-wrap: wrap; gap: 10px; }
+  .btn { padding: 0 19px; }
+  .page-section-title { font-size: 21px; }
+  .page-section-title small { font-size: 15px; }
+
+  /* The suggestion keeps to one line of buttons: its reason is for wider screens. */
+  .nudge { gap: 10px; padding: 12px 8px 12px 18px; }
+  .nudge-text { flex-basis: 160px; }
+  .nudge-why { display: none; }
+
+  .segmented-btn { padding: 0 15px; }
+  .subtabs-row .segmented-btn svg { display: none; }
+  .key-sub { white-space: normal; }
+
+  /* Someone waiting to join: who they are on one line, what to answer under it. */
+  .queue-card .key-row { flex-wrap: wrap; }
+  .queue-card .key-text { flex-basis: calc(100% - 72px); }
+  .queue-card .btn { flex: 1; }
 
   .stats-big-number { font-size: 3.4rem; }
   .stats-top-title { white-space: normal; }
+
+  /* A playlist's line keeps its cover, its words and its buttons. */
+  .track-table { table-layout: fixed; }
+  .track-table td { padding: 7px 4px; }
+  .track-num, .track-table:has(.track-row-actions) thead { display: none; }
+  .track-table .track-row-actions { width: 126px; }
+  .track-table:has(.track-row-actions) .track-duration { display: none; }
+  .track-row-actions .icon-btn { width: 38px; height: 38px; }
 
   /* Share links: the text gets the row, the numbers and buttons go under it. */
   .link-row { flex-wrap: wrap; }
@@ -78,7 +94,7 @@
   .link-clicks { flex-direction: row; align-items: baseline; gap: 5px; margin-left: 64px; }
   .link-actions { margin-left: auto; }
 
-  .device-grid, .friend-grid, .ticket-grid, .feature-grid { grid-template-columns: minmax(0, 1fr); }
+  .device-grid, .ticket-grid, .feature-grid { grid-template-columns: minmax(0, 1fr); }
   .person-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .privacy-tiles { grid-template-columns: minmax(0, 1fr); }
 }

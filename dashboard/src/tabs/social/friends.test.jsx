@@ -1,0 +1,69 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { forgetPeople } from '../../friends/people.js';
+import { installFakeServer } from '../../test/fakeServer.js';
+import ActivityFeed from './ActivityFeed.jsx';
+import FriendsGrid from './FriendsGrid.jsx';
+
+const friend = (username, nowPlaying = null, profile = {}) => ({
+  profile: { username, displayName: '', bio: '', showNowPlaying: true, ...profile },
+  nowPlaying
+});
+const song = { isPlaying: true, trackTitle: 'Night Bus', artistName: 'Cassette Weather', artworkUrl: '/bus.jpg' };
+
+beforeEach(() => {
+  forgetPeople();
+  installFakeServer();
+});
+afterEach(cleanup);
+
+describe('the friends list', () => {
+  it('says how to find friends only once it knows there are none', () => {
+    const { rerender } = render(<FriendsGrid friends={[]} loaded={false} />);
+    expect(screen.getByText('Loading…')).toBeTruthy();
+    rerender(<FriendsGrid friends={[]} loaded />);
+    expect(screen.getByText(/No friends yet/)).toBeTruthy();
+  });
+
+  it('puts whoever is listening first, in headphones, with the song and its cover', async () => {
+    const { container } = render(<FriendsGrid friends={[friend('ada'), friend('ben', song, { displayName: 'Ben', bio: 'Tapes only' })]} loaded />);
+    const [first, second] = container.querySelectorAll('.friend-row');
+    expect(first.textContent).toContain('Ben');
+    expect(first.textContent).toContain('Night Bus · Cassette Weather');
+    expect(first.textContent).toContain('Tapes only');
+    await waitFor(() => expect(first.querySelector('.avatar img').getAttribute('src')).toMatch(/\/listen-/));
+    expect(first.querySelector('.friend-cover img').getAttribute('src')).toBe('/bus.jpg');
+    expect(second.textContent).toContain('ada');
+    expect(second.querySelector('.avatar img').getAttribute('src')).toMatch(/\/face-/);
+  });
+
+  it('draws a note for a song without a cover', () => {
+    const { container } = render(<FriendsGrid friends={[friend('ben', { ...song, artworkUrl: null })]} loaded />);
+    expect(container.querySelector('.friend-cover img')).toBeNull();
+    expect(container.querySelector('.friend-cover svg')).toBeTruthy();
+  });
+
+  it('tells a quiet friend from one who keeps it private', () => {
+    render(<FriendsGrid loaded friends={[
+      friend('ada'),
+      friend('ben', { isPlaying: false, updatedAt: '2026-11-01T00:00:00Z' }),
+      friend('cleo', null, { showNowPlaying: false })
+    ]} />);
+    expect(screen.getByText('Not playing')).toBeTruthy();
+    expect(screen.getByText(/^Last heard/)).toBeTruthy();
+    expect(screen.getByText('Keeps it private')).toBeTruthy();
+  });
+});
+
+describe('the activity feed', () => {
+  it('draws each kind of event, and one it does not know yet', () => {
+    const at = '2026-11-01T00:00:00Z';
+    const { container } = render(<ActivityFeed loaded items={[
+      { username: 'ada', kind: 'NEW_FAVOURITE', summary: 'loves Night Bus', artist: 'Cassette Weather', at },
+      { username: 'ben', kind: 'SOMETHING_NEW', title: 'Slow Tide', at }
+    ]} />);
+    expect(container.querySelector('.disc-pink')).toBeTruthy();
+    expect(screen.getByText(/loves Night Bus/)).toBeTruthy();
+    expect(screen.getByText(/listened to Slow Tide/)).toBeTruthy();
+  });
+});

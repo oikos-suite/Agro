@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { KeyRound, LockOpen } from 'lucide-react';
-import Shape from './Shape.jsx';
+import Disc from '../expressive/Disc.jsx';
 import { unlock } from './editApi.js';
 
 /**
@@ -30,11 +30,9 @@ export default function UnlockCard({ server, onUnlocked }) {
   }
 
   return (
-    <form className="ed-unlock ed-pop" onSubmit={submit}>
+    <form className="card ed-pop" onSubmit={submit}>
       <div className="ed-row ed-unlock-head">
-        <Shape shape={busy ? 'sunny' : 'clover'} size={72} spin={busy} className="ed-unlock-shape">
-          <KeyRound size={28} />
-        </Shape>
+        <Disc size={64} className="disc-pink"><KeyRound size={26} /></Disc>
         <div>
           <div className="ed-unlock-title">Prove it's your {server}</div>
           <div className="card-subtitle">
@@ -57,8 +55,8 @@ export default function UnlockCard({ server, onUnlocked }) {
       </div>
       {error && <div className="ed-error" role="alert">{error}</div>}
       <div className="ed-row">
-        <button type="submit" className="efab" disabled={busy}>
-          <LockOpen size={22} /> {busy ? 'Checking…' : 'Unlock editing'}
+        <button type="submit" className="btn btn-primary" disabled={busy}>
+          <LockOpen size={18} /> {busy ? 'Checking…' : 'Unlock editing'}
         </button>
         <span className="card-subtitle ed-unlock-note">
           Stays unlocked until you close this tab. Every change is signed with this account in the history.

@@ -117,7 +117,7 @@ export default function StatsTab({ username, nodes = [], onUnauthorized }) {
       <SubTabs pages={SCOPES} active={scope} onOpen={setScope}>
         {scope === 'me' && (
           <div className="stats-filters">
-            <select className="pill-select pill-select-primary" value={period} onChange={e => setPeriod(e.target.value)} aria-label="Period">
+            <select className="pill-select" value={period} onChange={e => setPeriod(e.target.value)} aria-label="Period">
               {PERIODS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
             </select>
             <select className="pill-select" value={device} onChange={e => setDevice(e.target.value)} aria-label="Device">
@@ -128,7 +128,7 @@ export default function StatsTab({ username, nodes = [], onUnauthorized }) {
         )}
         {scope === 'year' && (
           <div className="stats-filters">
-            <select className="pill-select pill-select-primary" value={year} onChange={e => setYear(Number(e.target.value))} aria-label="Year">
+            <select className="pill-select" value={year} onChange={e => setYear(Number(e.target.value))} aria-label="Year">
               {years.map(y => <option key={y} value={y}>{y}</option>)}
             </select>
             <select className="pill-select" value={month} onChange={e => setMonth(Number(e.target.value))} aria-label="Month">
@@ -147,7 +147,7 @@ export default function StatsTab({ username, nodes = [], onUnauthorized }) {
 
       {scope === 'me' && shown && (
         <>
-          <StatsSummary stats={shown} period={period} deviceName={device} />
+          <StatsSummary stats={shown} period={period} deviceName={device} username={username} />
           <StatsCharts heatmap={shown.heatmap} byHour={shown.byHour} />
           <StatsTopLists stats={shown} />
         </>

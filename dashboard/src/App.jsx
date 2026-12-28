@@ -3,7 +3,8 @@ import { getToken, gql, setRefusalHandler, signOut, whyShutOut } from './api.js'
 import { consumeSsoFragment } from './signIn.js';
 import { consumeKolbxyzFragment, leaveToConfirm, wordsFor } from './kolbxyz.js';
 import { LogOut } from 'lucide-react';
-import Sidebar, { NAV_ITEMS } from './components/Sidebar.jsx';
+import Header from './components/Header.jsx';
+import { NAV_ITEMS } from './components/navItems.js';
 import NowBar from './components/NowBar.jsx';
 import { openPresence } from './vault.js';
 import SignedOut from './SignedOut.jsx';
@@ -16,6 +17,8 @@ import AuthStage from './expressive/AuthStage.jsx';
 import './setup.css';
 import './styles/link.css';
 import PageHeader from './expressive/PageHeader.jsx';
+import NowStage from './stage/NowStage.jsx';
+import { usePerson } from './friends/people.js';
 import EnrolTotpScreen from './EnrolTotpScreen.jsx';
 
 import SocialTab from './tabs/SocialTab.jsx';
@@ -83,7 +86,14 @@ export default function App() {
   const handleTabSelect = (tabId) => {
     setActiveTab(tabId);
     window.location.hash = `#/${tabId}`;
+    window.scrollTo(0, 0);
   };
+
+  // The "colour" theme and the night's tint come from the person's own planet.
+  const { look } = usePerson(username);
+  useEffect(() => {
+    if (look) document.documentElement.style.setProperty('--tint', look.planet.page);
+  }, [look]);
 
   // Stable, because the Library pages fetch in effects that depend on it and this component
   // re-renders on every poll.
@@ -194,45 +204,44 @@ export default function App() {
   }
 
   const currentTabItem = NAV_ITEMS.find((item) => item.id === activeTab);
+  const onStage = activeTab === 'social';
 
   return (
-    <div className={`app-shell ${lastHandoff ? 'has-player' : ''}`}>
-      <Sidebar
-        activeTab={activeTab}
-        onTabSelect={handleTabSelect}
-        username={username}
-        isAdmin={isAdmin}
-      />
+    <div className={`app-shell ${lastHandoff && !onStage ? 'has-player' : ''}`}>
+      <Header activeTab={activeTab} onTabSelect={handleTabSelect} username={username} isAdmin={isAdmin} />
 
-      <main className="main-area">
-        <PageHeader title={currentTabItem?.label ?? 'Agro'}>
-          {activeTab === 'settings' && (
-            <button type="button" className="btn btn-secondary" onClick={handleSignOut}>
-              <LogOut size={15} /> Sign out
-            </button>
-          )}
-        </PageHeader>
-
-        <CameBack
-          came={came}
-          error={ssoError}
-          onClose={() => {
-            setCame('');
-            setSsoError('');
-          }}
-        />
-        {signIn?.enabled && !signIn.linkedTo && <LinkNudge username={username} signIn={signIn} />}
-
-        {/* Settings has the two-factor card itself, so the suggestion would only repeat it there. A
-            passkey is two factors already, so whoever signs in with kolbxyz needs no other. */}
-        {activeTab !== 'settings' && signIn && !signIn.enabled && (
-          <SecurityNudge isAdmin={isAdmin} onOpenSettings={() => handleTabSelect('settings')} />
+      <main className={`main-area page-${activeTab}`}>
+        {/* The Social page opens on the stage, which carries the page's title itself. */}
+        {onStage ? (
+          <NowStage username={username} handoff={lastHandoff} nodes={nodes} onUnlocked={poll} />
+        ) : (
+          <PageHeader title={currentTabItem?.label ?? 'Agro'}>
+            {activeTab === 'settings' && (
+              <button type="button" className="btn btn-secondary" onClick={handleSignOut}>
+                <LogOut size={17} /> Sign out
+              </button>
+            )}
+          </PageHeader>
         )}
 
         <div className="page-content" key={activeTab}>
-          {activeTab === 'social' && (
-            <SocialTab me={username} onUnauthorized={lockOut} />
+          <CameBack
+            came={came}
+            error={ssoError}
+            onClose={() => {
+              setCame('');
+              setSsoError('');
+            }}
+          />
+          {signIn?.enabled && !signIn.linkedTo && <LinkNudge username={username} signIn={signIn} />}
+
+          {/* Settings has the two-factor card itself, so the suggestion would only repeat it there. A
+              passkey is two factors already, so whoever signs in with kolbxyz needs no other. */}
+          {activeTab !== 'settings' && signIn && !signIn.enabled && (
+            <SecurityNudge isAdmin={isAdmin} onOpenSettings={() => handleTabSelect('settings')} />
           )}
+
+          {activeTab === 'social' && <SocialTab onUnauthorized={lockOut} />}
 
           {activeTab === 'devices' && (
             <DevicesTab username={username} nodes={nodes} onChanged={poll} onUnauthorized={lockOut} />
@@ -246,9 +255,12 @@ export default function App() {
             <LibraryTab username={username} isAdmin={isAdmin} devices={nodes} onUnauthorized={lockOut} />
           )}
 
-
           {activeTab === 'settings' && (
-            <SettingsTab username={username} signIn={signIn} onUnauthorized={lockOut} />
+            <>
+              <SettingsTab username={username} signIn={signIn} onUnauthorized={lockOut} />
+              {/* Which build this server runs, for bug reports. */}
+              <p className="build-line">Agro {import.meta.env.VITE_AGRO_VERSION}</p>
+            </>
           )}
 
           {activeTab === 'management' && isAdmin && (
@@ -258,7 +270,7 @@ export default function App() {
       </main>
 
       {/* Nothing has played on any device yet: no bar, rather than one saying so. */}
-      {lastHandoff && <NowBar lastHandoff={lastHandoff} nodes={nodes} onUnlocked={poll} />}
+      {lastHandoff && !onStage && <NowBar lastHandoff={lastHandoff} nodes={nodes} onUnlocked={poll} />}
     </div>
   );
 }

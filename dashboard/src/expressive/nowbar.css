@@ -1,119 +1,70 @@
-/* ── Mini player ───────────────────────────────────────────────────────────────────────────────
-   Wanda's mini player: a primary-container pill floating over the foot of the page, the cover
-   rounded rather than outlined, and the progress drawn as Material 3 Expressive's wavy line,
-   which lies flat again while paused. No outline and no shadow: the fill sets it apart. */
+/* ── The player's bar ──────────────────────────────────────────────────────────────────────────
+   On every page but Social, where the stage shows the same things larger: a card-coloured pill
+   floating at the foot of the page, its cover a small record that turns while the track plays. */
 
 .modern-now-bar {
-  left: var(--shell-gap);
-  right: var(--shell-gap);
-  bottom: var(--shell-gap);
-  height: var(--now-bar-height);
-  padding: 0 14px 0 12px;
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
   gap: 24px;
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: none;
-  border-radius: 32px;
-  box-shadow: none;
+  width: min(900px, calc(100vw - 2 * var(--gutter)));
+  height: var(--now-bar-height);
+  padding: 0 14px 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--ink);
+  /* The one shadow of the dashboard: this pill passes over cards of its own colour. */
+  box-shadow: 0 10px 34px light-dark(rgb(90 70 30 / 0.2), rgb(6 7 20 / 0.55));
 }
 
-.now-bar-media { gap: 14px; min-width: 0; flex: 0 1 340px; }
+.now-bar-media { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 0 1 300px; }
 
-.now-bar-art,
-.now-bar-art-placeholder {
+.now-bar-record {
   position: relative;
-  width: 52px;
-  height: 52px;
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
-  object-fit: cover;
-  border-radius: 16px;
-  border: none;
-  box-shadow: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--well);
+  overflow: hidden;
 }
 
-.now-bar-art-placeholder {
-  background: color-mix(in srgb, var(--md-sys-color-on-primary-container) 14%, transparent);
-  color: var(--md-sys-color-on-primary-container);
+.now-bar-art { width: 100%; height: 100%; object-fit: cover; }
+.now-bar-record:has(img) { animation: spin 7s linear infinite paused; }
+.modern-now-bar.is-playing .now-bar-record { animation-play-state: running; }
+
+/* The hole in the middle, and the grooves around it. */
+.now-bar-record:has(img)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--card) 0 15%, rgb(20 17 40 / 0.4) 16% 19%, transparent 20% 78%, rgb(20 17 40 / 0.28) 79% 82%, transparent 83% 90%, rgb(20 17 40 / 0.28) 91%);
 }
 
 .now-bar-info { min-width: 0; }
-
-.now-bar-track-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--md-sys-color-on-primary-container);
-}
-
-.now-bar-subtext { overflow: hidden; white-space: nowrap; color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 78%, transparent); }
-.now-bar-album { color: inherit; opacity: 0.8; }
+.now-bar-track-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16.5px; font-weight: 800; line-height: 1.3; }
+.now-bar-subtext { display: flex; gap: 6px; overflow: hidden; white-space: nowrap; font-size: 14.5px; line-height: 1.35; color: var(--quiet); }
+.now-bar-subtext > * { overflow: hidden; text-overflow: ellipsis; }
 .now-bar-album::before { content: '·'; margin-right: 6px; }
 
-.now-bar-center { max-width: 620px; }
-
-.time-display { font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 78%, transparent); }
-
-/* ── Progress ────────────────────────────────────────────────────────────────────────────── */
-
-.now-bar-progress-track {
-  height: 10px;
-  border-radius: 0;
-  background: linear-gradient(color-mix(in srgb, var(--md-sys-color-on-primary-container) 22%, transparent), color-mix(in srgb, var(--md-sys-color-on-primary-container) 22%, transparent)) no-repeat center / 100% 4px;
-  overflow: visible;
-}
-
-.now-bar-progress-fill {
-  height: 100%;
-  border-radius: 0;
-  background: var(--md-sys-color-primary);
-  -webkit-mask: linear-gradient(#000, #000) no-repeat center / 100% 4px;
-  mask: linear-gradient(#000, #000) no-repeat center / 100% 4px;
-}
-
-/* The played part waves while the track plays, as Wanda's does. */
-.modern-now-bar.is-playing .now-bar-progress-fill {
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10' viewBox='0 0 24 10'%3E%3Cpath d='M0 5 Q6 0.5 12 5 T24 5' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E");
-  -webkit-mask: var(--wave) repeat-x 0 50% / 24px 10px;
-  mask: var(--wave) repeat-x 0 50% / 24px 10px;
-  animation: now-bar-wave 1.2s linear infinite;
-}
-
-@keyframes now-bar-wave {
-  to { -webkit-mask-position: 24px 50%; mask-position: 24px 50%; }
-}
-
-/* ── Device pill ─────────────────────────────────────────────────────────────────────────── */
-
-.device-indicator-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--md-sys-color-on-primary-container) 12%, transparent);
-  border: none;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--md-sys-color-on-primary-container);
-}
-
-.live-dot.active { background: var(--color-listening); }
-
-.quality-pill.e2ee {
-  background: var(--md-sys-color-tertiary);
-  color: var(--md-sys-color-on-tertiary);
-  font-weight: 700;
-}
+.modern-now-bar .now-progress { flex: 1; min-width: 0; }
+.modern-now-bar .now-progress-track { height: 10px; background: var(--well); }
+.modern-now-bar .now-device { background: var(--well); }
+.now-bar-meta-right { display: flex; align-items: center; gap: 8px; }
 
 @media (max-width: 860px) {
-  .modern-now-bar { padding: 0 12px 0 10px; gap: 12px; }
-  .now-bar-center { display: none; }
+  .modern-now-bar { gap: 14px; }
+  .modern-now-bar .now-progress { display: none; }
+  .now-bar-media { flex: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .modern-now-bar.is-playing .now-bar-progress-fill { animation: none; }
+  .now-bar-record { animation: none !important; }
 }

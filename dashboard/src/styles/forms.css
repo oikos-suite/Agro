@@ -1,53 +1,29 @@
 /* Form controls for account settings, and two-factor enrolment. */
 
-/* =========================================================================
-   Form Controls for Account Settings
-   ========================================================================= */
 .form-label {
   display: block;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text-muted);
   margin-bottom: 4px;
 }
 
 .form-input {
   width: 100%;
-  padding: 8px 12px;
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  color: var(--text-main);
-  font-size: 13px;
   font-family: inherit;
 }
 
 .form-input:focus {
-  outline: none;
   border-color: var(--border-focus);
 }
 
 .badge-chip {
   padding: 6px 12px;
   border-radius: var(--radius-pill);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 800;
 }
 
 .badge-chip.success {
   background: var(--status-active-bg);
   color: var(--text-primary);
-}
-
-.icon-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  padding: 3px;
-  display: flex;
-  align-items: center;
-  border-radius: 4px;
 }
 
 .icon-btn:hover {
@@ -63,16 +39,16 @@
   justify-content: center;
   background: #fff;
   padding: 14px;
-  border-radius: var(--radius-sm, 8px);
+  border-radius: var(--radius-sm);
   margin: 14px 0 10px;
 }
 
 .enrol-secret {
   display: block;
-  font-size: 13px;
+  font-size: 15px;
   letter-spacing: 0.06em;
   word-break: break-all;
-  background: var(--bg-surface, #16161a);
+  background: var(--bg-surface);
   padding: 8px 10px;
   border-radius: 6px;
   margin-bottom: 16px;
@@ -86,16 +62,16 @@
 }
 
 .enrol-codes code {
-  font-size: 13px;
-  background: var(--bg-surface, #16161a);
+  font-size: 15px;
+  background: var(--bg-surface);
   padding: 7px 9px;
   border-radius: 6px;
   text-align: center;
 }
 
 .auth-hint {
-  font-size: 12px;
-  color: var(--text-muted, #8b8b93);
+  font-size: 14px;
+  color: var(--text-muted);
   margin: 0 0 6px;
 }
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { gql, getToken } from '../api.js';
 import { BackupHero, BackupRow, BackupSlots } from './vault/BackupViews.jsx';
+import { askYes } from '../dialogs.js';
 
 /**
  * The account's cloud backups, as far as this server can see them.
@@ -78,7 +79,7 @@ export default function BackupsTab({ onUnauthorized }) {
   }
 
   async function remove(backup) {
-    if (!window.confirm('Delete this backup? It cannot be recovered.')) return;
+    if (!(await askYes('Delete this backup?', { text: 'It cannot be recovered.', action: 'Delete' }))) return;
     setBusy(backup.id);
     setNotice('');
     try {

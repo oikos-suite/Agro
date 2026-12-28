@@ -51,6 +51,8 @@ const commit = readCommit()
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // The planets are drawn by the website's own code, in ../docs/globe.
+  server: { fs: { allow: ['..'] } },
   define: {
     'import.meta.env.VITE_AGRO_VERSION': JSON.stringify(
       commit ? `v${crateVersion} · ${commit}` : `v${crateVersion}`
@@ -62,6 +64,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{js,jsx}'],
+    setupFiles: ['src/test/setup.js'],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{js,jsx}'],

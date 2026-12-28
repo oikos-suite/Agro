@@ -1,6 +1,6 @@
 import { Download, KeyRound, Lock, Smartphone, Trash2 } from 'lucide-react';
 import { formatBytes } from '../../api.js';
-import Cookie from '../../expressive/Cookie.jsx';
+import Disc from '../../expressive/Disc.jsx';
 import { ago, sectionMeta } from './sections.js';
 
 /** The newest backup, large: when, from where, and what is inside, as icons with counts. */
@@ -8,9 +8,9 @@ export function BackupHero({ backup, busy, onDownload, onDelete }) {
   return (
     <div className="card backup-hero">
       <div className="backup-hero-head">
-        <Cookie shape="cookie" size={76} className="backup-hero-shape">
+        <Disc size={76} className="backup-hero-shape">
           <Lock size={30} />
-        </Cookie>
+        </Disc>
         <div className="backup-hero-text">
           <span className="stats-overline">Latest backup</span>
           <span className="backup-hero-when">{ago(backup.createdAt)}</span>
@@ -60,7 +60,7 @@ export function BackupSlots({ used, limits }) {
     <div className="card backup-slots">
       <div className="backup-pips" aria-label={`${used} of ${slots} kept`}>
         {Array.from({ length: slots }, (_, index) => (
-          <Cookie key={index} shape="sunny" size={34} className={index < used ? 'pip-on' : 'pip-off'} />
+          <Disc key={index} size={34} className={index < used ? 'pip-on' : 'pip-off'} />
         ))}
       </div>
       <span className="backup-slots-label">{used} of {slots} kept</span>

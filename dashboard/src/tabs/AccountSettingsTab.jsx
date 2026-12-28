@@ -2,9 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { gql } from '../api.js';
 import ProfileSection from './settings/ProfileSection.jsx';
 import SecuritySection from './settings/SecuritySection.jsx';
-import KolbxyzCard from '../components/kolbxyz/KolbxyzCard.jsx';
 import SyncedPreferencesSection from './settings/SyncedPreferencesSection.jsx';
 import DataRetentionSection from './settings/DataRetentionSection.jsx';
+import { askYes, tell } from '../dialogs.js';
 
 const PROFILE_SETTINGS_QUERY = `query AccountSettings($username: String!) {
   profile(username: $username) {
@@ -114,7 +114,7 @@ export default function AccountSettingsTab({ username, signIn, onUnauthorized })
       setTimeout(() => setProfileSaved(false), 2500);
     } catch (err) {
       if (err.unauthorized) onUnauthorized?.();
-      else alert(err.message);
+      else void tell('That did not work', { text: err.message });
     }
   };
 
@@ -140,7 +140,7 @@ export default function AccountSettingsTab({ username, signIn, onUnauthorized })
       setTimeout(() => setSyncedSaved(false), 2500);
     } catch (err) {
       if (err.unauthorized) onUnauthorized?.();
-      else alert(err.message);
+      else void tell('That did not work', { text: err.message });
     }
   };
 
@@ -184,7 +184,7 @@ export default function AccountSettingsTab({ username, signIn, onUnauthorized })
       setTotpNotice('Enter a current code (or a recovery code) to turn this off.');
       return;
     }
-    if (!window.confirm('Turn off two-factor authentication for this account?')) return;
+    if (!(await askYes('Turn off two-factor sign-in?', { text: 'Your passphrase alone will be enough to sign in.', action: 'Turn it off' }))) return;
     try {
       const res = await gql(DISABLE_TOTP, { code: disableCode.trim() });
       const body = await res.json();
@@ -221,7 +221,11 @@ export default function AccountSettingsTab({ username, signIn, onUnauthorized })
   const handlePurgeScrobbles = async () => {
     const yr = purgeYear ? parseInt(purgeYear, 10) : null;
     const desc = yr ? `year ${yr}` : 'ALL-TIME history';
-    if (!window.confirm(`⚠️ WARNING: Permanently delete listening history for ${desc}?\n\nThis cannot be undone.`)) return;
+    const sure = await askYes('Delete listening history?', {
+      text: `${yr ? `All of ${yr}` : 'Your whole history, every year of it,'} is deleted for good.`,
+      action: 'Delete it'
+    });
+    if (!sure) return;
     try {
       const res = await gql(PURGE_SCROBBLES, { userId: username, year: yr });
       const body = await res.json();
@@ -230,7 +234,7 @@ export default function AccountSettingsTab({ username, signIn, onUnauthorized })
       setPurgeNotice(`Successfully purged ${count} scrobbles for ${desc}.`);
     } catch (err) {
       if (err.unauthorized) onUnauthorized?.();
-      else alert(err.message);
+      else void tell('That did not work', { text: err.message });
     }
   };
 
@@ -238,7 +242,7 @@ export default function AccountSettingsTab({ username, signIn, onUnauthorized })
     <div className="settings-page">
       <ProfileSection
         username={username}
-        namedByKolbxyz={!!signIn?.linkedTo}
+        signIn={signIn}
         profile={profile}
         onProfileChange={setProfile}
         visibility={visibility}
@@ -247,7 +251,8 @@ export default function AccountSettingsTab({ username, signIn, onUnauthorized })
         saved={profileSaved}
       />
 
-      {signIn?.linkedTo ? <KolbxyzCard signIn={signIn} /> : (
+      {/* A passkey is two factors already, and is the kolbxyz account's to manage. */}
+      {!signIn?.linkedTo && (
         <SecuritySection
           hasTotp={hasTotp}
           totpEnrolment={totpEnrolment}

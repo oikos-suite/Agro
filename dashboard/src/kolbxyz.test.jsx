@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { answerDialog, stubDialogs } from './test/dialogs.js';
 import { installFakeServer } from './test/fakeServer.js';
 
 /** The dashboard as someone finds it, at the address they came back to. */
@@ -8,6 +9,7 @@ const leaveFor = vi.fn();
 vi.mock('./leave.js', () => ({ leaveFor: (to) => leaveFor(to) }));
 
 const SIGN_IN = { enabled: true, linkedTo: 'Kolb', linkBy: null, hasPassphrase: true };
+const LOOK = { username: 'kolb', name: 'Kolb', animal: 'penguin', coat: 1, planet: 'snow', colour: '#dbe9fd', picture: null };
 const CONFIRM_FIRST = { errors: [{ message: 'use your passkey again', extensions: { code: 'CONFIRM_FIRST' } }] };
 
 beforeEach(() => {
@@ -16,12 +18,14 @@ beforeEach(() => {
   sessionStorage.clear();
 });
 afterEach(cleanup);
+stubDialogs();
 
 async function open(hash, { signIn = SIGN_IN, role = 'member', signedIn = true, graphql = {}, rest = {} } = {}) {
   const server = installFakeServer({
     graphql: {
       me: { username: 'kolb', role },
       kolbxyzSignIn: signIn,
+      looks: signIn.linkedTo ? [LOOK] : [],
       totpStatus: { isEnabled: false, isAvailable: true },
       ...graphql
     },
@@ -104,8 +108,9 @@ describe('someone who was here before kolbxyz', () => {
 describe('someone signed in with kolbxyz', () => {
   it('is not asked for an authenticator, and is sent to kolbxyz for the rest', async () => {
     await open('#/settings');
-    const manage = await screen.findByRole('link', { name: /Open my kolbxyz account/ });
-    expect(manage.getAttribute('href')).toBe('https://account.example.com/#security');
+    const manage = await screen.findByRole('link', { name: /Open my account/ });
+    expect(manage.getAttribute('href')).toBe('https://account.example.com/#you');
+    expect(screen.getByText(/still opens your encrypted backups/)).toBeTruthy();
     expect(screen.queryByText('Two-factor sign-in')).toBeNull();
     cleanup();
     vi.resetModules();
@@ -118,8 +123,9 @@ describe('someone signed in with kolbxyz', () => {
     const profile = { username: 'kolb-2', displayName: 'Kolb', bio: '', avatarUrl: 'https://account.example.com/pics/a-fox.webp' };
     const server = await open('#/settings', { graphql: { profile, updateProfile: { username: 'kolb-2' } } });
     await screen.findByText('Kolb');
+    // The profile and the way of signing in are two answers, in either order.
+    await waitFor(() => expect(screen.queryByLabelText('Name')).toBeNull());
     fireEvent.change(screen.getByLabelText('Bio'), { target: { value: 'Hello' } });
-    expect(screen.queryByLabelText('Name')).toBeNull();
     expect(screen.queryByLabelText('Avatar link')).toBeNull();
     fireEvent.click(screen.getAllByRole('button', { name: 'Save' })[0]);
     await waitFor(() => expect(server.asked('updateProfile')).toBe(true));
@@ -202,16 +208,16 @@ describe('administering people', () => {
   });
 
   it('says that erasing someone does not keep them out', async () => {
-    const asked = vi.spyOn(window, 'prompt').mockReturnValue(null);
-    await open('#/management/people', { role: 'admin', graphql: people });
-    fireEvent.click((await screen.findAllByRole('button', { name: 'Delete account' }))[1]);
-    expect(asked.mock.calls[0][0]).toMatch(/kolbxyz account stays.*suspend them instead/s);
-    asked.mockRestore();
+    const server = await open('#/management/people', { role: 'admin', graphql: people });
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Erase from this server' }))[1]);
+    expect((await screen.findByRole('dialog')).textContent).toMatch(/kolbxyz account stays.*suspend them instead/s);
+    await answerDialog('Cancel');
+    expect(server.asked('deleteAccount')).toBe(false);
   });
 
   it('offers no invites, which would open nothing', async () => {
     await open('#/management/people', { role: 'admin', graphql: people });
     await screen.findByText('Noah');
-    expect(screen.queryByText('Invites')).toBeNull();
+    await waitFor(() => expect(screen.queryByText('Invites')).toBeNull());
   });
 });

@@ -54,7 +54,7 @@ export default function SecurityNudge({ isAdmin, onOpenSettings }) {
       <div className="nudge-text">
         <strong>Turn on two-factor sign-in.</strong>
         {status.isAvailable ? (
-          <span> A leaked passphrase alone won't be enough.</span>
+          <span className="nudge-why"> A leaked passphrase alone won't be enough.</span>
         ) : isAdmin ? (
           <span> The server could not create its key file. Check that its data folder is writable, or set <code>AGRO_SECRET_KEY</code> yourself.</span>
         ) : (
@@ -62,7 +62,7 @@ export default function SecurityNudge({ isAdmin, onOpenSettings }) {
         )}
       </div>
       {status.isAvailable && (
-        <button type="button" className="btn btn-primary nudge-action" onClick={onOpenSettings}>
+        <button type="button" className="pill-btn nudge-action" onClick={onOpenSettings}>
           Set it up
         </button>
       )}

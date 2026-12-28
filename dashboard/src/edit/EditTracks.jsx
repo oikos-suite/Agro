@@ -1,5 +1,4 @@
 import { formatClock } from '../components/library/format.js';
-import Shape from './Shape.jsx';
 
 const LABELS = { trackNo: 'track number', title: 'title', artist: 'artist' };
 
@@ -11,7 +10,7 @@ function was(rowEdits) {
 }
 
 /**
- * The album's tracks, every field an input. Rows the person changed turn tonal and say what they
+ * The album's tracks, every field an input. Rows the person changed turn amber and say what they
  * were; files whose tags could not be read are listed with why, and cannot be edited.
  */
 export default function EditTracks({ listing, draft, edits, onField }) {
@@ -47,7 +46,7 @@ export default function EditTracks({ listing, draft, edits, onField }) {
                 </div>
                 {rowEdits.length > 0 && (
                   <span className="ed-was">
-                    <Shape shape="sunny" size={16} /> Was {was(rowEdits)}
+                    Was {was(rowEdits)}
                   </span>
                 )}
                 <span className="ed-file">{track.path.split('/').pop()}</span>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { UserX, UserCheck, HardDrive, Sprout, Trash2 } from 'lucide-react';
 import { gql } from '../api.js';
 import Avatar from '../Avatar.jsx';
+import { askText } from '../dialogs.js';
 
 /**
  * Every account on the instance, and the things an administrator can do to one.
@@ -90,14 +91,12 @@ export default function AccountsPanel({ me, onUnauthorized }) {
     }
   }
 
-  function changeQuota(account) {
+  async function changeQuota(account) {
     const current = account.quotaBytes ? Math.round(account.quotaBytes / MB) : 0;
-    const typed = window.prompt(
-      `Storage quota for “${nameOf(account)}”, in MB.\n\n` +
-      'This caps the spool — the staging area for files being passed between devices. ' +
-      '0 means unlimited.',
-      String(current)
-    );
+    const typed = await askText(`Storage for ${nameOf(account)}, in MB`, {
+      text: 'This caps the spool, where files wait while they pass from one device to another. 0 means unlimited.',
+      value: String(current)
+    });
     if (typed === null) return;
     const mb = Number(typed);
     if (!Number.isFinite(mb) || mb < 0) {
@@ -108,27 +107,27 @@ export default function AccountsPanel({ me, onUnauthorized }) {
       `${nameOf(account)} now has ${mb === 0 ? 'no' : `a ${mb} MB`} quota.`);
   }
 
-  function remove(account) {
+  async function remove(account) {
     // Typed, not clicked. This takes the account's devices, sessions, settings and credentials
     // with it, and there is no undo.
-    const typed = window.prompt(
-      `Delete “${nameOf(account)}”?\n\n` +
-      'This removes their devices, saved session, synced settings and every sign-in. ' +
-      'It cannot be undone.\n\n' +
-      (links[account.username]
-        ? 'Their kolbxyz account stays, so they could come back as someone new. To keep them out, suspend them instead.\n\n'
-        : '') +
-      `Type ${account.username} to confirm.`
-    );
+    const typed = await askText(`Erase ${nameOf(account)} from this server?`, {
+      text: 'This removes their devices, saved session, synced settings and every sign-in. It cannot be undone.\n\n' +
+        (links[account.username]
+          ? 'Their kolbxyz account stays, so they could come back as someone new. To keep them out, suspend them instead.\n\n'
+          : '') +
+        `Type ${account.username} to confirm.`,
+      action: 'Erase',
+      danger: true
+    });
     if (typed !== account.username) return;
     void run(account.username, DELETE_ACCOUNT, { user: account.username },
-      `${nameOf(account)} deleted.`);
+      `${nameOf(account)} is erased from this server.`);
   }
 
   return (
     <div className="card">
       <div className="card-header">
-        <div className="card-title">Accounts</div>
+        <div className="card-title">People</div>
         <span className="feature-count">{accounts.length}</span>
       </div>
 
@@ -202,8 +201,8 @@ export default function AccountsPanel({ me, onUnauthorized }) {
                   className="icon-btn danger"
                   disabled={busy === account.username || isSelf}
                   onClick={() => remove(account)}
-                  aria-label="Delete account"
-                  title={isSelf ? 'You cannot delete yourself here' : 'Delete this account'}
+                  aria-label="Erase from this server"
+                  title={isSelf ? 'You cannot erase yourself' : 'Erase from this server'}
                 >
                   <Trash2 size={16} />
                 </button>

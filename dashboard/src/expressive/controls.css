@@ -1,50 +1,65 @@
-/* ── Expressive controls ───────────────────────────────────────────────────────────────────────
+/* ── Controls ──────────────────────────────────────────────────────────────────────────────────
    Checkboxes, selects and the type of the dashboard's chrome. Monospace stays where it means
    something (passphrases, tokens, logs, timecodes) and leaves labels, names and chips. */
 
-.role-chip,
 .browse-search,
-.device-indicator-pill,
 .card select {
   font-family: inherit;
 }
 
-.role-chip { font-weight: 800; font-size: 10.5px; letter-spacing: 0.08em; }
+/* One amber button at a time; everything beside it is a quiet well. */
+.btn {
+  min-height: 48px;
+  padding: 0 24px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0;
+  transition: scale 0.35s var(--m3-spring-fast), background-color 0.2s ease;
+}
+
+.btn:hover:not(:disabled) { scale: 1.03; }
+.btn:active:not(:disabled) { scale: 0.95; transform: none; }
+.btn-secondary, .btn-secondary:hover:not(:disabled) { background: var(--pale); color: var(--ink); }
+.card .btn-secondary, .card .btn-secondary:hover:not(:disabled) { background: var(--well); }
+/* Something that cannot be undone says so in its words' colour, and fills only under the pointer. */
+.btn-danger { background: var(--well); color: var(--status-error); }
+.btn-danger:hover:not(:disabled) { background: var(--status-error-container); color: var(--on-status-error-container); }
 
 .card select {
-  padding: 9px 36px 9px 14px;
+  min-height: 48px;
+  padding: 11px 40px 11px 18px;
   appearance: none;
   -webkit-appearance: none;
   background: var(--md-sys-color-surface-container-high) var(--select-arrow) no-repeat right 12px center / 22px;
   border: none;
   border-radius: var(--radius-pill);
   color: var(--md-sys-color-on-surface);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15.5px;
+  font-weight: 800;
 }
 
 .card select:hover { background-color: var(--md-sys-color-surface-container-highest); }
 
-/* An M3 checkbox: a rounded square that fills with the accent and springs its tick in. */
+/* A checkbox: a rounded square that fills with amber and springs its tick in. */
 input[type="checkbox"]:not(.switch input, .m3-switch input) {
   appearance: none;
   -webkit-appearance: none;
   flex-shrink: 0;
   display: inline-grid;
   place-content: center;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   margin: 0;
-  border: 2px solid var(--md-sys-color-outline);
-  border-radius: 7px;
+  border: 2.5px solid var(--md-sys-color-outline);
+  border-radius: 8px;
   background: transparent;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 input[type="checkbox"]:not(.switch input, .m3-switch input)::after {
   content: '';
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
   background: var(--md-sys-color-on-primary);
   clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 22%, 86% 8%, 38% 72%);
   transform: scale(0);
@@ -68,22 +83,23 @@ input[type="checkbox"]:not(.switch input, .m3-switch input):focus-visible {
 .switch-row { gap: 12px; padding: 4px 0; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
 .switch-row:hover { color: var(--md-sys-color-on-surface); }
 
-/* Icon buttons: round tonal discs that spring when pressed. */
+/* Icon buttons: round, quiet, big enough for a thumb. */
 .icon-btn {
   display: inline-grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: var(--md-sys-color-surface-container-high);
-  color: var(--md-sys-color-on-surface-variant);
-  transition: background-color 0.2s ease, color 0.2s ease, border-radius 0.3s var(--m3-spring-fast), transform 0.25s var(--m3-spring-fast);
+  background: var(--well);
+  color: var(--ink);
+  transition: background-color 0.2s ease, color 0.2s ease, scale 0.35s var(--m3-spring-fast);
 }
 
-.icon-btn:hover:not(:disabled) { background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); }
-.icon-btn:active:not(:disabled) { transform: scale(0.9); border-radius: 12px; }
+.icon-btn:hover:not(:disabled) { background: var(--well-deep); color: var(--ink); scale: 1.06; }
+.icon-btn:active:not(:disabled) { scale: 0.9; }
 .icon-btn.danger:hover:not(:disabled) { background: var(--status-error-container); color: var(--on-status-error-container); border: none; }
 
 /* A secret shown once, and a block of config: monospace, on the lowest surface. */
@@ -98,8 +114,8 @@ input[type="checkbox"]:not(.switch input, .m3-switch input):focus-visible {
 .passphrase-display > span { flex: 1; word-break: break-all; }
 .code-snippet { margin: 0; padding: 14px 16px; white-space: pre-wrap; line-height: 1.7; }
 
-.inline-notice { margin-bottom: 12px; padding: 10px 16px; border-radius: var(--radius-md); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-size: 13.5px; }
+.inline-notice { margin-bottom: 12px; padding: 10px 16px; border-radius: var(--radius-md); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-size: 15px; }
 
 @media (prefers-reduced-motion: reduce) {
-  input[type="checkbox"]::after { transition: none; }
+  :is(.btn, .icon-btn, .pill-btn, .segmented-btn, input[type="checkbox"], input[type="checkbox"]::after) { transition: none !important; }
 }

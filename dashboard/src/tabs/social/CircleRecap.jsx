@@ -1,6 +1,8 @@
-import { Mic2, Music2, Trophy, Users } from 'lucide-react';
+import { Mic2, Music2, Users } from 'lucide-react';
 import Avatar from '../../Avatar.jsx';
-import Cookie from '../../expressive/Cookie.jsx';
+import { usePerson } from '../../friends/people.js';
+import PersonName from '../../friends/PersonName.jsx';
+import Disc from '../../expressive/Disc.jsx';
 import { periodNoun } from './query.js';
 import { splitTitle } from '../stats/format.js';
 
@@ -22,7 +24,7 @@ export default function CircleRecap({ recap, loaded }) {
           <div className="card circle-anthem">
             <span className="stats-overline">Anthem of the {periodNoun(recap.period)}</span>
             <div className="stats-top-song">
-              <Cookie shape="flower" size={72}><Music2 size={30} /></Cookie>
+              <Disc size={72}><Music2 size={30} /></Disc>
               <div className="stats-top-song-text">
                 <span className="stats-top-title">{recap.anthem.title}</span>
                 <span className="stats-top-artist">{recap.anthem.artist}</span>
@@ -31,9 +33,7 @@ export default function CircleRecap({ recap, loaded }) {
             </div>
             <div className="circle-members">
               {recap.members.map(member => (
-                <span key={member} className="circle-member" title={`@${member}`}>
-                  <Avatar username={member} size={34} />
-                </span>
+                <Member key={member} username={member} />
               ))}
               <span className="circle-count">{recap.members.length} in the circle</span>
             </div>
@@ -42,10 +42,12 @@ export default function CircleRecap({ recap, loaded }) {
 
         {recap.trendsetter && (
           <div className="card circle-trend">
-            <Cookie shape="sunny" size={84} className="trend-shape"><Trophy size={34} /></Cookie>
-            <span className="stats-overline">Trendsetter</span>
-            <span className="circle-trend-name">@{recap.trendsetter.username}</span>
-            <span className="circle-trend-sub">First on {recap.trendsetter.firsts} of the top songs</span>
+            <Avatar username={recap.trendsetter.username} size={76} listening />
+            <span className="stats-top-song-text">
+              <span className="stats-overline">Trendsetter</span>
+              <span className="stats-top-title"><PersonName username={recap.trendsetter.username} at /></span>
+              <span className="stats-top-artist">First on {recap.trendsetter.firsts} of the top songs</span>
+            </span>
           </div>
         )}
       </div>
@@ -74,6 +76,15 @@ export default function CircleRecap({ recap, loaded }) {
         </div>
       </div>
     </>
+  );
+}
+
+function Member({ username }) {
+  const { name } = usePerson(username);
+  return (
+    <span className="circle-member" title={name}>
+      <Avatar username={username} size={34} />
+    </span>
   );
 }
 

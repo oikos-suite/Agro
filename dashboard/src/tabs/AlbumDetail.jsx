@@ -99,8 +99,8 @@ export default function AlbumDetail({ id, username, onBack, onOpen, onUnauthoriz
       />
       <div className="detail-actions">
         {editable && (
-          <button type="button" className="efab sm" onClick={() => setEditing(true)}>
-            <PencilLine size={20} /> Edit
+          <button type="button" className="pill-btn" onClick={() => setEditing(true)}>
+            <PencilLine size={16} /> Edit
           </button>
         )}
       </div>

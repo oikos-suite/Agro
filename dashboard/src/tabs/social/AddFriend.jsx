@@ -35,7 +35,7 @@ export default function AddFriend({ onClose, onAdded, onUnauthorized }) {
         const friend = body?.data?.redeemFriendCode;
         // The server answers null for every failure alike, on purpose: see `redeemFriendCode`.
         setNotice(friend
-          ? `You and @${friend} are now friends.`
+          ? 'You are friends now.'
           : 'That code did not work. Codes last a few minutes and work once: ask for a fresh one.');
         if (friend) setText('');
       } else if (body?.data?.sendFriendRequest) {

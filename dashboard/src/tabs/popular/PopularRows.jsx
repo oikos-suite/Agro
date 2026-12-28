@@ -1,15 +1,11 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Music2 } from 'lucide-react';
-import { shapeMask } from '../../expressive/shapes.js';
-
-const PODIUM_SHAPES = ['cookie', 'clover', 'sunny'];
 
 /** A cover, or the same note icon the site's chart shows when there is none or it will not load. */
-function Cover({ url, shape }) {
+function Cover({ url, record = false }) {
   const [broken, setBroken] = useState(false);
-  const mask = shape ? shapeMask(shape) : undefined;
   return (
-    <span className={`chart-cover ${shape ? 'chart-cover-shaped' : ''}`} style={mask && { mask, WebkitMask: mask }}>
+    <span className={`chart-cover ${record ? 'is-record' : ''}`}>
       {url && !broken ? <img src={url} alt="" loading="lazy" onError={() => setBroken(true)} /> : <Music2 size={20} />}
     </span>
   );
@@ -29,14 +25,14 @@ function Movement({ track, rank, compared }) {
     : <span className="move move-down" title={`Down from #${track.previous_rank}`}><ArrowDown size={13} />{-delta}</span>;
 }
 
-/** The top three as covers on a podium, each cut to a different Material 3 Expressive shape. */
+/** The top three on a podium, their covers pressed as records. */
 export function PopularPodium({ tracks, compared }) {
   return (
     <div className="podium">
       {tracks.map((track, index) => (
         <div key={`${track.artist}-${track.title}`} className={`podium-spot podium-${index + 1}`}>
           <div className="podium-art">
-            <Cover url={track.cover_url} shape={PODIUM_SHAPES[index]} />
+            <Cover url={track.cover_url} record />
             <span className="podium-rank">{index + 1}</span>
           </div>
           <div className="podium-title" title={track.title}>{track.title}</div>

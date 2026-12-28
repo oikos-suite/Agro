@@ -5,6 +5,7 @@ import { useSectionLink } from '../expressive/useSectionLink.js';
 import DeviceGrid from './devices/DeviceGrid.jsx';
 import SignIns from './devices/SignIns.jsx';
 import BackupsTab from './BackupsTab.jsx';
+import { askText, askYes, tell } from '../dialogs.js';
 
 const APP_PASSWORDS_QUERY = `query Devices($user: String!) {
   appPasswords(userId: $user) { id label createdAt lastUsedAt }
@@ -59,7 +60,7 @@ export default function DevicesTab({ username, nodes = [], onChanged, onUnauthor
       return body?.data?.createAppPassword ?? null;
     } catch (e) {
       if (e.unauthorized) onUnauthorized?.();
-      else alert(e.message);
+      else void tell('That did not work', { text: e.message });
       return null;
     }
   }
@@ -75,7 +76,7 @@ export default function DevicesTab({ username, nodes = [], onChanged, onUnauthor
       const body = await res.json();
       if (body?.errors?.length) throw new Error(body.errors[0].message);
       // Both mutations answer `false` when no such device was found.
-      if (Object.values(body?.data ?? {})[0] !== true) throw new Error('That device is no longer on this account.');
+      if (Object.values(body?.data ?? {})[0] !== true) throw new Error('That device is no longer paired.');
       setNotice(done);
       onChanged?.();
     } catch (err) {
@@ -85,20 +86,23 @@ export default function DevicesTab({ username, nodes = [], onChanged, onUnauthor
   }
 
   async function renamePlayer(node) {
-    const typed = window.prompt('What should this device be called?', node.petname);
+    const typed = await askText('What should this device be called?', { value: node.petname });
     const name = typed?.trim();
     if (!name || name === node.petname) return;
     await changePlayer(RENAME_NODE, { device: node.deviceId, name }, `Renamed to “${name}”.`);
   }
 
   async function removePlayer(node) {
-    const ask = `Remove “${node.petname}” from this list?\n\nIts sign-in stays valid, so it can reconnect. Revoke it under Sign-ins to stop that.`;
-    if (!window.confirm(ask)) return;
+    const sure = await askYes(`Remove “${node.petname}”?`, {
+      text: 'Its sign-in stays valid, so it can reconnect. Revoke it under Sign-ins to stop that.',
+      action: 'Remove'
+    });
+    if (!sure) return;
     await changePlayer(REMOVE_NODE, { device: node.deviceId }, `Removed “${node.petname}”.`);
   }
 
   async function revoke(device) {
-    if (!window.confirm(`Revoke “${device.label}”?\n\nThat device will be signed out immediately.`)) return;
+    if (!(await askYes(`Revoke “${device.label}”?`, { text: 'That device is signed out at once.', action: 'Revoke' }))) return;
     setBusy(device.id);
     setNotice('');
     try {

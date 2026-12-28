@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CalendarDays, Clock, Flame, Mic2, Music2, Radio, Sparkles } from 'lucide-react';
 import { gql } from '../../api.js';
-import Cookie from '../../expressive/Cookie.jsx';
+import Disc from '../../expressive/Disc.jsx';
 import StatsTopLists from './StatsTopLists.jsx';
 import { DeviceSplit } from './StatsSummary.jsx';
 import { MONTHS, splitTitle } from './format.js';
@@ -68,7 +68,7 @@ export default function YearInReview({ username, year, month, onUnauthorized }) 
 
         {top && (
           <div className="stats-top-song">
-            <Cookie shape="flower" size={64}><Music2 size={26} /></Cookie>
+            <Disc size={64}><Music2 size={26} /></Disc>
             <div className="stats-top-song-text">
               <span className="stats-overline">Song of the {month ? 'month' : 'year'}</span>
               <span className="stats-top-title">{top.title}</span>

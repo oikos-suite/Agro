@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Disc3, Search, Download, Trash2 } from 'lucide-react';
 import { gql } from '../api.js';
+import { askYes } from '../dialogs.js';
 
 /**
  * The library as a wall of covers, with a device picker that greys out what that device is missing.
@@ -75,7 +76,7 @@ export default function LibraryBrowser({ username, isAdmin = false, devices, onU
   const missing = items.filter(item => !item.presentOnDevice).length;
 
   async function deleteItem(id) {
-    if (!confirm('Are you sure you want to completely remove this from the server index?')) return;
+    if (!(await askYes('Remove this from the server?', { text: 'It leaves the server’s index completely.', action: 'Remove' }))) return;
     try {
       await gql(DELETE_ITEM_MUTATION, { user: username, kind, id });
       void load();
@@ -125,11 +126,7 @@ export default function LibraryBrowser({ username, isAdmin = false, devices, onU
           ))}
         </div>
 
-        <select
-          className="browse-select"
-          value={device}
-          onChange={event => setDevice(event.target.value)}
-        >
+        <select value={device} onChange={event => setDevice(event.target.value)} aria-label="Device">
           <option value="">All devices</option>
           {devices.map(node => (
             <option key={node.deviceId} value={node.deviceId}>

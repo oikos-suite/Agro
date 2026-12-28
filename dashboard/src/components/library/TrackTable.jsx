@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Music } from 'lucide-react';
+import PersonName from '../../friends/PersonName.jsx';
 import { formatClock, formatDate } from './format.js';
 
 /**
@@ -72,7 +73,7 @@ export default function TrackTable({ rows, columns = {}, onMove, actions }) {
             </td>
             {columns.album && <td className="col-album">{row.album}</td>}
             {columns.added && <td className="col-added">{formatDate(row.addedAt)}</td>}
-            {columns.by && <td className="col-by">{row.addedBy}</td>}
+            {columns.by && <td className="col-by">{row.addedBy && <PersonName username={row.addedBy} />}</td>}
             <td className="track-duration">{formatClock(row.durationMs)}</td>
             {actions && <td className="track-row-actions">{actions(row, index)}</td>}
           </tr>

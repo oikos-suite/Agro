@@ -25,17 +25,16 @@
   display: grid;
   place-items: center;
   background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
+  color: var(--ink);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .link-title {
   margin: 0 0 8px;
   color: var(--md-sys-color-on-surface);
   font-size: 22px;
-  font-weight: 700;
-  font-variation-settings: var(--round-title);
+  font-weight: 800;
   line-height: 1.3;
   text-align: center;
 }
@@ -71,5 +70,4 @@
 }
 
 .link-back:hover { background: var(--md-sys-color-surface-container-high); }
-.link-manage { flex-shrink: 0; text-decoration: none; }
 .link-person { color: var(--md-sys-color-on-surface-variant); font-size: 12.5px; overflow-wrap: anywhere; }

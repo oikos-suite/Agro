@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, FolderInput, ListChecks, Play, Tags, Undo2 } from 'lucide-react';
-import Shape from './Shape.jsx';
+import Disc from '../expressive/Disc.jsx';
 import { applyBatch, previewBatch, putCover } from './editApi.js';
 import { folderAfter } from './draft.js';
 import { STEPS, currentStep, failure, summary } from './progress.js';
@@ -103,7 +103,7 @@ export default function ReviewApply({ title, folder, listing, request, cover, se
           )}
           {retags.length > 0 && (
             <div className="ed-diff">
-              <div className="ed-row"><Shape shape="cookie" size={40}><Tags size={18} /></Shape><b>{title}</b></div>
+              <div className="ed-row"><Disc size={40}><Tags size={18} /></Disc><b>{title}</b></div>
               <table className="ed-diff-table">
                 <tbody>{retags.map((c) => <TagDiff key={c.path} change={c} />)}</tbody>
               </table>
@@ -111,7 +111,7 @@ export default function ReviewApply({ title, folder, listing, request, cover, se
           )}
           {moves.length > 0 && (
             <div className="ed-diff">
-              <div className="ed-row"><Shape shape="clover" size={40}><FolderInput size={18} /></Shape><b>Files that move</b></div>
+              <div className="ed-row"><Disc size={40}><FolderInput size={18} /></Disc><b>Files that move</b></div>
               {moves.map((m) => (
                 <div key={m.from} className="ed-mono ed-move"><s>{m.from}</s><br />{m.to}</div>
               ))}
@@ -128,18 +128,15 @@ export default function ReviewApply({ title, folder, listing, request, cover, se
         </div>
         <div className="ed-progress" role="progressbar" aria-valuemin={0} aria-valuemax={STEPS.length}
           aria-valuenow={Math.max(0, step)}>
-          <div className={busy ? 'ed-wave moving' : 'ed-wave'}
+          <div className={busy ? 'ed-progress-fill moving' : 'ed-progress-fill'}
             style={{ width: `${Math.max(4, Math.min(100, ((step + 0.5) / STEPS.length) * 100))}%` }} />
-          <span className="ed-rest" />
         </div>
         <ol className="ed-steps">
           {STEPS.map(([label, note], i) => {
             const state = i < step ? 'done' : i === step ? 'now' : '';
             return (
               <li key={i} className={state}>
-                <Shape shape={state === 'done' ? 'cookie' : state === 'now' ? 'sunny' : 'circle'} size={40} spin={state === 'now'}>
-                  <b>{state === 'done' ? <Check size={16} /> : i + 1}</b>
-                </Shape>
+                <Disc size={40}><b>{state === 'done' ? <Check size={16} /> : i + 1}</b></Disc>
                 <b>{label}</b>
                 <span>{note}</span>
               </li>
@@ -147,17 +144,17 @@ export default function ReviewApply({ title, folder, listing, request, cover, se
           })}
         </ol>
         {stopped && <div className="ed-error" role="alert">{stopped}</div>}
-        <div className="ed-row ed-apply-row">
+        <div className="ed-row">
           {batches.phase === 'applied' ? (
-            <button type="button" className="efab" onClick={onApplied}><Check size={22} /> Back to the album</button>
+            <button type="button" className="btn btn-primary" onClick={onApplied}><Check size={18} /> Back to the album</button>
           ) : (
-            <button type="button" className="efab" onClick={apply} disabled={batches.phase !== 'idle'}><Play size={22} /> {cta}</button>
+            <button type="button" className="btn btn-primary" onClick={apply} disabled={batches.phase !== 'idle'}><Play size={18} /> {cta}</button>
           )}
           {(batches.phase === 'applied' || batches.phase === 'failed') && batches.runs.some(Boolean) && (
-            <button type="button" className="efab tonal" onClick={batches.undo}><Undo2 size={22} /> Undo this batch</button>
+            <button type="button" className="btn btn-secondary" onClick={batches.undo}><Undo2 size={18} /> Undo this batch</button>
           )}
           {batches.phase === 'undone' && (
-            <button type="button" className="efab tonal" onClick={() => onBack(true)}><ArrowLeft size={22} /> Back to editing</button>
+            <button type="button" className="btn btn-secondary" onClick={() => onBack(true)}><ArrowLeft size={18} /> Back to editing</button>
           )}
         </div>
       </div>

@@ -5,6 +5,8 @@ WORKDIR /app/dashboard
 COPY dashboard/package*.json ./
 RUN npm ci --ignore-scripts
 COPY dashboard/ ./
+# The planets are drawn by the same code as the website's
+COPY docs/globe/ ../docs/globe/
 RUN npm run build
 
 # Stage 2: Compile the Rust server binary

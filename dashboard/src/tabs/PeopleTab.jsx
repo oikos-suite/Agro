@@ -4,6 +4,7 @@ import { gql } from '../api.js';
 import AccountsPanel from './AccountsPanel.jsx';
 import Avatar from '../Avatar.jsx';
 import { copyText } from '../clipboard.js';
+import PersonName from '../friends/PersonName.jsx';
 
 /**
  * The approval queue and the invite codes — the two things an open instance cannot run without.
@@ -103,7 +104,7 @@ export default function PeopleTab({ me, withKolbxyz = false, onUnauthorized }) {
               <li key={account.username} className="key-row">
                 <Avatar username={account.username} size={44} />
                 <span className="key-text">
-                  <span className="key-label">{account.username}</span>
+                  <span className="key-label"><PersonName username={account.username} /></span>
                   <span className="key-sub">Signed up {new Date(account.createdAt).toLocaleString()}</span>
                 </span>
                 <button
