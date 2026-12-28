@@ -1,7 +1,6 @@
 // Keeps planets turning: one loop for all of a page's canvases, asleep while none of them is on
 // screen or has anything to play. It draws less finely, or holds still, where that is too much work.
 import { painter } from './painter.js';
-import { WORLDS } from './worlds.js';
 
 const TURN = (2 * Math.PI) / 48, BEAT = 0.62, SPIN = (2 * Math.PI) / 7.44; // seconds: once around, one beat, one turn of the record
 
@@ -23,7 +22,7 @@ export function sleeve(url) {
 
 /** Null where the browser cannot draw in 3D. */
 export function turntable() {
-  const paint = painter();
+  const paint = painter(() => { if (!waiting) shown.forEach(draw); });
   if (!paint) return null;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const globes = new Map(), shown = new Set();
@@ -35,7 +34,7 @@ export function turntable() {
     if (!size || !(planet || image)) return;
     if (canvas.width !== size) canvas.width = canvas.height = size;
     const sway = Math.sin((played * Math.PI) / (BEAT * 8)) * 0.028;
-    const drawn = paint(context, size, { name: planet, world: WORLDS[planet], image, reach, spin, lean: lean + sway, turn: played * SPIN });
+    const drawn = paint(context, size, { planet, image, reach, spin, lean: lean + sway, turn: played * SPIN });
     if (drawn !== globe.drawn) globe.onDrawn((globe.drawn = drawn));
   }
 
@@ -56,8 +55,9 @@ export function turntable() {
     last = now;
     for (const globe of shown) {
       if (!moves(globe)) continue;
-      if (globe.playing) globe.played += past;
-      if (!globe.held) globe.spin += (globe.push *= 0.95) + (globe.playing ? past * TURN : 0);
+      const on = globe.playing && globe.drawn ? past : 0; // it starts in the pose of its picture
+      globe.played += on;
+      if (!globe.held) globe.spin += (globe.push *= 0.95) + on * TURN;
       draw(globe);
     }
     wake();
