@@ -8,6 +8,7 @@ use sha2::{Digest, Sha256};
 use std::time::{Duration, Instant};
 
 mod arrived;
+mod token;
 
 pub(super) fn clear_env() {
     for key in [
