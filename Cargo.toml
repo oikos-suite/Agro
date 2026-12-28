@@ -48,7 +48,10 @@ tokio-util = { version = "0.7", features = ["io"] }
 # truncation and skew rules are easy to write and easy to write *subtly* wrong, and a second factor
 # that quietly accepts the wrong codes is worse than none.
 totp-rs = "6.0.0"
-jsonwebtoken = "11.0.0"
+# Checks the ID tokens of an OIDC provider. It does no cryptography of its own and panics at the first
+# token when it is given none. `aws_lc_rs` rather than `rust_crypto`, which in this version brings
+# `rsa` 0.9 and its advisory (RUSTSEC-2023-0071). Needs a C compiler, as the bundled SQLite does.
+jsonwebtoken = { version = "11.0.0", features = ["aws_lc_rs"] }
 # Generates the OpenAPI spec for the REST surface from annotations on the handlers themselves, so
 # the spec cannot drift silently the way a hand-maintained document would.
 utoipa = { version = "6", features = ["axum_extras", "chrono"] }
@@ -59,4 +62,7 @@ utoipa-swagger-ui = { version = "10", features = ["axum"] }
 unwrap_used = "deny"
 
 [dev-dependencies]
+# Signs the tokens that `oidc` has to believe or refuse, with keys made for the test. The same crate
+# `jsonwebtoken` verifies with, so nothing more is compiled.
+aws-lc-rs = "1.20"
 proptest = "1"

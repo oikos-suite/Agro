@@ -174,12 +174,24 @@ pub struct TokenQuery {
     token: Option<String>,
 }
 
+/// Where a browser goes to tie an account to a person, or to prove whose it is. Anyone can write an
+/// address, so one never says which account that is: only the dashboard's own cookie does, and
+/// being `SameSite=Strict` it does not come along with a link from another site.
+const NEVER_BY_ADDRESS: [&str; 3] = [
+    "/api/v1/oidc/link",
+    "/api/v1/kolbxyz/link",
+    "/api/v1/kolbxyz/confirm",
+];
+
 pub async fn require_token(
     State(state): State<AppState>,
     Query(query): Query<TokenQuery>,
     mut request: Request,
     next: Next,
 ) -> Response {
+    let by_address = query
+        .token
+        .filter(|_| !NEVER_BY_ADDRESS.contains(&request.uri().path()));
     let presented = request
         .headers()
         .get(axum::http::header::AUTHORIZATION)
@@ -187,7 +199,7 @@ pub async fn require_token(
         .and_then(|value| value.strip_prefix("Bearer "))
         .map(str::trim)
         .map(str::to_string)
-        .or(query.token)
+        .or(by_address)
         .or_else(|| {
             request
                 .headers()

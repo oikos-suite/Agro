@@ -6,7 +6,7 @@ import { installFakeServer } from './test/fakeServer.js';
 /** The dashboard as someone finds it, at the address they came back to. */
 
 const leaveFor = vi.fn();
-vi.mock('./leave.js', () => ({ leaveFor: (to) => leaveFor(to) }));
+vi.mock('./leave.js', async (original) => ({ ...(await original()), leaveFor: (to) => leaveFor(to) }));
 
 const SIGN_IN = { enabled: true, linkedTo: 'Kolb', linkBy: null, hasPassphrase: true };
 const LOOK = { username: 'kolb', name: 'Kolb', animal: 'penguin', coat: 1, planet: 'snow', colour: '#dbe9fd', picture: null };

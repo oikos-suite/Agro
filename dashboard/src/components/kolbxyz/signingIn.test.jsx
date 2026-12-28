@@ -6,7 +6,7 @@ import { leaveFor } from '../../leave.js';
 import SignedOut from '../../SignedOut.jsx';
 import Arrival from './Arrival.jsx';
 
-vi.mock('../../leave.js', () => ({ leaveFor: vi.fn() }));
+vi.mock('../../leave.js', async (original) => ({ ...(await original()), leaveFor: vi.fn() }));
 vi.mock('../../vault.js', async (original) => ({ ...(await original()), unlockPresence: vi.fn(async () => {}) }));
 
 const { unlockPresence } = await import('../../vault.js');

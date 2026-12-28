@@ -1,7 +1,7 @@
 //! Finishing a flow: linking an identity or signing in.
 
 use super::*;
-use crate::db_identity::{AccountState, Role};
+use crate::db_identity::{Account, AccountState, Role};
 use crate::AppState;
 use axum::response::{IntoResponse, Redirect, Response};
 
@@ -50,56 +50,34 @@ pub(super) fn finish_sign_in(state: &AppState, config: &Config, claims: &Claims)
         }
     };
 
-    if crate::kolbxyz::signs_in_with_kolbxyz(state, &account.username) {
-        return fail("this account signs in with kolbxyz");
+    match turned_away(state, &account) {
+        Some(why) => fail(why),
+        None => arrived::wait(state, config, account.username),
     }
-    if !account.state.is_active() {
-        state.db.record_event(
-            crate::audit::Event::LoginFailed,
-            crate::audit::Record::new()
-                .user(&account.username)
-                .detail("OIDC sign-in for an account awaiting approval"),
-        );
-        return fail("this account is waiting for an administrator to approve it");
-    }
+}
 
-    let Ok(token) = state
-        .db
-        .mint_device_token(&account.username, "browser via SSO")
-    else {
-        return fail("could not issue a token");
-    };
+/// Why this account cannot be signed in this way, if it cannot.
+pub(super) fn turned_away(state: &AppState, account: &Account) -> Option<&'static str> {
+    if crate::kolbxyz::signs_in_with_kolbxyz(state, &account.username) {
+        return Some("this account signs in with kolbxyz");
+    }
+    if account.state.is_active() {
+        return None;
+    }
     state.db.record_event(
-        crate::audit::Event::LoginSucceeded,
+        crate::audit::Event::LoginFailed,
         crate::audit::Record::new()
             .user(&account.username)
-            .detail("via SSO"),
+            .detail("OIDC sign-in for an account awaiting approval"),
     );
-
-    // The vault envelope rides along exactly as it does for a passphrase login. It is null for an
-    // account that has not enrolled one, which is the client's cue to ask for a vault PIN and enrol
-    // — the server still never learns the PIN, so an SSO account keeps the same zero-knowledge
-    // property a passphrase account has.
-    let (vault_salt, vault_key_wrapped) = state
-        .db
-        .vault_envelope(&account.username)
-        .unwrap_or((None, None));
-
-    Redirect::to(&format!(
-        "/#token={}&username={}&vaultSalt={}&vaultKeyWrapped={}",
-        urlencoding::encode(&token),
-        urlencoding::encode(&account.username),
-        urlencoding::encode(vault_salt.as_deref().unwrap_or("")),
-        urlencoding::encode(vault_key_wrapped.as_deref().unwrap_or("")),
-    ))
-    .into_response()
+    Some("this account is waiting for an administrator to approve it")
 }
 
 pub(super) fn create_account_for(
     state: &AppState,
     config: &Config,
     claims: &Claims,
-) -> Result<crate::db_identity::Account, String> {
+) -> Result<Account, String> {
     // Signups being closed closes this door too. Identities that are *already* linked keep working
     // — only the creation of new accounts stops.
     if crate::login::signups_are_closed() {

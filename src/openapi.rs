@@ -45,6 +45,7 @@ use utoipa::{Modify, OpenApi, ToSchema};
         crate::oidc::start,
         crate::oidc::start_link,
         crate::oidc::callback,
+        crate::oidc::session,
         crate::kolbxyz::config,
         crate::kolbxyz::start,
         crate::kolbxyz::callback,

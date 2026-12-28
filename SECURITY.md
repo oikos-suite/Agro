@@ -146,6 +146,10 @@ A flow can only be finished by the browser that started it. A single-use `state`
 was started here, not by whom, so a cookie set on the way out has to come back with it. Otherwise
 someone could have another person open the last step of their own sign-in.
 
+**No address says who somebody is.** The one a browser lands on says that a sign-in ended, and the
+page asks for its session with a cookie no script can read, once. Where an account is tied to a
+person or proved to be theirs, a token in the address counts for nothing either.
+
 ## Signing in with a kolbxyz account
 
 Off unless the operator sets it. Where it is on, the kolbxyz account decides who somebody is and
@@ -155,7 +159,8 @@ this server decides what they may do. [How it works](docs/dev/architecture/kolbx
   takes its passphrase and second factor, or, where there is no passphrase, a signed-in device and
   the passkey used at that moment.
 - **Nothing that lets anyone in is written in an address.** Whoever came back is known by an
-  `HttpOnly` cookie. The code Wanda is opened with is worth nothing without the secret Wanda kept.
+  `HttpOnly` cookie, as after single sign-on. The code Wanda is opened with is worth nothing without
+  the secret Wanda kept.
 - **A device token does not administer.** Acting on somebody else wants the
   administrator's passkey, used in the last five minutes.
 - **A suspension there reaches every device here** within 30 seconds, open sockets included. A

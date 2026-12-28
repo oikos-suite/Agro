@@ -95,18 +95,16 @@ pub struct CallbackQuery {
 
 /// `GET /api/v1/oidc/callback` — the provider sends the browser back here.
 ///
-/// Ends by redirecting into the dashboard with a token in the fragment. A fragment rather than a
-/// query string because fragments are not sent to the server and do not land in access logs; the
-/// page reads it and immediately clears it.
+/// Ends on the dashboard with `#sso`, which carries nothing: the page asks for its session with the
+/// cookie it was given. See [`super::arrived`].
 #[utoipa::path(
     get,
     path = "/api/v1/oidc/callback",
     tag = "oidc",
     params(CallbackQuery),
     responses(
-        (status = 302, description = "Redirects into the dashboard, either with a token in the \
-                                       fragment (`/#token=...`) on success or an error message \
-                                       (`/#ssoError=...`) on failure"),
+        (status = 302, description = "Redirects into the dashboard, with `/#sso` on success or an \
+                                       error message (`/#ssoError=...`) on failure"),
         (status = 404, description = "SSO is not configured on this server"),
     ),
 )]

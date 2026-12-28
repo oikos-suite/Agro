@@ -5,13 +5,14 @@
  * whoever arrived is known to this server by a cookie no script can read. These calls ask it what
  * is left to ask them. The server side is `src/kolbxyz/`.
  */
-import { getToken, revoke } from './api.js';
-import { leaveFor } from './leave.js';
-import { deviceLabel, keepSession, TotpRequiredError } from './signIn.js';
+import { leaveFor, opensWanda } from './leave.js';
+import { changeSession, deviceLabel, TotpRequiredError } from './signIn.js';
 
 const API = '/api/v1/kolbxyz';
 /** Where to come back to after proving who one is. */
 const BACK_KEY = 'agro.back';
+/** A page of this dashboard, as the address names it: `#/library/album/3f2a`. */
+const PAGE = /^#\/[\w\-./%~!*'()]{0,512}$/;
 /** The username whose things are being brought over, when it was asked for from inside. */
 const BRINGING_KEY = 'agro.bringing';
 
@@ -55,6 +56,9 @@ export async function kolbxyzConfig() {
   }
 }
 
+/** `address` when it is a page of this dashboard, and nothing when it is anything else. */
+const pageOnly = (address) => (PAGE.test(address) ? address : '');
+
 export const startAddress = () => `${API}/start?device=${encodeURIComponent(deviceLabel())}`;
 
 /**
@@ -69,7 +73,7 @@ export function consumeKolbxyzFragment() {
   const error = params.get('kolbxyzError');
   if (!came && !error) return null;
 
-  const back = sessionStorage.getItem(BACK_KEY) ?? '';
+  const back = pageOnly(sessionStorage.getItem(BACK_KEY) ?? '');
   sessionStorage.removeItem(BACK_KEY);
   window.history.replaceState(null, '', window.location.pathname + window.location.search + back);
   return error ? { error: wordsFor(error) } : { came };
@@ -77,7 +81,7 @@ export function consumeKolbxyzFragment() {
 
 /** Goes to use the passkey, for something grave, and comes back to this very page. */
 export function leaveToConfirm() {
-  sessionStorage.setItem(BACK_KEY, window.location.hash);
+  sessionStorage.setItem(BACK_KEY, pageOnly(window.location.hash));
   leaveFor(`${API}/confirm`);
 }
 
@@ -128,16 +132,11 @@ export const bringOver = (username, passphrase, totpCode) =>
   });
 
 /** Ends the sign-in with a session for this browser, in place of the one it had. */
-export async function openSession() {
-  const before = getToken();
-  const session = keepSession(await ask('/session', {}));
-  if (before && before !== session.token) await revoke(before);
-  return session;
-}
+export const openSession = async () => changeSession(await ask('/session', {}));
 
 /** Says yes or no to Wanda. Resolves to the address that opens it, and to no other. */
 export async function answerWanda(allow) {
   const { to } = await ask('/wanda/answer', { allow });
-  if (!String(to).startsWith('wanda://agro?')) throw new Refused('broken');
+  if (!opensWanda(to)) throw new Refused('broken');
   return to;
 }

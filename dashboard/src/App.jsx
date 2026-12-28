@@ -11,6 +11,7 @@ import SignedOut from './SignedOut.jsx';
 import SecurityNudge from './SecurityNudge.jsx';
 import Arrival from './components/kolbxyz/Arrival.jsx';
 import CameBack from './components/kolbxyz/CameBack.jsx';
+import SsoArrival from './components/SsoArrival.jsx';
 import LinkNudge from './components/kolbxyz/LinkNudge.jsx';
 import { useKolbxyzSignIn } from './components/kolbxyz/useKolbxyzSignIn.js';
 import AuthStage from './expressive/AuthStage.jsx';
@@ -28,6 +29,9 @@ import LibraryTab from './tabs/LibraryTab.jsx';
 import SettingsTab from './tabs/SettingsTab.jsx';
 import ManagementTab from './tabs/ManagementTab.jsx';
 
+/** Who has just come back from signing in elsewhere, by what it left in the address. */
+const ARRIVALS = { kolbxyz: Arrival, sso: SsoArrival };
+
 const MOVED_TABS = { popular: 'stats', backups: 'devices', links: 'settings' };
 
 function getTabFromHash() {
@@ -44,14 +48,14 @@ function getTabFromHash() {
  *
  * Run during the first render rather than in an effect, so the app never paints the signed-out
  * screen for a frame on the way back from the identity provider. Each clears the fragment as it
- * reads it, so a token cannot linger in the address bar or the history.
+ * reads it. None of it says who came back: the server knows that by a cookie.
  */
 const cameBack = consumeKolbxyzFragment();
 const ssoResult = consumeSsoFragment();
 
 export default function App() {
   const [ssoError, setSsoError] = useState(cameBack?.error || ssoResult?.error || '');
-  const [came, setCame] = useState(cameBack?.came ?? '');
+  const [came, setCame] = useState(cameBack?.came ?? ssoResult?.came ?? '');
   const [locked, setLocked] = useState(!getToken());
   /**
    * Raised by any query the server refuses until a second factor exists. Registered once, because
@@ -170,10 +174,11 @@ export default function App() {
   const signIn = useKolbxyzSignIn(username);
 
   // Before anything else: it may be Wanda that is waiting, whoever is signed in here.
-  if (came === 'kolbxyz') {
+  const JustBack = Object.hasOwn(ARRIVALS, came) ? ARRIVALS[came] : null;
+  if (JustBack) {
     return (
       <AuthStage>
-        <Arrival
+        <JustBack
           onSignedIn={() => window.location.reload()}
           onGiveUp={(why) => {
             setSsoError(why);
