@@ -3,10 +3,11 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { installFakeServer } from '../test/fakeServer.js';
 import { forgetPeople } from '../friends/people.js';
 import NowBar from '../components/NowBar.jsx';
-import { danceOf, lookOf, pictureOf } from '../friends/look.js';
+import { danceOf, lookOf, pictureOf, sleepOf } from '../friends/look.js';
 import NowStage from './NowStage.jsx';
+import PlanetStage from './PlanetStage.jsx';
 import Progress from './Progress.jsx';
-import { describeSession } from './useNowPlaying.js';
+import { describeSession, stillPlaying } from './useNowPlaying.js';
 
 /** The globe itself needs a graphics card, so these tests only hear what it is asked to draw. */
 const { change, sleeve } = vi.hoisted(() => ({ change: vi.fn(), sleeve: vi.fn(async (url) => ({ url })) }));
@@ -47,13 +48,23 @@ describe('describeSession', () => {
   });
 });
 
+describe('stillPlaying', () => {
+  const now = Date.parse('2026-12-28T18:00:00Z');
+  it('believes a player that spoke lately, and not one that went quiet or never said when', () => {
+    expect(stillPlaying({ isPlaying: true, updatedAt: '2026-12-28T17:59:30.123456789+00:00' }, now)).toBe(true);
+    expect(stillPlaying({ isPlaying: false, updatedAt: '2026-12-28T17:59:30Z' }, now)).toBe(false);
+    expect(stillPlaying({ isPlaying: true, updatedAt: '2026-12-28T17:54:59Z' }, now)).toBe(false);
+    expect(stillPlaying({ isPlaying: true }, now)).toBe(false);
+  });
+});
+
 describe('the stage', () => {
   const stage = (handoff) => render(<NowStage username="kolb" handoff={handoff} nodes={[phone]} onUnlocked={() => {}} />);
 
-  it('greets the person, with their own animal and no record, while nothing has played', async () => {
+  it('greets the person, with their own animal asleep and no record, while nothing has played', async () => {
     const { container } = stage(null);
     expect(await screen.findByRole('heading', { name: 'Hi, kolb!' })).toBeTruthy();
-    expect(container.querySelector('.dancer img').getAttribute('src')).toBe(pictureOf(lookOf('kolb'), 'dance'));
+    expect(container.querySelector('.dancer img').getAttribute('src')).toBe(sleepOf(lookOf('kolb')));
     await waitFor(() => expect(change).toHaveBeenCalledWith({ image: null }));
     expect(sleeve).not.toHaveBeenCalled();
   });
@@ -67,11 +78,22 @@ describe('the stage', () => {
     await waitFor(() => expect(change).toHaveBeenCalledWith({ image: { url: '/art.jpg' } }));
   });
 
-  it('stands still when paused', async () => {
-    const { container } = stage({ ...session, isPlaying: false });
-    await waitFor(() => expect(container.querySelector('.dancer img')).toBeTruthy());
+  it('falls asleep when the music pauses, and wakes up to dance when it goes on', async () => {
+    const at = (isPlaying) => <NowStage username="kolb" handoff={{ ...session, isPlaying }} nodes={[phone]} onUnlocked={() => {}} />;
+    const { container, rerender } = render(at(false));
+    await waitFor(() => expect(container.querySelector('.is-asleep img').getAttribute('src')).toBe(sleepOf(lookOf('kolb'))));
+    expect(container.querySelector('.snores')).toBeTruthy();
     expect(container.querySelector('.is-playing')).toBeNull();
     expect(container.querySelector('.dance')).toBeNull();
+    rerender(at(true));
+    expect(container.querySelector('.is-asleep, .snores')).toBeNull();
+    expect(container.querySelector('.dance')).toBeTruthy();
+  });
+
+  it('just stands there when there is no picture of it asleep', () => {
+    const { container } = render(<PlanetStage dancer="/otter.webp" asleep="" planet="snow" playing={false} />);
+    expect(container.querySelector('.dancer img').getAttribute('src')).toBe('/otter.webp');
+    expect(container.querySelector('.is-asleep, .snores')).toBeNull();
   });
 
   it('keeps the still picture until the dance is unpacked, and for good when it is lost', async () => {

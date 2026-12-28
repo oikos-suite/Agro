@@ -53,6 +53,37 @@
 }
 @keyframes footing { 48% { transform: scale(0.82); opacity: 0.6; } }
 
+/* ── Asleep ────────────────────────────────────────────────────────────────────────────────── */
+
+/* Lying down it is a fifth wider, and its shadow, which follows the planet's curve, is in the picture. */
+.dancer.is-asleep::before { content: none; }
+.dancer.is-asleep img {
+  left: -10%; width: 120%; transform-origin: 50% 91%;
+  animation: lie-down 0.7s ease-out, breathe 2.2s 0.7s ease-in-out infinite alternate;
+}
+@keyframes lie-down {
+  0% { opacity: 0; transform: translateY(-7%) scale(0.94, 1.1); }
+  45% { opacity: 1; transform: scale(1.05, 0.92); }
+  75% { transform: scale(0.99, 1.02); }
+}
+@keyframes breathe { to { transform: scale(1.012, 1.04); } }
+
+/* They rise on the side of its face, where no animal has ears or a tail. */
+.snores { inset: 0; pointer-events: none; }
+.snores i {
+  position: absolute; left: 18%; top: 22%; font-size: calc(var(--r) * 0.42); font-style: normal; font-weight: 800; line-height: 1;
+  color: light-dark(#8f75dd, #cdbdff); opacity: 0; animation: snore 6.6s linear infinite;
+}
+.snores i:nth-child(2) { animation-delay: 2.2s; }
+.snores i:nth-child(3) { animation-delay: 4.4s; }
+@keyframes snore {
+  0% { opacity: 0; transform: translate(60%, 60%) scale(0.35) rotate(10deg); }
+  12% { opacity: 1; }
+  30% { transform: translate(-15%, 5%) scale(0.62) rotate(-8deg); }
+  66% { opacity: 1; transform: translate(-35%, -75%) scale(0.92) rotate(6deg); }
+  90%, 100% { opacity: 0; transform: translate(-90%, -135%) scale(1.05) rotate(-10deg); }
+}
+
 /* ── The air ───────────────────────────────────────────────────────────────────────────────── */
 
 .notes { inset: 0; pointer-events: none; }
@@ -133,5 +164,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dance, .dancer .poses img, .is-playing .dancer::before { animation: none; }
+  .dancer.is-asleep img, .snores i { animation: none; }
+  .snores i { opacity: 1; }
+  .snores i + i { display: none; }
   .notes { display: none; }
 }

@@ -24,6 +24,15 @@ export function describeSession(handoff, nodes) {
   };
 }
 
+/** A player says so every half a minute at most while it plays. One that has said nothing for this long
+    was killed, or lost its network: the same five minutes as for friends, in schema_social/presence.rs. */
+const SILENT_AFTER = 5 * 60_000;
+
+/** Whether music plays at `now`, by the server's clock. */
+export function stillPlaying({ isPlaying, updatedAt }, now) {
+  return !!isPlaying && now - Date.parse(updatedAt) < SILENT_AFTER;
+}
+
 /**
  * Keeps the elapsed time right between two polls, straight on its element. It wakes once a second,
  * when the text changes; the line beside it is moved by CSS alone.
