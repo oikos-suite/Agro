@@ -1,15 +1,17 @@
 import { Clock, Flame, Music2, Radio } from 'lucide-react';
-import Cookie from '../../expressive/Cookie.jsx';
+import { lookOf } from '../../friends/look.js';
+import Disc from '../../expressive/Disc.jsx';
 import { formatHours, formatHoursShort, periodDays, splitTitle } from './format.js';
 
-const DEVICE_TONES = ['primary', 'secondary', 'tertiary', 'tertiary-container', 'outline'];
+/** How many hues styles/tokens.css has for a split: they stay apart for colour-blind eyes too. */
+const SERIES = 5;
 
 /**
  * The period in one glance, after Wanda's stats screen: one huge figure and the song the period was
- * mostly about, then two square tiles — total time on a tonal square, the daily average on a
- * scalloped "sunny" shape — and where the listening happened as one split bar.
+ * mostly about, where the listening happened as one split bar, and beside it the total time, with
+ * the listener's own animal, and the daily average.
  */
-export default function StatsSummary({ stats, period, deviceName }) {
+export default function StatsSummary({ stats, period, deviceName, username }) {
   const days = periodDays(period, stats.firstPlayedAt);
   const perDay = stats.playsTotal / days;
   const top = stats.topTracks[0] ? splitTitle(stats.topTracks[0].name) : null;
@@ -24,9 +26,9 @@ export default function StatsSummary({ stats, period, deviceName }) {
 
         {top && (
           <div className="stats-top-song">
-            <Cookie shape="flower" size={64}>
+            <Disc size={64}>
               <Music2 size={26} />
-            </Cookie>
+            </Disc>
             <div className="stats-top-song-text">
               <span className="stats-overline">Top song</span>
               <span className="stats-top-title">{top.title}</span>
@@ -45,20 +47,15 @@ export default function StatsSummary({ stats, period, deviceName }) {
         {!deviceName && stats.byDevice.length > 0 && <DeviceSplit devices={stats.byDevice} />}
       </div>
 
-      <div className="stats-tiles-square">
-        <div className="stats-square stats-square-time">
-          <Clock size={26} />
-          <div>
-            <span className="stats-square-value">{formatHoursShort(stats.secsTotal)}</span>
-            <span className="stats-square-label">listened</span>
-          </div>
+      <div className="stats-tiles">
+        <div className="stats-tile stats-tile-time">
+          <span className="stats-tile-value">{formatHoursShort(stats.secsTotal)}</span>
+          <span className="stats-tile-label">listened</span>
+          <img src={`/friends/dance-${lookOf(username).animal}.webp`} alt="" />
         </div>
-        <div className="stats-square stats-square-sunny">
-          <Cookie shape="sunny" className="stats-sunny-shape" />
-          <div className="stats-sunny-text">
-            <span className="stats-square-value">{perDay >= 10 ? Math.round(perDay) : perDay.toFixed(1)}</span>
-            <span className="stats-square-label">plays a day</span>
-          </div>
+        <div className="stats-tile">
+          <span className="stats-tile-value">{perDay >= 10 ? Math.round(perDay) : perDay.toFixed(1)}</span>
+          <span className="stats-tile-label">plays a day</span>
         </div>
       </div>
     </div>
@@ -77,7 +74,7 @@ export function DeviceSplit({ devices, format = formatHours }) {
         {devices.map((device, index) => (
           <span
             key={device.name}
-            className={`tone-${DEVICE_TONES[index % DEVICE_TONES.length]}`}
+            className={`series-${(index % SERIES) + 1}`}
             style={{ flexGrow: device.value }}
             title={`${device.name} · ${format(device.value)}`}
           />
@@ -86,7 +83,7 @@ export function DeviceSplit({ devices, format = formatHours }) {
       <div className="device-split-legend">
         {devices.map((device, index) => (
           <span key={device.name}>
-            <i className={`tone-${DEVICE_TONES[index % DEVICE_TONES.length]}`} />
+            <i className={`series-${(index % SERIES) + 1}`} />
             {device.name}
             <b>{Math.round((device.value / total) * 100)}%</b>
           </span>

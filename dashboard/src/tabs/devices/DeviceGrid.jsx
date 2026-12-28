@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Check, Copy, Music2, Pencil, Plus, Smartphone, Terminal, Trash2, X } from 'lucide-react';
-import Cookie from '../../expressive/Cookie.jsx';
+import Disc from '../../expressive/Disc.jsx';
 import { copyText } from '../../clipboard.js';
 
 /**
- * Every player on the account as a tile — a phone on a cookie, a desktop on a clover — and, as the
- * last tile, the way to add one. Pairing mints a token under the name typed, then shows it once as
+ * Every player on the account as a tile and, as the last tile, the way to add one. Pairing mints a token under the name typed, then shows it once as
  * a QR code for Wanda and a config snippet for Wander.
  */
 export default function DeviceGrid({ nodes, username, onRename, onDelete, onPair }) {
@@ -33,9 +32,9 @@ export default function DeviceGrid({ nodes, username, onRename, onDelete, onPair
           return (
             <div key={node.deviceId} className={`device-tile ${node.isOnline ? 'is-online' : ''}`}>
               <div className="device-tile-top">
-                <Cookie shape={phone ? 'cookie' : 'clover'} size={64} className="device-shape">
+                <Disc size={64} className="device-shape">
                   {phone ? <Smartphone size={26} /> : <Terminal size={26} />}
-                </Cookie>
+                </Disc>
                 <div className="device-tile-actions">
                   <button className="icon-btn" onClick={() => onRename(node)} aria-label="Rename"><Pencil size={15} /></button>
                   <button className="icon-btn danger" onClick={() => onDelete(node)} aria-label="Remove"><Trash2 size={15} /></button>
@@ -65,7 +64,7 @@ export default function DeviceGrid({ nodes, username, onRename, onDelete, onPair
             </form>
           ) : (
             <button className="device-pair-open" onClick={() => setNaming(true)}>
-              <Cookie shape="sunny" size={64} className="device-shape"><Plus size={28} /></Cookie>
+              <Disc size={64} className="device-shape"><Plus size={28} /></Disc>
               <span className="device-name">Pair a device</span>
             </button>
           )}

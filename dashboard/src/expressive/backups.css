@@ -1,8 +1,8 @@
 /* ── Backups (tabs/backups) ────────────────────────────────────────────────────────────────────
-   The latest backup as a hero, how many of the kept slots are used as scalloped pips, and every
+   The latest backup as a hero, how many of the kept slots are used as dots, and every
    earlier one on a single line. */
 
-.backup-top { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 18px; }
+.backup-top { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 14px; }
 
 .backup-hero { gap: 22px; }
 .backup-hero-head { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
@@ -11,7 +11,6 @@
 .backup-hero-when {
   font-size: clamp(1.8rem, 2.8vw, 2.4rem);
   font-weight: 800;
-  font-variation-settings: var(--round-title);
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
@@ -26,31 +25,28 @@
   flex-direction: column;
   gap: 4px;
   padding: 16px;
-  border-radius: 22px 10px 22px 10px;
-  background: var(--md-sys-color-surface-container);
-  transition: transform 0.3s var(--m3-spring-fast), background-color 0.2s ease;
+  border-radius: 24px;
+  background: var(--well);
 }
 
-.backup-section svg { color: var(--md-sys-color-primary); margin-bottom: 6px; }
-.backup-section-count { font-size: 1.5rem; font-weight: 800; font-variation-settings: var(--round-title); line-height: 1; font-variant-numeric: tabular-nums; }
-.backup-section-label { font-size: 13px; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.backup-section svg { margin-bottom: 6px; }
+.backup-section-count { font-size: 1.5rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.backup-section-label { font-size: 15px; font-weight: 800; color: var(--md-sys-color-on-surface-variant); }
 
-.backup-section.is-sensitive { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
-.backup-section.is-sensitive svg, .backup-section.is-sensitive .backup-section-label { color: var(--md-sys-color-on-tertiary-container); }
+.backup-section.is-sensitive { background: var(--md-sys-color-primary-container); }
 
-.backup-note { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
-.backup-note svg { color: var(--md-sys-color-tertiary); flex-shrink: 0; }
+.backup-note { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--md-sys-color-on-surface-variant); }
+.backup-note svg { color: var(--mark); flex-shrink: 0; }
 
 /* ── Slots ───────────────────────────────────────────────────────────────────────────────── */
 
 .backup-slots { align-items: flex-start; justify-content: center; gap: 10px; }
 .backup-pips { display: flex; gap: 8px; }
-.backup-pips .pip-on .m3-shape-bg { fill: var(--md-sys-color-tertiary); }
-.backup-pips .pip-off .m3-shape-bg { fill: var(--md-sys-color-surface-container-highest); }
-.backup-pips .m3-shape { transition: transform 0.4s var(--m3-spring-fast); }
-.backup-slots-label { font-size: 1.4rem; font-weight: 800; font-variation-settings: var(--round-title); }
-.backup-slots-sub { font-size: 13px; line-height: 1.5; color: var(--md-sys-color-on-surface-variant); }
-.backup-slots-sub svg { vertical-align: -2px; color: var(--md-sys-color-primary); }
+.backup-pips .pip-on { background: var(--md-sys-color-secondary); }
+.backup-pips .pip-off { background: var(--well); }
+.backup-slots-label { font-size: 1.4rem; font-weight: 800; }
+.backup-slots-sub { font-size: 15px; line-height: 1.5; color: var(--md-sys-color-on-surface-variant); }
+.backup-slots-sub svg { vertical-align: -2px; color: var(--mark); }
 
 /* ── Earlier ─────────────────────────────────────────────────────────────────────────────── */
 
@@ -60,16 +56,13 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 10px 10px 10px 16px;
-  border-radius: 20px;
-  transition: background-color 0.2s ease;
+  min-height: 60px;
 }
 
-.backup-row:hover { background: var(--md-sys-color-surface-container); }
-.backup-row > svg { color: var(--md-sys-color-primary); flex-shrink: 0; }
+.backup-row > svg { flex-shrink: 0; }
 .backup-row-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.backup-row-when { font-weight: 700; }
-.backup-row-sub { font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
+.backup-row-when { font-weight: 800; }
+.backup-row-sub { font-size: 15px; color: var(--md-sys-color-on-surface-variant); }
 .backup-row-icons { display: flex; gap: 8px; color: var(--md-sys-color-outline); }
 
 .backup-notice { display: flex; align-items: center; justify-content: center; gap: 8px; }

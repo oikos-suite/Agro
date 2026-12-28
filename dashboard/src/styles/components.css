@@ -1,11 +1,6 @@
-/* Cards, switches, the passphrase box, buttons and chart rows: the pieces every page is built from. */
-
-/* Cards & Surfaces */
+/* How cards, the passphrase box and buttons are laid out. What they look like is in
+   expressive/surfaces.css and expressive/controls.css. */
 .card {
-  background: var(--md-sys-color-surface-container);
-  border: none;
-  border-radius: var(--radius-lg);
-  padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
@@ -18,82 +13,15 @@
 }
 
 .card-title {
-  font-size: var(--text-lg);
-  font-weight: 600;
-  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.card-subtitle {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
-/* Switch Toggle */
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 34px;
-  height: 18px;
-  flex-shrink: 0;
-}
-
-.switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  transition: 0.15s;
-  border-radius: 20px;
-}
-
-.slider:before {
-  position: absolute;
-  content: "";
-  height: 12px;
-  width: 12px;
-  left: 2px;
-  bottom: 2px;
-  background-color: var(--text-muted);
-  transition: 0.15s;
-  border-radius: 50%;
-}
-
-input:checked + .slider {
-  background-color: var(--text-primary);
-  border-color: var(--text-primary);
-}
-
-input:checked + .slider:before {
-  transform: translateX(16px);
-  background-color: var(--text-inverse);
-}
-
-/* Passphrase & Pairing Card */
-
 .passphrase-display {
   width: 100%;
   max-width: 480px;
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  padding: 10px 14px;
-  display: flex;
   justify-content: space-between;
-  align-items: center;
   font-family: 'JetBrains Mono', monospace;
   font-size: 14px;
   font-weight: 600;
@@ -103,40 +31,24 @@ input:checked + .slider:before {
 .code-snippet {
   width: 100%;
   max-width: 480px;
-  background: var(--bg-app);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xs);
-  padding: 10px 14px;
   font-family: 'JetBrains Mono', monospace;
   font-size: var(--text-xs);
   color: var(--text-secondary);
   text-align: left;
-  line-height: 1.5;
 }
 
-/* Generic Buttons */
-/* Buttons: Wanda's pills, 40 tall. They do not grow under the pointer; pressed, they square off
-   a little and settle (expressive/surfaces.css). */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 10px 20px;
   border-radius: var(--radius-pill);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.1px;
   line-height: 1;
   white-space: nowrap;
   border: none;
   cursor: pointer;
   font-family: inherit;
-  transition: transform 0.2s var(--m3-spring-fast), background-color 0.15s ease;
 }
-
-.btn:active:not(:disabled) { transform: scale(0.96); }
 .btn:disabled { opacity: 0.5; cursor: default; }
 
 .btn-primary {
@@ -145,47 +57,6 @@ input:checked + .slider:before {
 }
 .btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--md-sys-color-on-primary) 8%, var(--md-sys-color-primary)); }
 
-/* The quieter choice beside a filled one (Decline, Cancel): a neutral tonal pill. */
-.btn-secondary {
-  background: var(--md-sys-color-surface-container-highest);
-  color: var(--text-primary);
-}
-.btn-secondary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--md-sys-color-surface-container-highest));
-}
-
-.btn-danger {
-  background: var(--status-error-container);
-  color: var(--on-status-error-container);
-}
-.btn-danger:hover:not(:disabled) {
-  background: var(--status-error);
-  color: var(--on-status-error);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .btn:active:not(:disabled) { transform: none; }
-}
-
-/* ── Stats tab ─────────────────────────────────────────────────────────── */
-
-.top-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-/* ── Popular on Agro — a ranked chart, one bar per row ───────────────────────────────────────
-   Scaled to the leader and horizontal: rank and title need to stay
-   legible at any bar length, so the fill sits behind them as a track rather than being the row. */
-
-.chart-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--bg-surface-elevated);
 }

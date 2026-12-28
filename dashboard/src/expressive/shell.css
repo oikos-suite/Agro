@@ -1,150 +1,164 @@
-/* ── Expressive shell ──────────────────────────────────────────────────────────────────────────
-   Loaded after styles/ and overrides the shell in styles/layout.css. Material 3 Expressive as
-   Wanda does it: flat. The navigation sits straight on the page as an expanded rail, surfaces
-   are tonal fills with no outlines or shadows, and the type is large and rounded. */
+/* ── The shell ─────────────────────────────────────────────────────────────────────────────────
+   One flat page. A header floats on it with the brand, the pages in a pill and the person's
+   animal; the page scrolls as a page does. */
 
 :root {
-  --shell-gap: 14px;
-  --now-bar-height: 76px;
+  --gutter: clamp(18px, 3.4vw, 52px);
+  --header-height: 76px;
   --spring-soft: cubic-bezier(0.22, 1.35, 0.36, 1);
 }
 
-.app-shell {
-  position: relative;
-  z-index: 1;
-  grid-template-rows: 1fr;
-  grid-template-areas: "sidebar main";
-  gap: var(--shell-gap);
-  padding: var(--shell-gap) var(--shell-gap) 0;
-  background: transparent;
+.app-shell { min-height: 100vh; }
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  height: var(--header-height);
+  padding: 0 var(--gutter);
+  /* What scrolls under it fades into the page rather than meeting an edge. */
+  background: linear-gradient(var(--page) 78%, transparent);
 }
 
-/* Wanda's rail: on the page itself, no panel behind it. */
-.sidebar {
-  position: relative;
-  z-index: 1;
-  margin-bottom: calc(var(--now-bar-height) + var(--shell-gap) * 2);
-  padding: 22px 8px 16px;
-  background: transparent;
+.brand {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 11px;
   border: none;
-  border-radius: 0;
-}
-
-.sidebar-brand {
-  font-size: 22px;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink);
+  font-size: 23px;
   font-weight: 800;
-  font-variation-settings: 'ROND' 100;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  cursor: pointer;
 }
 
-.sidebar-nav { position: relative; gap: 4px; }
+.brand img { transition: rotate 0.5s var(--m3-spring-fast); }
+.brand:hover img { rotate: -8deg; }
+
+.app-nav {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--pale);
+}
 
 .nav-item {
-  position: relative;
-  z-index: 1;
-  height: 52px;
-  padding: 0 18px;
-  gap: 14px;
+  height: 44px;
+  padding: 0 20px;
   border: none;
-  font-size: 15px;
-  font-weight: 600;
-  transition: color 0.25s ease, background-color 0.2s ease;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: color 0.25s ease, scale 0.35s var(--m3-spring-fast);
 }
 
-.nav-item:hover { background: var(--md-sys-color-surface-container-high); transform: none; }
-.nav-item svg { width: 22px; height: 22px; }
+/* The names say it on a wide screen; the drawings are for the phone's bar. */
+.nav-item svg { display: none; }
+.nav-item[aria-current] { color: var(--md-sys-color-on-primary); }
+.nav-item:active { scale: 0.94; }
 
-.nav-item.active,
-.nav-item.active:hover {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  color: var(--md-sys-color-on-secondary-container);
-  font-weight: 700;
-  transform: none;
-}
-
-/* One tonal pill for the whole list, sprung to the active row: the rail's active indicator. */
 .nav-indicator {
   position: absolute;
-  top: 0;
+  z-index: -1;
+  top: 4px;
   left: 0;
-  right: 0;
-  height: 52px;
+  height: 44px;
   border-radius: var(--radius-pill);
-  background: var(--md-sys-color-secondary-container);
-  transform: translateY(calc(var(--nav-index) * 56px));
-  transition: transform 0.5s var(--spring-soft);
+  background: var(--md-sys-color-primary);
+  transition: translate 0.5s var(--spring-soft), width 0.4s ease;
 }
 
-.sidebar-footer { border-top: none; padding-top: 14px; }
+.app-header-end { justify-self: end; display: flex; align-items: center; gap: 8px; }
 
-/* Who is signed in: a label, not a menu. Settings and signing out are pages and buttons of their own. */
-.sidebar-who {
+.theme-button,
+.who-chip {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
-  font-weight: 700;
-  min-width: 0;
-}
-
-.sidebar-who-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* ── Main area & page header ─────────────────────────────────────────────────────────────── */
-
-.main-area { background: transparent; }
-
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 0 40px;
-  padding: 32px 0 0;
-}
-
-/* Wanda's screen title: a screen's own name, extra bold and rounded. */
-.page-header .page-title {
-  font-size: 40px;
+  height: 46px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--pale);
+  color: var(--ink);
+  font-size: 16px;
   font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.5px;
+  cursor: pointer;
+  transition: scale 0.35s var(--m3-spring-fast);
 }
 
+.theme-button { width: 46px; justify-content: center; }
+.theme-button svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; animation: theme-turn 0.5s var(--m3-spring-fast); }
+.who-chip { gap: 9px; padding: 0 18px 0 5px; }
+.who-chip > span:last-child { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(.theme-button, .who-chip):hover { scale: 1.05; }
+:is(.theme-button, .who-chip):active { scale: 0.95; }
+
+@keyframes theme-turn { from { rotate: -70deg; scale: 0.5; } }
+
+/* ── A page ────────────────────────────────────────────────────────────────────────────────── */
+
+.main-area {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px var(--gutter) 64px;
+}
+
+.has-player .main-area { padding-bottom: calc(var(--now-bar-height) + 72px); }
+
+/* Pages that are read and filled in rather than looked at stay narrow. */
+.main-area.page-settings,
+.main-area.page-management { max-width: 960px; }
+
+.page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.page-header .page-title { font-size: clamp(32px, 4vw, 44px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
 .page-header-actions { display: flex; gap: 8px; }
 
-/* A page's parts, one under another, each under a plain heading. */
-.page-section { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
-.page-section + .page-section { margin-top: 22px; }
-.page-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
-.page-section-title { font-size: 22px; line-height: 28px; font-weight: 700; }
+.page-content { display: flex; flex-direction: column; gap: 16px; animation: page-in 0.45s cubic-bezier(0.2, 0.8, 0.3, 1); }
 
-.page-content {
-  padding: 28px 40px calc(var(--now-bar-height) + 56px);
-  gap: 18px;
+@keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* A page's parts, one under another, each under a plain heading. */
+.page-section { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: calc(var(--header-height) + 8px); }
+.page-section + .page-section { margin-top: 24px; }
+.page-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.page-section-title { font-size: 23px; line-height: 1.25; font-weight: 800; letter-spacing: -0.01em; }
+
+.page-section-title small { margin-left: 5px; font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--quiet); white-space: nowrap; }
+
+.build-line { margin-top: 20px; text-align: center; font-size: 13.5px; color: var(--quiet); }
+
+/* ── A person ──────────────────────────────────────────────────────────────────────────────── */
+
+.avatar { display: inline-block; flex-shrink: 0; overflow: hidden; border-radius: 50%; vertical-align: middle; }
+.avatar img { display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 90%; }
+.avatar.is-listening img { animation: nod 0.62s ease-in-out infinite alternate; }
+
+@keyframes nod {
+  from { transform: rotate(-5deg) translateY(1%); }
+  to { transform: rotate(5deg) translateY(-2%); }
 }
 
-/* The two-factor suggestion sits between header and content, aligned with both. */
-.main-area > .nudge { margin: 18px 40px 0; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-/* Without a player bar there is nothing to keep clear at the bottom. */
-.app-shell:not(.has-player) { --now-bar-height: 0px; }
-.app-shell:not(.has-player) .sidebar { margin-bottom: var(--shell-gap); }
+@media (max-width: 1080px) {
+  .nav-item { padding: 0 14px; font-size: 15px; }
+  .who-chip { padding: 0 5px; }
+  .who-chip > span:last-child { display: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-indicator { transition: none; }
-}
-
-@media (max-width: 860px) {
-  :root { --shell-gap: 8px; }
-  .sidebar { padding: 16px 8px; }
-  .nav-item { padding: 0; }
-  .page-header { margin: 0 16px; }
-  .page-content { padding-left: 16px; padding-right: 16px; }
-  .main-area > .nudge { margin: 16px 16px 0; flex-wrap: wrap; }
-  .main-area > .nudge .nudge-text { flex-basis: calc(100% - 80px); }
-  /* Tab bars scroll sideways rather than breaking onto a second row. */
-  .page-content .segmented { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .page-content .segmented-btn { flex-shrink: 0; }
+  .nav-indicator, .page-content, .theme-button svg, .avatar img { transition: none; animation: none !important; }
 }

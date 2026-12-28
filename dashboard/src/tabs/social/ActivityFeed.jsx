@@ -1,13 +1,13 @@
-import { Activity, Award, Repeat, Sparkles } from 'lucide-react';
+import { Activity, Award, Heart, Repeat } from 'lucide-react';
 import Avatar from '../../Avatar.jsx';
-import Cookie from '../../expressive/Cookie.jsx';
+import Disc from '../../expressive/Disc.jsx';
 import { formatWhen } from './query.js';
 
-/** What each kind of event is drawn as: its icon on its own shape and colour. */
+/** What each kind of event is drawn as: its icon on a disc of its own colour. */
 const KINDS = {
-  MILESTONE: { icon: Award, shape: 'sunny', tone: 'tertiary' },
-  ON_REPEAT: { icon: Repeat, shape: 'clover', tone: 'secondary' },
-  NEW_FAVOURITE: { icon: Sparkles, shape: 'flower', tone: 'pink' }
+  MILESTONE: { icon: Award, tone: 'amber' },
+  ON_REPEAT: { icon: Repeat, tone: 'leaf' },
+  NEW_FAVOURITE: { icon: Heart, tone: 'pink' }
 };
 
 /** Milestones, repeat plays and new favourites from friends who share them, newest first. */
@@ -24,15 +24,15 @@ export default function ActivityFeed({ items, loaded }) {
     <div className="card">
       <ol className="feed-timeline">
         {items.map((item, index) => {
-          const kind = KINDS[item.kind] ?? { icon: Activity, shape: 'cookie', tone: 'primary' };
+          const kind = KINDS[item.kind] ?? { icon: Activity, tone: 'amber' };
           const Icon = kind.icon;
           return (
             <li key={`${item.username}-${item.at}-${index}`} className="feed-event">
               <span className="feed-avatar">
                 <Avatar username={item.username} size={44} />
-                <Cookie shape={kind.shape} size={26} className={`feed-badge tone-shape-${kind.tone}`}>
-                  <Icon size={13} strokeWidth={2.6} />
-                </Cookie>
+                <Disc size={26} className={`feed-badge disc-${kind.tone}`}>
+                  <Icon size={13} strokeWidth={3} />
+                </Disc>
               </span>
               <span className="feed-text">
                 <span><b>@{item.username}</b> {item.summary || `listened to ${item.title}`}</span>

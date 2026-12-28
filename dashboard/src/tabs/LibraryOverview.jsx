@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Disc3, Plus, Users } from 'lucide-react';
 import { coverUrl, createPlaylist, listAlbums, listFollowed, listPlaylists } from '../playlistApi.js';
 import PlaylistCover from '../components/library/PlaylistCover.jsx';
+import { askText } from '../dialogs.js';
 
 /**
  * The Library tab's front page: playlists first, then albums, each a wall of covers that opens a
@@ -40,7 +41,7 @@ export default function LibraryOverview({ username, onOpenPlaylist, onOpenAlbum,
   }, [username, load]);
 
   const newPlaylist = async () => {
-    const title = window.prompt('Name the new playlist')?.trim();
+    const title = (await askText('Name the new playlist', { action: 'Create' }))?.trim();
     if (!title) return;
     try {
       onOpenPlaylist(await createPlaylist(title));
@@ -58,14 +59,14 @@ export default function LibraryOverview({ username, onOpenPlaylist, onOpenAlbum,
   });
 
   return (
-    <div className="card">
+    <div>
       {error && <div className="detail-banner" role="alert">{error}</div>}
 
       <section className="lib-section">
         <div className="lib-section-head">
-          <span className="lib-section-title">Playlists</span>
+          <h2 className="lib-section-title">Playlists</h2>
           <div className="lib-section-actions">
-            <button type="button" className="pill-btn" onClick={newPlaylist}><Plus size={13} /> New playlist</button>
+            <button type="button" className="pill-btn" onClick={newPlaylist}><Plus size={18} strokeWidth={2.8} /> New playlist</button>
           </div>
         </div>
         {playlists === null ? (
@@ -78,7 +79,7 @@ export default function LibraryOverview({ username, onOpenPlaylist, onOpenAlbum,
               <div key={p.id} className="cover-tile clickable" {...open(() => onOpenPlaylist(p.id))}>
                 <div className="cover-art">
                   <PlaylistCover items={p.items} />
-                  {p.editAccess !== 'OFF' && <span className="cover-badge"><Users size={10} /> Collab</span>}
+                  {p.editAccess !== 'OFF' && <span className="cover-badge"><Users size={13} strokeWidth={2.6} /> Collab</span>}
                 </div>
                 <div className="cover-title">{p.title}</div>
                 <div className="cover-sub">{p.userId === username ? 'You' : p.userId} · {p.itemCount}</div>
@@ -90,7 +91,7 @@ export default function LibraryOverview({ username, onOpenPlaylist, onOpenAlbum,
 
       <section className="lib-section">
         <div className="lib-section-head">
-          <span className="lib-section-title">Albums</span>
+          <h2 className="lib-section-title">Albums</h2>
           <div className="lib-section-actions">
             <button type="button" className="pill-btn" onClick={onBrowseAll}>Browse everything</button>
           </div>

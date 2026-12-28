@@ -12,6 +12,7 @@ import AddTracksPanel from '../components/library/AddTracksPanel.jsx';
 import { DetailsForm, SharingSelects } from '../components/library/OwnerControls.jsx';
 import { copyText } from '../clipboard.js';
 import { VISIBILITY_LABEL, formatTotal, songCount } from '../components/library/format.js';
+import { askYes, tell } from '../dialogs.js';
 
 const CAN_ADD = ['OWNER', 'EDITOR', 'CONTRIBUTOR'];
 const CAN_REARRANGE = ['OWNER', 'EDITOR'];
@@ -58,13 +59,13 @@ export default function PlaylistDetail({ id, me, onBack, onUnauthorized }) {
   };
 
   const removeOne = async () => {
-    if (!window.confirm(`Delete "${playlist.title}"? Everyone following it loses it too.`)) return;
+    if (!(await askYes(`Delete “${playlist.title}”?`, { text: 'Everyone following it loses it too.', action: 'Delete' }))) return;
     try {
       await deletePlaylist(playlist.id);
       onBack();
     } catch (failure) {
       if (failure.unauthorized) onUnauthorized?.();
-      else window.alert(`Couldn't delete it: ${failure.message}`);
+      else void tell('It could not be deleted', { text: failure.message });
     }
   };
 

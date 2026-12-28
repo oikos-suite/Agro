@@ -1,22 +1,5 @@
-import { Smartphone, Laptop, Tablet, Headphones, Speaker, Globe } from 'lucide-react';
-import Cookie from './Cookie.jsx';
-import { cookiePath } from './shapes.js';
-
-/** Each device rides a ring on its own M3 Expressive shape, in its own tonal colour. */
-const ORBITERS = [
-  { icon: Smartphone, ring: 'inner', at: 0, shape: 'cookie', tone: 'primary' },
-  { icon: Speaker, ring: 'inner', at: 180, shape: 'circle', tone: 'pink' },
-  { icon: Laptop, ring: 'middle', at: 120, shape: 'clover', tone: 'tertiary' },
-  { icon: Tablet, ring: 'middle', at: 300, shape: 'flower', tone: 'secondary-solid' },
-  { icon: Headphones, ring: 'outer', at: 210, shape: 'sunny', tone: 'secondary' },
-];
-
-/** The rings themselves wave, like M3 Expressive's circular progress indicator. */
-const RING_PATHS = {
-  inner: cookiePath(30, 0.012, 720),
-  middle: cookiePath(38, 0.01, 720),
-  outer: cookiePath(46, 0.008, 720),
-};
+import { Globe } from 'lucide-react';
+import PlanetStage from '../stage/PlanetStage.jsx';
 
 /** GitHub's mark. lucide no longer ships brand logos, so it is drawn here. */
 function GitHubMark() {
@@ -28,41 +11,22 @@ function GitHubMark() {
 }
 
 /**
- * The signed-out page around the sign-in or setup card: what this server is, set like the promo
- * site's hero, and the card itself held in an orbit of devices, the thing Agro keeps in sync.
+ * The signed-out page around the sign-in or setup card: Agro's own little horse
+ * dancing on its planet, what this server is in a line, and the card itself beside them.
  */
 export default function AuthStage({ children }) {
   return (
     <div className="auth-stage">
       <section className="auth-hero">
-        <h1 className="auth-hero-title">
-          Your music,
-          <br />
-          <span>on every device you own.</span>
-        </h1>
+        <PlanetStage animal="horse" planet="lavender" playing record />
+        <h1 className="auth-hero-title">Your music, on every device you own.</h1>
         <p className="auth-hero-sub">
           Start on your desktop, pick up on your phone, listen along with friends, on a server
           you run, with every social switch off until you turn it on.
         </p>
       </section>
 
-      <section className="auth-orbit-stage">
-        <div className="auth-orbit" aria-hidden="true">
-          {['inner', 'middle', 'outer'].map((ring) => (
-            <div key={ring} className={`orbit-ring ${ring}`}>
-              <svg className="orbit-wave" viewBox="0 0 100 100">
-                <path d={RING_PATHS[ring]} />
-              </svg>
-              {ORBITERS.filter((o) => o.ring === ring).map(({ icon: Icon, at, shape, tone }) => (
-                <span key={at} className={`orbit-node orbit-${tone}`} style={{ '--at': `${at}deg` }}>
-                  <Cookie shape={shape} size={56}>
-                    <Icon size={22} strokeWidth={2.2} />
-                  </Cookie>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
+      <section className="auth-side">
         {children}
       </section>
 

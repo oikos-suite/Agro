@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FolderTree, ImageIcon, ShieldCheck } from 'lucide-react';
-import Shape from './Shape.jsx';
+import Disc from '../expressive/Disc.jsx';
 import UnlockCard from './UnlockCard.jsx';
 import EditHero from './EditHero.jsx';
 import CoverCard from './CoverCard.jsx';
@@ -141,16 +141,16 @@ export default function AlbumEditor({ albumId, coverSrc, back, onClose, onApplie
     <div className={drop.dropping ? 'ed-dropping' : ''} {...drop.props}>
       {back}
       <div className="ed-signed">
-        <Shape shape="cookie" size={44}><ShieldCheck size={20} /></Shape>
+        <Disc size={40} className="disc-leaf"><ShieldCheck size={19} /></Disc>
         <span>Editing unlocked as <b>{status?.serverUser}</b>, admin of {status?.server}.</span>
-        <button type="button" onClick={async () => { await lock().catch(fail); setStage('locked'); }}>Lock</button>
+        <button type="button" className="pill-btn" onClick={async () => { await lock().catch(fail); setStage('locked'); }}>Lock</button>
       </div>
       {folders.length > 1 && (
         <div className="ed-row ed-tools">
           <span className="card-subtitle">This album is in {folders.length} folders. Editing</span>
-          <div className="bgroup" role="group" aria-label="Folder">
+          <div className="segmented" role="group" aria-label="Folder">
             {folders.map((f) => (
-              <button key={f} type="button" className={f === folder ? 'on' : ''} onClick={() => loadFolder(f)}>{f || 'Library root'}</button>
+              <button key={f} type="button" className={`segmented-btn ${f === folder ? 'active' : ''}`} onClick={() => loadFolder(f)}>{f || 'Library root'}</button>
             ))}
           </div>
         </div>
@@ -158,11 +158,11 @@ export default function AlbumEditor({ albumId, coverSrc, back, onClose, onApplie
       <EditHero draft={draft} several={several} artistHint={commonest(readable, 'artist')} coverSrc={cover?.url || coverSrc} coverLabel={cover ? 'Your image' : 'In the files'}
         onField={setAlbum} onCover={() => setShowCovers((s) => !s)} meta={`${readable.length} songs · ${formats}`} />
       <div className="ed-row ed-tools">
-        <div className="bgroup" role="group" aria-label="Edit tools">
-          <button type="button" className={showCovers ? 'on' : ''} aria-pressed={showCovers} onClick={() => setShowCovers((s) => !s)}>
+        <div className="ed-row" role="group" aria-label="Edit tools">
+          <button type="button" className={`pill-btn ${showCovers ? 'primary' : ''}`} aria-pressed={showCovers} onClick={() => setShowCovers((s) => !s)}>
             <ImageIcon size={18} /> Cover
           </button>
-          <button type="button" className={organize ? 'on' : ''} aria-pressed={organize} onClick={() => setOrganize((o) => !o)}>
+          <button type="button" className={`pill-btn ${organize ? 'primary' : ''}`} aria-pressed={organize} onClick={() => setOrganize((o) => !o)}>
             <FolderTree size={18} /> File names
           </button>
         </div>

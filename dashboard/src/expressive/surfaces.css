@@ -1,61 +1,28 @@
-/* ── Expressive surfaces ───────────────────────────────────────────────────────────────────────
-   Cards, tabs, tiles and fields in Wanda's language: flat tonal surfaces with no outlines or
-   shadows, Wanda's shape scale, heavy rounded type, pill controls that square off a little under
-   the pointer, and spring motion. */
+/* ── Surfaces ──────────────────────────────────────────────────────────────────────────────────
+   Soft cards on the flat page, wells inside them, pills for everything that is pressed. No
+   outlines and no shadows. A press swells and settles. */
 
-.card {
-  background: var(--md-sys-color-surface-container);
-  border: none;
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  box-shadow: none;
-}
+.card { padding: 24px; border: none; border-radius: var(--radius-lg); background: var(--card); box-shadow: none; }
 
-.card-title {
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: 0;
-  color: var(--md-sys-color-on-surface);
-}
-
-.card-title svg { color: var(--md-sys-color-primary); }
-
-.card-subtitle {
-  margin-top: 4px;
-  font-size: 13.5px;
-  color: var(--md-sys-color-on-surface-variant);
-}
+.card-title { font-size: 19px; font-weight: 800; line-height: 1.3; letter-spacing: 0; color: var(--ink); }
+.card-title svg { color: var(--quiet); }
+.card-subtitle { margin-top: 4px; font-size: 15px; color: var(--quiet); }
 
 /* A card holding only a tab bar is a wrapper, not a surface: the bar carries itself. */
-.card:has(> .segmented:only-child) {
-  padding: 0 !important;
-  background: none;
-  border: none;
-}
+.card:has(> .segmented:only-child) { padding: 0 !important; background: none; }
 
-/* ── M3 Expressive shape (Cookie.jsx) ────────────────────────────────────────────────────── */
+/* ── A drawing on a soft disc (Disc.jsx) ─────────────────────────────────────────────────── */
 
-.m3-shape {
-  position: relative;
+.disc {
   flex-shrink: 0;
   display: inline-grid;
   place-items: center;
+  border-radius: 50%;
+  background: var(--md-sys-color-primary-container);
+  color: var(--ink);
 }
 
-.m3-shape-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: var(--md-sys-color-primary-container);
-  transition: scale 0.7s var(--spring-soft);
-}
-
-.m3-shape > :not(.m3-shape-bg) { position: relative; color: var(--md-sys-color-on-primary-container); }
-
-/* ── Tabs & pills ────────────────────────────────────────────────────────────────────────────
-   Sub-pages are Wanda's connected toggle group: segments 2px apart, tight inner corners and round
-   outer ones, the chosen segment filled with the primary colour and rounded all the way. */
+/* ── Tabs & pills ────────────────────────────────────────────────────────────────────────── */
 
 /* A tab's sub-pages (SubTabs.jsx), with that page's own controls pushed to the right. */
 .subtabs-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
@@ -65,69 +32,45 @@
   align-self: flex-start;
   flex-wrap: wrap;
   gap: 2px;
-  padding: 0;
-  background: none;
+  padding: 4px;
   border: none;
-  border-radius: 0;
+  border-radius: 26px;
+  background: var(--pale);
   overflow: visible;
 }
+
+.card .segmented { background: var(--well); }
 
 .segmented-btn,
 .pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 16px;
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-pill);
-  color: var(--md-sys-color-on-surface-variant);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  transition: background-color 0.2s ease, color 0.2s ease, border-radius 0.3s var(--m3-spring-fast), transform 0.25s var(--m3-spring-fast);
-}
-
-.segmented-btn {
-  height: 48px;
-  padding: 0 20px;
-  border-radius: var(--radius-xs);
-  background: var(--md-sys-color-surface-container-high);
-  color: var(--md-sys-color-on-surface);
-}
-
-.segmented-btn:first-child { border-radius: 24px var(--radius-xs) var(--radius-xs) 24px; }
-.segmented-btn:last-child { border-radius: var(--radius-xs) 24px 24px var(--radius-xs); }
-.segmented-btn:hover { background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); }
-.segmented-btn:active { transform: scale(0.96); }
-
-.segmented-btn.active,
-.segmented-btn.active:hover {
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  border-radius: 24px;
-  font-weight: 600;
-}
-
-/* A page's small action (Add friend, Browse everything): a tonal pill. */
-.pill-btn {
-  height: 40px;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
   padding: 0 18px;
   border: none;
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, scale 0.35s var(--m3-spring-fast);
 }
 
-.pill-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) 8%, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-secondary-container); }
-.pill-btn:active:not(:disabled) { border-radius: var(--radius-sm); }
+.segmented-btn { height: 42px; background: transparent; }
+.segmented-btn:hover { background: var(--well); color: var(--ink); }
+.segmented-btn.active,
+.segmented-btn.active:hover { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-weight: 800; }
 
-/* M3 Expressive buttons square off a little while pressed. */
-.btn { transition: transform 0.25s var(--m3-spring-fast), border-radius 0.3s var(--m3-spring-fast), background-color 0.15s ease, border-color 0.15s ease; }
-.btn:active:not(:disabled) { border-radius: var(--radius-sm); }
-
-/* ── Charts ──────────────────────────────────────────────────────────────────────────────── */
-
-.chart-row { border-radius: var(--radius-md); background: var(--md-sys-color-surface-container); border: none; transition: background-color 0.2s ease, transform 0.3s var(--m3-spring-fast); }
+/* A page's small action (Add friend, Browse everything): quiet, white on the page. */
+.pill-btn { background: var(--pale); }
+:is(.card, .nudge) .pill-btn { background: var(--well); }
+.pill-btn:hover:not(:disabled) { background: var(--pale); color: var(--ink); scale: 1.04; }
+:is(.card, .nudge) .pill-btn:hover:not(:disabled) { background: var(--well); }
+:is(.segmented-btn, .pill-btn):active:not(:disabled) { scale: 0.95; }
 
 /* ── Fields, empties, banners ────────────────────────────────────────────────────────────── */
 
@@ -136,36 +79,38 @@
 .card input[type="password"],
 .card input[type="number"],
 .card textarea {
-  background: var(--md-sys-color-surface-container-high);
+  min-height: 48px;
+  padding: 11px 18px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: 24px;
+  background: var(--well);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
   transition: box-shadow 0.2s ease;
 }
 
 .form-input:focus,
 .card input:focus,
 .card textarea:focus,
-.card select:focus {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
-}
+.card select:focus { outline: none; box-shadow: inset 0 0 0 3px var(--md-sys-color-primary); }
+
+::placeholder { color: var(--quiet); opacity: 0.85; }
 
 .empty-hint {
   padding: 30px 24px;
-  background: var(--md-sys-color-surface-container-low);
   border: none;
   border-radius: var(--radius-lg);
-  color: var(--md-sys-color-on-surface-variant);
+  background: color-mix(in srgb, var(--card) 50%, transparent);
+  color: var(--quiet);
+  font-size: 16px;
 }
 
-/* A suggestion worth acting on: the primary container, as Wanda draws its offer cards. */
+.card .empty-hint { border-radius: var(--radius-md); background: var(--well); }
+
+/* A suggestion worth acting on. */
 .nudge {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
   border-radius: var(--radius-lg);
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
-  border: none;
+  background: var(--card);
+  color: var(--ink);
 }
-

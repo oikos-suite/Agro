@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link2, Share2, Trash2, ExternalLink, Copy, AlertTriangle } from 'lucide-react';
 import { gql } from '../api.js';
-import Cookie from '../expressive/Cookie.jsx';
+import Disc from '../expressive/Disc.jsx';
 
 /**
  * Every link this account has minted, with its hit count and a way to remove it.
@@ -89,9 +89,9 @@ export default function LinksTab({ username, onUnauthorized }) {
               const forwarding = link.kind === 'SHORT';
               return (
                 <li key={`${link.kind}:${link.id}`} className="link-row">
-                  <Cookie shape={forwarding ? 'clover' : 'cookie'} size={48} className="link-shape">
+                  <Disc size={48} className="link-shape">
                     {forwarding ? <Link2 size={20} /> : <Share2 size={20} />}
-                  </Cookie>
+                  </Disc>
                   <span className="link-text">
                     <span className="link-label">{link.label || link.id}</span>
                     <span className="link-target" title={link.target}>{link.target}</span>

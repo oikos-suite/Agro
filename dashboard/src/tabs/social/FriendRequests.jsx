@@ -34,11 +34,11 @@ export default function FriendRequests({ requests, onChanged, onUnauthorized }) 
 
   const row = (request, actions) => (
     <li key={request.username} className="key-row">
-      <Avatar username={request.username} size={36} />
+      <Avatar username={request.username} size={52} />
       <span className="key-text">
         <span className="key-label">{request.displayName || request.username}</span>
         <span className="key-sub">
-          @{request.username} · {request.outgoing ? 'waiting for them to accept' : 'wants to be friends'}
+          @{request.username} · {request.outgoing ? 'not answered yet' : 'wants to be friends'}
         </span>
       </span>
       {actions}

@@ -3,56 +3,56 @@ import Avatar from '../../Avatar.jsx';
 import { formatWhen } from './query.js';
 
 /**
- * Each friend as a card: who they are and, when they share it, what they are playing — with the
- * cover washed across the top of the card, so a glance at the grid says who is listening.
+ * Each friend as a line: their animal, wearing its headphones and nodding along when they are
+ * listening, and beside it what they play, with its cover. Whoever listens now comes first.
  */
 export default function FriendsGrid({ friends, loaded }) {
   if (friends.length === 0) {
     return (
-      <div className="empty-hint">
-        {loaded ? 'No friends yet. Use Add friend, or add them from Wanda or Wander.' : 'Loading…'}
+      <div className="empty-hint friends-empty">
+        <img src="/friends/dance-horse.webp" alt="" />
+        <span>{loaded ? 'No friends yet. Use Add friend, or add them from Wanda or Wander.' : 'Loading…'}</span>
       </div>
     );
   }
 
-  return (
-    <div className="friend-grid">
-      {friends.map(({ profile, nowPlaying }) => {
-        const playing = nowPlaying?.isPlaying;
-        const art = playing && nowPlaying.artworkUrl;
-        return (
-          <div key={profile.username} className={`friend-card ${playing ? 'is-playing' : ''}`}>
-            {art && <div className="friend-art" style={{ backgroundImage: `url("${art.replace(/"/g, '%22')}")` }} />}
-            <div className="friend-head">
-              <Avatar username={profile.username} size={52} />
-              <div className="friend-who">
-                <span className="friend-name">{profile.displayName || profile.username}</span>
-                <span className="friend-handle">@{profile.username}</span>
-              </div>
-            </div>
-            {profile.bio && <p className="friend-bio">{profile.bio}</p>}
+  const playing = (friend) => !!friend.nowPlaying?.isPlaying;
+  const ordered = [...friends].sort((a, b) => playing(b) - playing(a));
 
-            {playing ? (
-              <div className="friend-now">
-                <div className="audio-pulse-indicator is-playing">
-                  <span className="wave-bar bar-1" /><span className="wave-bar bar-2" />
-                  <span className="wave-bar bar-3" /><span className="wave-bar bar-4" />
-                </div>
-                <span className="friend-now-text">
-                  <span className="friend-now-title">{nowPlaying.trackTitle}</span>
-                  <span className="friend-now-artist">{nowPlaying.artistName}</span>
-                </span>
-              </div>
-            ) : (
-              <div className="friend-idle">
-                {profile.showNowPlaying
-                  ? <><Music2 size={14} />{nowPlaying?.updatedAt ? `Last heard ${formatWhen(nowPlaying.updatedAt)}` : 'Not playing'}</>
-                  : <><EyeOff size={14} />Keeps it private</>}
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
+  return (
+    <ul className="card friend-list">
+      {ordered.map((friend) => (
+        <FriendRow key={friend.profile.username} {...friend} playing={playing(friend)} />
+      ))}
+    </ul>
+  );
+}
+
+function FriendRow({ profile, nowPlaying, playing }) {
+  return (
+    <li className={`friend-row ${playing ? 'is-playing' : ''}`}>
+      <Avatar username={profile.username} size={60} listening={playing} />
+      <span className="friend-text">
+        <span className="friend-line">
+          <span className="friend-name">{profile.displayName || profile.username}</span>
+          <span className="friend-handle">@{profile.username}</span>
+        </span>
+        {playing ? (
+          <span className="friend-now">{nowPlaying.trackTitle} <span>· {nowPlaying.artistName}</span></span>
+        ) : (
+          <span className="friend-idle">
+            {profile.showNowPlaying
+              ? (nowPlaying?.updatedAt ? `Last heard ${formatWhen(nowPlaying.updatedAt)}` : 'Not playing')
+              : <><EyeOff size={15} />Keeps it private</>}
+          </span>
+        )}
+        {profile.bio && <span className="friend-bio">{profile.bio}</span>}
+      </span>
+      {playing && (
+        <span className="friend-cover">
+          {nowPlaying.artworkUrl ? <img src={nowPlaying.artworkUrl} alt="" /> : <Music2 size={22} />}
+        </span>
+      )}
+    </li>
   );
 }

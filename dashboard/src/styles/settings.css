@@ -5,9 +5,6 @@
    whole right-hand side empty while the fields themselves stayed cramped. `page-content` already
    provides the page gutter, so there is nothing else holding it in. */
 .settings-page {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
   width: 100%;
 }
 
@@ -33,9 +30,7 @@
 .switch-row {
   display: flex;
   align-items: center;
-  gap: 8px;
   font-size: var(--text-sm);
-  color: var(--text-secondary);
   cursor: pointer;
 }
 
@@ -60,7 +55,8 @@
   line-height: 1.5;
 }
 
-.sealed-note strong { color: var(--text-secondary); font-weight: 600; }
+.sealed-note svg { flex-shrink: 0; margin-top: 3px; }
+.sealed-note strong { color: var(--text-secondary); font-weight: 800; }
 
 /* ---------------------------------------------------------------------------
    Form fields

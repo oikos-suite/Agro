@@ -3,8 +3,8 @@
  * contacted (privacy-first, zero telemetry). Licences sit next to each font
  * in ./assets/fonts/.
  *
- * Google Sans Flex (OFL-1.1): the suite's face, the same file the dashboard
- * and Wanda ship (dashboard/public/fonts), converted to WOFF2 with fontTools
+ * Google Sans Flex (OFL-1.1): the suite's face, the same file Wanda ships,
+ * converted to WOFF2 with fontTools
  * (`pyftsubset ... --layout-features='*' --flavor=woff2`), wght and ROND axes kept.
  *
  * JetBrains Mono (OFL-1.1): weight-axis variable WOFF2, latin and latin-ext

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { UserX, UserCheck, HardDrive, Trash2 } from 'lucide-react';
 import { gql } from '../api.js';
 import Avatar from '../Avatar.jsx';
+import { askText } from '../dialogs.js';
 
 /**
  * Every account on the instance, and the things an administrator can do to one.
@@ -67,14 +68,12 @@ export default function AccountsPanel({ me, onUnauthorized }) {
     }
   }
 
-  function changeQuota(account) {
+  async function changeQuota(account) {
     const current = account.quotaBytes ? Math.round(account.quotaBytes / MB) : 0;
-    const typed = window.prompt(
-      `Storage quota for “${account.username}”, in MB.\n\n` +
-      'This caps the spool — the staging area for files being passed between devices. ' +
-      '0 means unlimited.',
-      String(current)
-    );
+    const typed = await askText(`Storage for ${account.username}, in MB`, {
+      text: 'This caps the spool, where files wait while they pass from one device to another. 0 means unlimited.',
+      value: String(current)
+    });
     if (typed === null) return;
     const mb = Number(typed);
     if (!Number.isFinite(mb) || mb < 0) {
@@ -85,15 +84,15 @@ export default function AccountsPanel({ me, onUnauthorized }) {
       `${account.username} now has ${mb === 0 ? 'no' : `a ${mb} MB`} quota.`);
   }
 
-  function remove(account) {
+  async function remove(account) {
     // Typed, not clicked. This takes the account's devices, sessions, settings and credentials
     // with it, and there is no undo.
-    const typed = window.prompt(
-      `Delete “${account.username}”?\n\n` +
-      'This removes their devices, saved session, synced settings and every sign-in. ' +
-      'It cannot be undone.\n\n' +
-      `Type ${account.username} to confirm.`
-    );
+    const typed = await askText(`Delete ${account.username}?`, {
+      text: 'This removes their devices, saved session, synced settings and every sign-in. It cannot be undone.\n\n' +
+        `Type ${account.username} to confirm.`,
+      action: 'Delete',
+      danger: true
+    });
     if (typed !== account.username) return;
     void run(account.username, DELETE_ACCOUNT, { user: account.username },
       `${account.username} deleted.`);

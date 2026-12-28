@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { answerDialog, stubDialogs } from './test/dialogs.js';
 import { installFakeServer, stubClipboard } from './test/fakeServer.js';
 import AuthScreen from './AuthScreen.jsx';
 import SetupScreen from './SetupScreen.jsx';
@@ -10,6 +11,8 @@ import DevicesTab from './tabs/DevicesTab.jsx';
 import DeviceGrid from './tabs/devices/DeviceGrid.jsx';
 import LibraryBrowser from './tabs/LibraryBrowser.jsx';
 import PlaylistDetail from './tabs/PlaylistDetail.jsx';
+
+stubDialogs();
 
 afterEach(() => {
   cleanup();
@@ -42,12 +45,12 @@ describe('copying something shown only once', () => {
       rest: { '/api/v1/bootstrap': { body: { username: 'admin', passphrase: 'admin-pass-phrase' } } }
     });
     stubClipboard({ refuse: true });
-    const prompt = vi.spyOn(window, 'prompt').mockReturnValue(null);
     render(<SetupScreen initialToken="setup-token-0123456789" onSignedIn={noop} />);
     type(screen.getByLabelText('Admin username'), 'admin');
     fireEvent.submit(screen.getByLabelText('Admin username').closest('form'));
     fireEvent.click(await screen.findByRole('button', { name: 'Copy passphrase' }));
-    await waitFor(() => expect(prompt).toHaveBeenCalledWith('Copy your passphrase', 'admin-pass-phrase'));
+    const shown = await screen.findByLabelText('Copy your passphrase', { selector: 'input' });
+    expect(shown.value).toBe('admin-pass-phrase');
   });
 
   it('copies the recovery codes before moving on from two-factor enrolment', async () => {
@@ -97,13 +100,12 @@ describe('accounts', () => {
         deleteAccount: true
       }
     });
-    const prompt = vi.spyOn(window, 'prompt');
     render(<AccountsPanel me="me" onUnauthorized={noop} />);
-    prompt.mockReturnValueOnce('100');
     fireEvent.click(await screen.findByRole('button', { name: 'Change quota' }));
+    await answerDialog('Save', '100');
     await waitFor(() => expect(server.asked('setAccountQuota')).toBe(true));
-    prompt.mockReturnValueOnce('bob');
     fireEvent.click(screen.getByRole('button', { name: 'Delete account' }));
+    await answerDialog('Delete', 'bob');
     await waitFor(() => expect(server.asked('deleteAccount')).toBe(true));
   });
 });
@@ -147,9 +149,9 @@ describe('the library', () => {
         deleteLibraryItem: true
       }
     });
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     render(<LibraryBrowser username="admin" isAdmin devices={[]} onUnauthorized={noop} />);
     fireEvent.click(await screen.findByTitle('Remove from Server'));
+    await answerDialog('Remove');
     await waitFor(() => expect(server.asked('deleteLibraryItem')).toBe(true));
   });
 

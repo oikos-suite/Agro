@@ -1,0 +1,29 @@
+/* ── Questions (dialogs.js) ────────────────────────────────────────────────────────────────── */
+
+.ask {
+  width: min(440px, calc(100vw - 32px));
+  margin: auto;
+  padding: 28px;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.ask[open] { animation: ask-in 0.4s var(--m3-spring-fast); }
+/* The page behind goes to a deeper shade of itself, whichever theme it wears. */
+.ask::backdrop { background: color-mix(in oklab, var(--page) 50%, #000); opacity: 0.6; }
+
+@keyframes ask-in { from { opacity: 0; transform: translateY(18px) scale(0.94); } }
+
+.ask-form { display: flex; flex-direction: column; gap: 12px; }
+.ask-title { font-size: 23px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.ask-text { font-size: 16px; color: var(--quiet); text-wrap: pretty; }
+.ask-input { width: 100%; margin-top: 4px; background: var(--well); }
+.ask-buttons { display: flex; gap: 10px; margin-top: 10px; }
+.ask-buttons .btn { flex: 1; }
+.ask .btn-secondary, .ask .btn-secondary:hover:not(:disabled) { background: var(--well); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ask[open] { animation: none; }
+}

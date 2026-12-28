@@ -1,6 +1,4 @@
 import { ImageIcon } from 'lucide-react';
-import { shapeMask } from '../expressive/shapes.js';
-import Shape from './Shape.jsx';
 
 /** One field of the hero, typed in place. Empty with a "Several" hint when the tracks disagree. */
 function Field({ label, value, several, hint, onChange, className = '', width }) {
@@ -12,21 +10,17 @@ function Field({ label, value, several, hint, onChange, className = '', width })
 }
 
 /**
- * The album hero in edit mode: the cover cut to a slowly turning cookie (pressing it opens the
- * cover picker), and the album fields as inputs where the text was.
+ * The album hero in edit mode: the cover (pressing it opens the cover picker), and the album fields
+ * as inputs where the text was.
  */
 export default function EditHero({ draft, several, artistHint, coverSrc, coverLabel, onField, onCover, meta }) {
   const set = (field) => (value) => onField(field, value);
   return (
-    <section className="detail-hero hero-tint ed-hero">
+    <section className="detail-hero ed-hero">
       <div className="detail-cover ed-hero-cover">
         <button type="button" className="ed-cover-press" onClick={onCover} aria-label="Change the cover">
-          {coverSrc ? (
-            <img src={coverSrc} alt="" className="ed-cover-cut" style={{ mask: shapeMask('cookie'), WebkitMask: shapeMask('cookie') }} />
-          ) : (
-            <Shape shape="cookie" size={220} spin><ImageIcon size={56} /></Shape>
-          )}
-          <span className="ed-cover-tag"><ImageIcon size={13} /> {coverLabel}</span>
+          {coverSrc ? <img src={coverSrc} alt="" /> : <ImageIcon size={56} />}
+          <span className="ed-cover-tag"><ImageIcon size={15} /> {coverLabel}</span>
         </button>
       </div>
       <div className="detail-meta ed-hero-meta">
@@ -37,12 +31,12 @@ export default function EditHero({ draft, several, artistHint, coverSrc, coverLa
         <div className="detail-byline ed-byline">
           <strong>
             <Field label="Album artist" value={draft.album.albumArtist} several={several.albumArtist} hint={artistHint}
-              onChange={set('albumArtist')} width={170} />
+              onChange={set('albumArtist')} width={190} />
           </strong>
           <span>·</span>
-          <Field label="Year" value={draft.album.year} several={several.year} onChange={set('year')} width={64} />
+          <Field label="Year" value={draft.album.year} several={several.year} onChange={set('year')} width={84} />
           <span>·</span>
-          <Field label="Genre" value={draft.album.genre} several={several.genre} onChange={set('genre')} width={120} />
+          <Field label="Genre" value={draft.album.genre} several={several.genre} onChange={set('genre')} width={140} />
           <span>· {meta}</span>
         </div>
       </div>

@@ -1,4 +1,4 @@
-/* ── Settings (tabs/settings) and the M3 switch ─────────────────────────────────────────────── */
+/* ── Settings (tabs/settings) and the switch ─────────────────────────────────────────────── */
 
 .settings-page { display: flex; flex-direction: column; gap: 18px; }
 
@@ -11,106 +11,71 @@
   align-items: center;
   gap: 6px;
   padding: 24px 16px;
-  border-radius: var(--radius-xl);
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
+  border-radius: 26px;
+  /* Their planet's own colour, which is light in every theme. */
+  background: var(--tint);
+  color: #2a2940;
   text-align: center;
 }
 
 .profile-preview > :first-child { margin-bottom: 8px; }
-.profile-preview-name { font-size: 1.25rem; font-weight: 800; font-variation-settings: var(--round-title); }
-.profile-preview-bio { font-size: 13px; color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 78%, transparent); overflow-wrap: anywhere; }
+.profile-preview-name { font-size: 1.25rem; font-weight: 800; }
+.profile-preview-bio { font-size: 15px; overflow-wrap: anywhere; }
 
-.profile-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.profile-fields { align-content: start; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field-wide { grid-column: 1 / -1; }
-.form-label { font-size: 13px; font-weight: 700; color: var(--md-sys-color-on-surface-variant); }
+.form-label { font-size: 15px; font-weight: 800; color: var(--md-sys-color-on-surface-variant); }
 .form-actions { display: flex; justify-content: flex-end; }
 
 /* ── Privacy tiles ───────────────────────────────────────────────────────────────────────── */
 
-.privacy-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
-
-.privacy-tile {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-  border-radius: var(--radius-lg);
-  background: var(--md-sys-color-surface-container);
-  border: none;
-  cursor: pointer;
-  transition: background-color 0.25s ease, border-radius 0.4s var(--m3-spring-fast);
-}
-
-.privacy-tile:hover { background: var(--md-sys-color-surface-container-high); }
-.privacy-tile.is-on { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); border-radius: var(--radius-xl); }
-.privacy-tile.is-on .privacy-line { color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 78%, transparent); }
+.privacy-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px 34px; }
+.privacy-tile { display: flex; align-items: center; gap: 14px; cursor: pointer; }
 
 .privacy-icon {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
-  background: var(--md-sys-color-surface-container-highest);
-  color: var(--md-sys-color-on-surface-variant);
-  transition: border-radius 0.4s var(--m3-spring-fast), background-color 0.25s ease, color 0.25s ease;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--well);
+  transition: background-color 0.25s ease;
 }
 
-.privacy-tile.is-on .privacy-icon { border-radius: 50%; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
-.privacy-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.privacy-title { font-weight: 700; }
-.privacy-line { font-size: 12.5px; color: var(--md-sys-color-on-surface-variant); }
+.privacy-tile.is-on .privacy-icon { background: var(--md-sys-color-primary-container); }
+.privacy-text { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.35; }
+.privacy-title { font-size: 17px; font-weight: 800; }
+.privacy-line { font-size: 14.5px; color: var(--quiet); }
 
-/* ── M3 switch ───────────────────────────────────────────────────────────────────────────────
-   A 52×32 track; the thumb grows from small to large when it turns on, as Material 3 draws it.
-   `.m3-switch` is the markup PrivacyTiles uses; `.switch` + `.slider` is the older markup the
-   plugins list uses, restyled to match. */
+/* ── Switch ──────────────────────────────────────────────────────────────────────────────────
+   A pill with a round thumb, green when on. `.m3-switch` is the markup PrivacyTiles uses,
+   `.switch` + `.slider` the features list's. */
 
-.m3-switch, .switch { position: relative; display: inline-block; flex-shrink: 0; width: 52px; height: 32px; }
+.m3-switch, .switch { position: relative; display: inline-block; flex-shrink: 0; width: 56px; height: 34px; }
 .m3-switch input, .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
 
-.m3-switch-track, .slider {
-  position: absolute;
-  inset: 0;
-  border-radius: 16px;
-  background: var(--md-sys-color-surface-container-highest);
-  border: 2px solid var(--md-sys-color-outline);
-  transition: background-color 0.25s ease, border-color 0.25s ease;
-}
+.m3-switch-track, .slider { position: absolute; inset: 0; border: none; border-radius: 17px; background: var(--well-deep); transition: background-color 0.25s ease; }
 
 .m3-switch-thumb, .slider::before {
   content: '';
   position: absolute;
-  top: 50%;
-  left: 6px;
-  width: 16px;
-  height: 16px;
-  margin-top: -8px;
+  top: 4px;
+  left: 4px;
+  bottom: auto;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: var(--md-sys-color-outline);
-  transition: transform 0.35s var(--m3-spring-fast), width 0.25s ease, height 0.25s ease, margin 0.25s ease, background-color 0.25s ease;
+  background: #fff;
+  transition: transform 0.4s var(--m3-spring-fast);
 }
 
-.m3-switch input:checked + .m3-switch-track,
-.switch input:checked + .slider {
-  background: var(--md-sys-color-primary);
-  border-color: var(--md-sys-color-primary);
-}
-
-.m3-switch input:checked + .m3-switch-track .m3-switch-thumb,
-.switch input:checked + .slider::before {
-  width: 24px;
-  height: 24px;
-  margin-top: -12px;
-  background: var(--md-sys-color-on-primary);
-  transform: translateX(16px);
-}
+.m3-switch input:checked + .m3-switch-track, .switch input:checked + .slider { background: var(--md-sys-color-secondary); }
+.m3-switch input:checked + .m3-switch-track .m3-switch-thumb, .switch input:checked + .slider::before { background: #fff; transform: translateX(22px); }
 
 .m3-switch input:focus-visible + .m3-switch-track,
-.switch input:focus-visible + .slider { outline: 3px solid color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent); outline-offset: 2px; }
+.switch input:focus-visible + .slider { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 @media (max-width: 900px) {
   .profile-row, .profile-fields { grid-template-columns: minmax(0, 1fr); }

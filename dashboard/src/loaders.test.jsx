@@ -24,6 +24,8 @@ import YearInReview from './tabs/stats/YearInReview.jsx';
  */
 let server;
 beforeEach(() => {
+  // The header watches its own width; jsdom lays nothing out, so there is nothing to report.
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
   server = installFakeServer({
     graphql: { me: { username: 'me', role: 'member' } },
     rest: {
@@ -36,6 +38,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 const noop = () => {};
