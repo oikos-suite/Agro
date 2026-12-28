@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Avatar from '../Avatar.jsx';
+import { usePerson } from '../friends/people.js';
 import AgroLogo from './AgroLogo.jsx';
 import ThemeButton from './ThemeButton.jsx';
 import { NAV_ITEMS } from './navItems.js';
@@ -9,6 +10,7 @@ import { NAV_ITEMS } from './navItems.js';
  * phone the pill moves to the bottom of the screen, under the thumb (expressive/phone.css).
  */
 export default function Header({ activeTab, onTabSelect, username, isAdmin }) {
+  const { name } = usePerson(username);
   const items = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
   const navRef = useRef(null);
   const [spot, setSpot] = useState(null);
@@ -54,9 +56,9 @@ export default function Header({ activeTab, onTabSelect, username, isAdmin }) {
 
       <div className="app-header-end">
         <ThemeButton />
-        <button type="button" className="who-chip" onClick={() => onTabSelect('settings')} aria-label={`Signed in as ${username}. Open settings.`}>
+        <button type="button" className="who-chip" onClick={() => onTabSelect('settings')} aria-label={`Signed in as ${name}. Open settings.`}>
           <Avatar username={username} size={36} />
-          <span>{username || '…'}</span>
+          <span>{name || '…'}</span>
         </button>
       </div>
     </header>

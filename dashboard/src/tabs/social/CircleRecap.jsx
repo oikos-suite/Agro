@@ -1,5 +1,7 @@
 import { Mic2, Music2, Users } from 'lucide-react';
 import Avatar from '../../Avatar.jsx';
+import { usePerson } from '../../friends/people.js';
+import PersonName from '../../friends/PersonName.jsx';
 import Disc from '../../expressive/Disc.jsx';
 import { periodNoun } from './query.js';
 import { splitTitle } from '../stats/format.js';
@@ -31,9 +33,7 @@ export default function CircleRecap({ recap, loaded }) {
             </div>
             <div className="circle-members">
               {recap.members.map(member => (
-                <span key={member} className="circle-member" title={`@${member}`}>
-                  <Avatar username={member} size={34} />
-                </span>
+                <Member key={member} username={member} />
               ))}
               <span className="circle-count">{recap.members.length} in the circle</span>
             </div>
@@ -45,7 +45,7 @@ export default function CircleRecap({ recap, loaded }) {
             <Avatar username={recap.trendsetter.username} size={76} listening />
             <span className="stats-top-song-text">
               <span className="stats-overline">Trendsetter</span>
-              <span className="stats-top-title">@{recap.trendsetter.username}</span>
+              <span className="stats-top-title"><PersonName username={recap.trendsetter.username} at /></span>
               <span className="stats-top-artist">First on {recap.trendsetter.firsts} of the top songs</span>
             </span>
           </div>
@@ -76,6 +76,15 @@ export default function CircleRecap({ recap, loaded }) {
         </div>
       </div>
     </>
+  );
+}
+
+function Member({ username }) {
+  const { name } = usePerson(username);
+  return (
+    <span className="circle-member" title={name}>
+      <Avatar username={username} size={34} />
+    </span>
   );
 }
 

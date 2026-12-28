@@ -1,5 +1,6 @@
 import { EyeOff, Music2 } from 'lucide-react';
 import Avatar from '../../Avatar.jsx';
+import { usePerson } from '../../friends/people.js';
 import { formatWhen } from './query.js';
 
 /**
@@ -29,13 +30,15 @@ export default function FriendsGrid({ friends, loaded }) {
 }
 
 function FriendRow({ profile, nowPlaying, playing }) {
+  const { name, account } = usePerson(profile.username);
   return (
     <li className={`friend-row ${playing ? 'is-playing' : ''}`}>
       <Avatar username={profile.username} size={60} listening={playing} />
       <span className="friend-text">
         <span className="friend-line">
-          <span className="friend-name">{profile.displayName || profile.username}</span>
-          <span className="friend-handle">@{profile.username}</span>
+          <span className="friend-name">{account ? name : profile.displayName || profile.username}</span>
+          {/* A kolbxyz account has one name. A local one has a display name too, and this tells them apart. */}
+          {!account && <span className="friend-handle">@{profile.username}</span>}
         </span>
         {playing ? (
           <span className="friend-now">{nowPlaying.trackTitle} <span>· {nowPlaying.artistName}</span></span>

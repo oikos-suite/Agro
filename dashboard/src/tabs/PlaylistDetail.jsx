@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUp, Link2, Pencil, Plus, Trash2, UserMinus, UserPlus, Users, X } from 'lucide-react';
 import Avatar from '../Avatar.jsx';
+import PersonName from '../friends/PersonName.jsx';
 import usePlaylistSync from '../hooks/usePlaylistSync.js';
 import { deletePlaylist, follow, setEditAccess, setVisibility, unfollow } from '../playlistApi.js';
 import DetailHero from '../components/library/DetailHero.jsx';
@@ -98,7 +99,7 @@ export default function PlaylistDetail({ id, me, onBack, onUnauthorized }) {
         byline={
           <>
             <Avatar username={playlist.userId} size={24} />
-            <strong>{playlist.userId === me ? 'You' : playlist.userId}</strong>
+            <strong>{playlist.userId === me ? 'You' : <PersonName username={playlist.userId} />}</strong>
             <span>· {songCount(playlist.itemCount)}, {formatTotal(playlist.totalDurationMs)}</span>
           </>
         }

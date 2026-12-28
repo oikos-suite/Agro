@@ -1,5 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { forgetPeople } from '../../friends/people.js';
+import { installFakeServer } from '../../test/fakeServer.js';
 import ActivityFeed from './ActivityFeed.jsx';
 import FriendsGrid from './FriendsGrid.jsx';
 
@@ -9,6 +11,10 @@ const friend = (username, nowPlaying = null, profile = {}) => ({
 });
 const song = { isPlaying: true, trackTitle: 'Night Bus', artistName: 'Cassette Weather', artworkUrl: '/bus.jpg' };
 
+beforeEach(() => {
+  forgetPeople();
+  installFakeServer();
+});
 afterEach(cleanup);
 
 describe('the friends list', () => {
@@ -19,13 +25,13 @@ describe('the friends list', () => {
     expect(screen.getByText(/No friends yet/)).toBeTruthy();
   });
 
-  it('puts whoever is listening first, in headphones, with the song and its cover', () => {
+  it('puts whoever is listening first, in headphones, with the song and its cover', async () => {
     const { container } = render(<FriendsGrid friends={[friend('ada'), friend('ben', song, { displayName: 'Ben', bio: 'Tapes only' })]} loaded />);
     const [first, second] = container.querySelectorAll('.friend-row');
     expect(first.textContent).toContain('Ben');
     expect(first.textContent).toContain('Night Bus · Cassette Weather');
     expect(first.textContent).toContain('Tapes only');
-    expect(first.querySelector('.avatar img').getAttribute('src')).toMatch(/\/listen-/);
+    await waitFor(() => expect(first.querySelector('.avatar img').getAttribute('src')).toMatch(/\/listen-/));
     expect(first.querySelector('.friend-cover img').getAttribute('src')).toBe('/bus.jpg');
     expect(second.textContent).toContain('ada');
     expect(second.querySelector('.avatar img').getAttribute('src')).toMatch(/\/face-/);

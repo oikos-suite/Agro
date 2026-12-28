@@ -1,5 +1,6 @@
 import { Activity, Award, Heart, Repeat } from 'lucide-react';
 import Avatar from '../../Avatar.jsx';
+import PersonName from '../../friends/PersonName.jsx';
 import Disc from '../../expressive/Disc.jsx';
 import { formatWhen } from './query.js';
 
@@ -35,7 +36,7 @@ export default function ActivityFeed({ items, loaded }) {
                 </Disc>
               </span>
               <span className="feed-text">
-                <span><b>@{item.username}</b> {item.summary || `listened to ${item.title}`}</span>
+                <span><b><PersonName username={item.username} at /></b> {item.summary || `listened to ${item.title}`}</span>
                 <span className="feed-when">{item.artist ? `${item.artist} · ` : ''}{formatWhen(item.at)}</span>
               </span>
             </li>

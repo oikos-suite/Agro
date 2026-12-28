@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Disc3, Plus, Users } from 'lucide-react';
 import { coverUrl, createPlaylist, listAlbums, listFollowed, listPlaylists } from '../playlistApi.js';
 import PlaylistCover from '../components/library/PlaylistCover.jsx';
+import PersonName from '../friends/PersonName.jsx';
 import { askText } from '../dialogs.js';
 
 /**
@@ -82,7 +83,7 @@ export default function LibraryOverview({ username, onOpenPlaylist, onOpenAlbum,
                   {p.editAccess !== 'OFF' && <span className="cover-badge"><Users size={13} strokeWidth={2.6} /> Collab</span>}
                 </div>
                 <div className="cover-title">{p.title}</div>
-                <div className="cover-sub">{p.userId === username ? 'You' : p.userId} · {p.itemCount}</div>
+                <div className="cover-sub">{p.userId === username ? 'You' : <PersonName username={p.userId} />} · {p.itemCount}</div>
               </div>
             ))}
           </div>

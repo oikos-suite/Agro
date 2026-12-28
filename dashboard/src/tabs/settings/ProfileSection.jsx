@@ -1,8 +1,12 @@
-import { Save, Check } from 'lucide-react';
+import { ArrowUpRight, Check, Save } from 'lucide-react';
 import Avatar from '../../Avatar.jsx';
+import { usePerson } from '../../friends/people.js';
 import PrivacyTiles from './PrivacyTiles.jsx';
 
-/** How friends see you, beside who may see what. Saved together, as one form. */
+/**
+ * How friends see you, beside who may see what. Saved together, as one form. With a kolbxyz account
+ * the name and the animal are that account's: they are shown here and changed there.
+ */
 export default function ProfileSection({
   username,
   profile,
@@ -12,45 +16,48 @@ export default function ProfileSection({
   onSave,
   saved
 }) {
+  const { name, account } = usePerson(username);
+  const field = (key) => ({
+    className: 'form-input',
+    value: profile[key],
+    onChange: (e) => onProfileChange({ ...profile, [key]: e.target.value })
+  });
+
   return (
     <form onSubmit={onSave} className="card profile-card">
       <div className="profile-row">
         <div className="profile-preview">
           <Avatar username={username} size={88} />
-          <span className="profile-preview-name">{profile.displayName || username}</span>
-          <span className="profile-preview-bio">{profile.bio || '@' + username}</span>
+          <span className="profile-preview-name">{account ? name : profile.displayName || username}</span>
+          {(profile.bio || !account) && <span className="profile-preview-bio">{profile.bio || `@${username}`}</span>}
         </div>
 
         <div className="profile-fields">
-          <label className="field">
-            <span className="form-label">Name</span>
-            <input
-              type="text"
-              className="form-input"
-              value={profile.displayName}
-              placeholder="Your name"
-              onChange={(e) => onProfileChange({ ...profile, displayName: e.target.value })}
-            />
-          </label>
-          <label className="field">
-            <span className="form-label">Avatar link</span>
-            <input
-              type="url"
-              className="form-input"
-              value={profile.avatarUrl}
-              placeholder="https://example.com/avatar.png"
-              onChange={(e) => onProfileChange({ ...profile, avatarUrl: e.target.value })}
-            />
-          </label>
+          {account ? (
+            <div className="field-wide profile-account">
+              <span className="profile-account-text">
+                <b>Your kolbxyz account</b>
+                <span>Your name, your animal and how you sign in are the same everywhere.</span>
+              </span>
+              <a className="btn btn-secondary" href={`${account}/#you`} target="_blank" rel="noopener noreferrer">
+                Open my account <ArrowUpRight size={17} />
+              </a>
+            </div>
+          ) : (
+            <>
+              <label className="field">
+                <span className="form-label">Name</span>
+                <input type="text" placeholder="Your name" {...field('displayName')} />
+              </label>
+              <label className="field">
+                <span className="form-label">Avatar link</span>
+                <input type="url" placeholder="https://example.com/avatar.png" {...field('avatarUrl')} />
+              </label>
+            </>
+          )}
           <label className="field field-wide">
             <span className="form-label">Bio</span>
-            <textarea
-              className="form-input"
-              rows={2}
-              value={profile.bio}
-              placeholder="A short note about your music taste"
-              onChange={(e) => onProfileChange({ ...profile, bio: e.target.value })}
-            />
+            <textarea rows={2} placeholder="A short note about your music taste" {...field('bio')} />
           </label>
         </div>
       </div>

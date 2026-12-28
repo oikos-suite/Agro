@@ -16,7 +16,7 @@ import SecurityNudge from './SecurityNudge.jsx';
 import './setup.css';
 import PageHeader from './expressive/PageHeader.jsx';
 import NowStage from './stage/NowStage.jsx';
-import { lookOf } from './friends/look.js';
+import { usePerson } from './friends/people.js';
 import EnrolTotpScreen from './EnrolTotpScreen.jsx';
 
 import SocialTab from './tabs/SocialTab.jsx';
@@ -83,9 +83,10 @@ export default function App() {
   };
 
   // The "colour" theme and the night's tint come from the person's own planet.
+  const { look } = usePerson(username);
   useEffect(() => {
-    if (username) document.documentElement.style.setProperty('--tint', lookOf(username).planet.page);
-  }, [username]);
+    if (look) document.documentElement.style.setProperty('--tint', look.planet.page);
+  }, [look]);
 
   // Stable, because the Library pages fetch in effects that depend on it and this component
   // re-renders on every poll.

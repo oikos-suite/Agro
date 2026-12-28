@@ -1,5 +1,6 @@
 import { Clock, Flame, Music2, Radio } from 'lucide-react';
-import { lookOf, pictureOf } from '../../friends/look.js';
+import { pictureOf } from '../../friends/look.js';
+import { usePerson } from '../../friends/people.js';
 import Disc from '../../expressive/Disc.jsx';
 import { formatHours, formatHoursShort, periodDays, splitTitle } from './format.js';
 
@@ -12,6 +13,7 @@ const SERIES = 5;
  * the listener's own animal, and the daily average.
  */
 export default function StatsSummary({ stats, period, deviceName, username }) {
+  const { look } = usePerson(username);
   const days = periodDays(period, stats.firstPlayedAt);
   const perDay = stats.playsTotal / days;
   const top = stats.topTracks[0] ? splitTitle(stats.topTracks[0].name) : null;
@@ -51,7 +53,7 @@ export default function StatsSummary({ stats, period, deviceName, username }) {
         <div className="stats-tile stats-tile-time">
           <span className="stats-tile-value">{formatHoursShort(stats.secsTotal)}</span>
           <span className="stats-tile-label">listened</span>
-          <img src={pictureOf(lookOf(username), 'dance')} alt="" />
+          {look && <img src={pictureOf(look, 'dance')} alt="" referrerPolicy="no-referrer" />}
         </div>
         <div className="stats-tile">
           <span className="stats-tile-value">{perDay >= 10 ? Math.round(perDay) : perDay.toFixed(1)}</span>

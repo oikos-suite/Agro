@@ -1,7 +1,7 @@
 /**
- * Who a username is drawn as: an animal, its coat, and the planet it lives on. The same throws as
- * the kolbxyz account makes for someone who has not chosen, so one name is the same animal in both
- * places. Nothing is stored and nothing is fetched: the name alone decides.
+ * How a person is drawn: an animal, its coat, and the planet it lives on. They choose it on their
+ * kolbxyz account (`lookFrom`). Without one the username alone decides (`lookOf`), with the same
+ * throws as the account makes for someone who has not chosen.
  */
 
 /** Each animal and how many coats it has. Coats are numbered from 0, as on the account. */
@@ -41,7 +41,20 @@ export function lookOf(username) {
   };
 }
 
+/**
+ * The look an account sends. It may be newer than this dashboard: an animal without pictures here
+ * comes with its own, an unknown coat is the first, an unknown planet still gives its colour.
+ */
+export function lookFrom({ animal, coat, planet, colour, picture }) {
+  return {
+    animal,
+    coat: coat < COATS[animal] ? coat : 0,
+    picture: animal in COATS ? '' : picture,
+    planet: PLANETS.find((one) => one.name === planet) ?? { name: PLANETS[0].name, page: colour }
+  };
+}
+
 /** Their picture: `face`, `listen` (the face in headphones) or `dance` (all of them, dancing). */
-export function pictureOf({ animal, coat }, pose) {
-  return `/friends/${pose}-${animal}-${coat}.webp`;
+export function pictureOf({ animal, coat, picture }, pose) {
+  return picture || `/friends/${pose}-${animal}-${coat}.webp`;
 }

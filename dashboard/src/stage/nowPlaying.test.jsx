@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
+import { installFakeServer } from '../test/fakeServer.js';
+import { forgetPeople } from '../friends/people.js';
 import NowBar from '../components/NowBar.jsx';
 import { lookOf, pictureOf } from '../friends/look.js';
 import NowStage from './NowStage.jsx';
@@ -15,6 +17,10 @@ const session = {
 /** What the server sends for a sealed session: placeholders, until this tab's key opens it. */
 const sealed = { ...session, title: 'Placeholder', artist: 'Placeholder artist', encryptedPayload: 'ciphertext' };
 
+beforeEach(() => {
+  forgetPeople();
+  installFakeServer();
+});
 afterEach(cleanup);
 
 describe('describeSession', () => {
@@ -39,9 +45,9 @@ describe('describeSession', () => {
 describe('the stage', () => {
   const stage = (handoff) => render(<NowStage username="kolb" handoff={handoff} nodes={[phone]} onUnlocked={() => {}} />);
 
-  it('greets the person, with their own animal and no record, while nothing has played', () => {
+  it('greets the person, with their own animal and no record, while nothing has played', async () => {
     const { container } = stage(null);
-    expect(screen.getByRole('heading', { name: 'Hi, kolb!' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Hi, kolb!' })).toBeTruthy();
     expect(container.querySelector('.dancer img').getAttribute('src')).toBe(pictureOf(lookOf('kolb'), 'dance'));
     expect(container.querySelector('.record')).toBeNull();
   });
