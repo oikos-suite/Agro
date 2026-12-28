@@ -12,7 +12,7 @@
   color-scheme: light dark;
 
   /* The planet's own colour, set by friends/look.js for whoever is signed in. */
-  --tint: #cdeefa;
+  --tint: #e7defc;
   --ink: light-dark(#2a2940, #f6f4ff);
   --quiet: light-dark(#5d5a66, #bdbbd6);
   --page: light-dark(#fff5df, color-mix(in oklab, var(--tint) 13%, #15182f));

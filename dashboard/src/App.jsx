@@ -89,11 +89,12 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
-  // The "colour" theme and the night's tint come from the person's own planet.
+  // The "colour" theme and the night's tint come from the person's own planet. Signed out, they are
+  // the little horse's, as on the website.
   const { look } = usePerson(username);
   useEffect(() => {
-    if (look) document.documentElement.style.setProperty('--tint', look.planet.page);
-  }, [look]);
+    document.documentElement.style.setProperty('--tint', (!locked && look?.planet.page) || '');
+  }, [look, locked]);
 
   // Stable, because the Library pages fetch in effects that depend on it and this component
   // re-renders on every poll.

@@ -1,6 +1,6 @@
-import { existsSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { COATS, PLANETS, lookOf, pictureOf } from './look.js';
+import { COATS, PLANETS, danceOf, lookOf, pictureOf } from './look.js';
 
 const seen = (name) => {
   const { animal, coat, planet } = lookOf(name);
@@ -22,10 +22,12 @@ describe('lookOf', () => {
 
   it('throws every coat of every animal, and has the pictures for all of them', () => {
     const drawn = new Set();
-    for (let i = 0; i < 2000; i++) for (const pose of ['face', 'listen', 'dance']) drawn.add(pictureOf(lookOf(`user${i}`), pose));
+    for (let i = 0; i < 2000; i++) for (const pose of ['face', 'listen', 'dance']) {
+      drawn.add(pictureOf(lookOf(`user${i}`), pose)).add(danceOf(lookOf(`user${i}`)));
+    }
     const coats = Object.values(COATS).reduce((sum, count) => sum + count, 0);
-    expect(drawn.size).toBe(coats * 3);
-    const files = [...drawn, '/friends/dance-horse.webp', ...PLANETS.map(({ name }) => `/planets/${name}.webp`)];
-    expect(files.filter((file) => !existsSync(`public${file}`))).toEqual([]);
+    expect(drawn.size).toBe(coats * 4);
+    const files = [...drawn, '/friends/dance-horse.webp', '/friends/dance-horse.avif', ...PLANETS.map(({ name }) => `/planets/${name}.webp`)];
+    expect(files.filter((file) => !statSync(`public${file}`, { throwIfNoEntry: false })?.size)).toEqual([]);
   });
 });
