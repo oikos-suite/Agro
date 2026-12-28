@@ -79,8 +79,8 @@ def devices():
     banner.shape(c, tone, 1380, 30, 220, lobes=6, depth=0.12, turn=0.5)
     c = banner.grain(c)
     place(c, window("agro-dashboard.webp", 1100), 250, 96)
-    place(c, phone("wanda/light/home-playing.webp", 640), 110, 300)
-    place(c, phone("wanda/dark/player.webp", 640), 1186, 262)
+    place(c, phone("wanda/light/home-playing.webp", 640), 30, 300)
+    place(c, phone("wanda/dark/player.webp", 640), 1254, 262)
     # Glass only where there is nothing to read: the window's title-bar corner, the ground below it.
     banner.glass(c, tone, 186, 26, 132, lobes=9, depth=0.08, turn=0.3)
     banner.glass(c, tone, 640, 846, 176, lobes=12, depth=0.06, turn=0.1)

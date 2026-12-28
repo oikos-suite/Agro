@@ -3,69 +3,66 @@
  * contacted (privacy-first, zero telemetry). Licences sit next to each font
  * in ./assets/fonts/.
  *
- * Google Sans Flex (OFL-1.1): the suite's face, the same file the dashboard
- * and Wanda ship (dashboard/public/fonts), converted to WOFF2 with fontTools
- * (`pyftsubset ... --layout-features='*' --flavor=woff2`), wght and ROND axes kept.
+ * M PLUS Rounded 1c (OFL-1.1): the dashboard's round face, in the two weights
+ * it is used in, latin and latin-ext subsets, from @fontsource/m-plus-rounded-1c
+ * 6.0.0 on npm (the same files as dashboard/public/fonts).
  *
  * JetBrains Mono (OFL-1.1): weight-axis variable WOFF2, latin and latin-ext
  * subsets, from @fontsource-variable/jetbrains-mono 5.3.0 on npm.
  *
- * Material Symbols Rounded (Apache-2.0): subset to only the icons the docs
- * use, pinned to FILL 1 / wght 600 / GRAD 0 / opsz 24. If you add an icon,
- * regenerate the file with the Google Fonts `icon_names` subsetting parameter
- * (names comma-separated, alphabetical) and save the WOFF2 it links to as
- * ./assets/fonts/material-symbols-rounded.woff2:
- *   https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,600,1,0&icon_names=android,arrow_forward,bar_chart,check_circle,chevron_left,chevron_right,close,cloud,code,dark_mode,dashboard,devices,dns,download,expand_more,fingerprint,groups,key,light_mode,link,lock,login,memory,music_note,pause,person_add,play_arrow,queue_music,shield_lock,sync,terminal,verified_user,visibility_off
- * Request it with a modern browser User-Agent so the response is WOFF2.
+ * The icons are drawings, not a font: see ./icons.svg.
  */
 
 @font-face {
-  font-family: 'Google Sans Flex';
+  font-family: 'M PLUS Rounded 1c';
+  src: url('./assets/fonts/m-plus-rounded-1c-latin-500-normal.woff2') format('woff2');
+  font-weight: 100 500;
   font-style: normal;
-  font-weight: 100 1000;
   font-display: swap;
-  src: url('./assets/fonts/google-sans-flex-latin.woff2') format('woff2');
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2002, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: 'M PLUS Rounded 1c';
+  src: url('./assets/fonts/m-plus-rounded-1c-latin-800-normal.woff2') format('woff2');
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+329, U+2002, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: 'M PLUS Rounded 1c';
+  src: url('./assets/fonts/m-plus-rounded-1c-latin-ext-500-normal.woff2') format('woff2');
+  font-weight: 100 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-2BA, U+2BC-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-301, U+303-304, U+308-309, U+323, U+329, U+1D00-1D01, U+1D04-1D07, U+1D0A-1D10, U+1D15, U+1D18-1D1C, U+1D20-1D23, U+1D26-1D2B, U+1D30, U+1D35, U+1D38-1D3A, U+1D40, U+1D48-1D4A, U+1D50, U+1D57, U+1D5A-1D5B, U+1D5D-1D5E, U+1D60-1D61, U+1D7B, U+1D91, U+1D9C, U+1D9E, U+1DA0, U+1DA6, U+1DA8, U+1DAB, U+1DB0, U+1DBB, U+1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A1, U+20A3-20A4, U+20A6-20AB, U+20AD, U+20AF-20B3, U+20B5, U+2113, U+2C71, U+2C7B, U+2C7D, U+A730-A731, U+A78A-A78C;
+}
+
+@font-face {
+  font-family: 'M PLUS Rounded 1c';
+  src: url('./assets/fonts/m-plus-rounded-1c-latin-ext-800-normal.woff2') format('woff2');
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-2BA, U+2BC-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-301, U+303-304, U+308-309, U+323, U+329, U+1D00-1D01, U+1D04-1D07, U+1D0A-1D10, U+1D15, U+1D18-1D1C, U+1D20-1D23, U+1D26-1D2B, U+1D30, U+1D35, U+1D38-1D3A, U+1D40, U+1D48-1D4A, U+1D50, U+1D57, U+1D5A-1D5B, U+1D5D-1D5E, U+1D60-1D61, U+1D7B, U+1D91, U+1D9C, U+1D9E, U+1DA0, U+1DA6, U+1DA8, U+1DAB, U+1DB0, U+1DBB, U+1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A1, U+20A3-20A4, U+20A6-20AB, U+20AD, U+20AF-20B3, U+20B5, U+2113, U+2C71, U+2C7B, U+2C7D, U+A730-A731, U+A78A-A78C;
 }
 
 @font-face {
   font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-weight: 100 800;
-  font-display: swap;
   src: url('./assets/fonts/jetbrains-mono-latin-wght.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
   font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-weight: 100 800;
-  font-display: swap;
   src: url('./assets/fonts/jetbrains-mono-latin-ext-wght.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: 'Material Symbols Rounded';
-  font-style: normal;
-  font-weight: 600;
-  font-display: block;
-  src: url('./assets/fonts/material-symbols-rounded.woff2') format('woff2');
-}
-
-.material-symbols-rounded {
-  font-family: 'Material Symbols Rounded';
-  font-weight: 600;
-  font-style: normal;
-  font-size: 24px;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  display: inline-block;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  font-feature-settings: 'liga';
-  -webkit-font-feature-settings: 'liga';
-  -webkit-font-smoothing: antialiased;
 }
