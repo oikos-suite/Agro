@@ -3,7 +3,7 @@
 (() => {
   const root = document.documentElement;
   const show = () => {
-    const theme = root.dataset.theme === 'dark' ? 'dark' : 'light';
+    const theme = root.dataset.theme === 'night' ? 'dark' : 'light';
     document.querySelectorAll('img[data-shot]').forEach((img) => {
       img.src = `./assets/shots/wanda/${theme}/${img.dataset.shot}.webp`;
     });

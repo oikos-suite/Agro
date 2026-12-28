@@ -5,11 +5,8 @@
   const SPRING = 'cubic-bezier(0.34, 1.3, 0.64, 1)';
   const MS = calm ? 0 : 420;
 
-  // Images that are links, buttons or chrome keep their own click.
-  const zoomable = [...document.querySelectorAll('img')].filter(
-    (img) => !img.closest('a, button, .navbar-wrapper, .modal, .chart-cover')
-  );
-  zoomable.forEach((img) => img.classList.add('zoomable'));
+  // Only screenshots open: the animals, planets and covers are decoration.
+  document.querySelectorAll('img[data-zoom]').forEach((img) => img.classList.add('zoomable'));
 
   let open = null;
 

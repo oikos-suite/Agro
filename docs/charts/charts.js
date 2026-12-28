@@ -53,14 +53,13 @@ function renderServerDisplay() {
 }
 
 const windowButtons = [];
-const thumb = el('span', 'seg-thumb');
+const markWindow = pillMark(windowSwitcher);
 
 // Built once: the highlight is a single element that glides between buttons, which is what makes
 // the selection read as one moving thing rather than one pill vanishing and another appearing.
 function buildWindowSwitcher() {
-  windowSwitcher.append(thumb);
   for (const option of WINDOWS) {
-    const btn = el('button', 'segmented-btn', option.label);
+    const btn = el('button', '', option.label);
     btn.onclick = () => {
       if (days === option.days) return;
       days = option.days;
@@ -71,21 +70,13 @@ function buildWindowSwitcher() {
     windowSwitcher.append(btn);
   }
   syncWindowSwitcher();
-  window.addEventListener('resize', syncWindowSwitcher);
-  // Button widths change once the web font arrives.
-  if (document.fonts) document.fonts.ready.then(syncWindowSwitcher);
 }
 
 function syncWindowSwitcher() {
   WINDOWS.forEach((option, i) => {
     const active = option.days === days;
-    windowButtons[i].classList.toggle('active', active);
     windowButtons[i].setAttribute('aria-pressed', String(active));
-    if (active) {
-      thumb.style.width = `${windowButtons[i].offsetWidth}px`;
-      thumb.style.height = `${windowButtons[i].offsetHeight}px`;
-      thumb.style.transform = `translateX(${windowButtons[i].offsetLeft}px)`;
-    }
+    if (active) markWindow(windowButtons[i]);
   });
 }
 
@@ -97,9 +88,13 @@ function youtubeMusicSearchUrl(artist, title) {
 }
 
 function coverPlaceholderIcon() {
-  const icon = document.createElement('span');
-  icon.className = 'material-symbols-rounded';
-  icon.textContent = 'music_note';
+  const SVG = 'http://www.w3.org/2000/svg';
+  const icon = document.createElementNS(SVG, 'svg');
+  const drawing = document.createElementNS(SVG, 'use');
+  icon.setAttribute('class', 'icon');
+  icon.setAttribute('aria-hidden', 'true');
+  drawing.setAttribute('href', '../icons.svg#music-2');
+  icon.append(drawing);
   return icon;
 }
 
@@ -123,7 +118,6 @@ function showSkeleton() {
     row.style.setProperty('--i', i);
     row.append(el('div', 'bone bone-cover'));
     const info = el('div', 'chart-info');
-    info.style.gap = '8px';
     const a = el('div', 'bone bone-line');
     a.style.width = `${45 + ((i * 17) % 30)}%`;
     const b = el('div', 'bone bone-line');
