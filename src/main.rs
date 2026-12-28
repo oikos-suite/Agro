@@ -133,8 +133,10 @@ pub struct AppState {
     pub storage: storage::Storage,
     pub offers: offers::OfferBatcher,
     pub relay_hub: relay::RelayHub,
-    /// Shared HTTP client with connection pool for outbound proxy requests.
+    /// Shared HTTP client for the server's own lookups.
     pub http_client: reqwest::Client,
+    /// The privacy relay's client and its per-account limits. See [`proxy`].
+    pub proxy: Arc<proxy::Upstream>,
     /// Live only while the server has no accounts at all. See [`auth::SetupToken`].
     pub setup_token: Arc<auth::SetupToken>,
     /// Throttles the two endpoints that can be reached without a token.
@@ -209,6 +211,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         offers: offers::OfferBatcher::spawn(db.clone(), ws_hub.clone()),
         relay_hub: relay::RelayHub::new(),
         http_client,
+        proxy: Arc::new(proxy::Upstream::new()?),
         setup_token: setup_token.clone(),
         rate_limiter: Arc::new(login::RateLimiter::new()),
         popular_rate_limiter: Arc::new(rate_limit::FixedWindow::new()),

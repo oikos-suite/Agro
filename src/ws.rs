@@ -89,8 +89,11 @@ pub struct WsHub {
     /// added or removed a device is issued a fresh grant rather than handed one whose bound set no
     /// longer describes them.
     p2p_grants: std::sync::RwLock<P2pGrants>,
+    /// Wakes every open socket to check its own credential. See [`credential`].
+    credential_changes: tokio::sync::watch::Sender<()>,
 }
 
+mod credential;
 mod handshake;
 mod hub;
 mod network;

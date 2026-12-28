@@ -2,6 +2,9 @@
 
 use crate::*;
 
+/// What the cache behind the privacy relay, imports and cover lookups may keep on disk.
+const PROXY_CACHE_MAX_BYTES: i64 = 128 * 1024 * 1024;
+
 /// Sweeps expired spool entries and abandoned part files. Eviction used to happen only as a
 /// side effect of a successful spool write, so on a deployment with a library root it never
 /// ran at all.
@@ -59,6 +62,11 @@ pub fn spawn(state: &AppState) {
                 Ok(n) if n > 0 => tracing::debug!("retention sweep: {n} expired device tokens"),
                 Ok(_) => {}
                 Err(e) => tracing::warn!("retention sweep: expired tokens failed: {e}"),
+            }
+            match state.db.sweep_proxy_cache(PROXY_CACHE_MAX_BYTES) {
+                Ok(n) if n > 0 => tracing::debug!("retention sweep: {n} cached lookups"),
+                Ok(_) => {}
+                Err(e) => tracing::warn!("retention sweep: cached lookups failed: {e}"),
             }
             match state.db.sweep_security_events() {
                 Ok(n) if n > 0 => tracing::debug!("retention sweep: {n} security events"),

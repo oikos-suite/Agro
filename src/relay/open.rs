@@ -1,5 +1,6 @@
 //! Opening a relay session.
 
+use super::budget::USED_UP;
 use crate::auth::AuthedUser;
 use crate::db_social::FriendState;
 use crate::AppState;
@@ -48,6 +49,7 @@ pub struct OpenRelayResponse {
     responses(
         (status = 200, description = "Relay session opened", body = OpenRelayResponse),
         (status = 403, description = "Device or jam authorization failed"),
+        (status = 429, description = "This account has used up its relay allowance for today"),
     ),
 )]
 pub async fn open_relay(
@@ -56,6 +58,12 @@ pub async fn open_relay(
     Json(body): Json<OpenRelayRequest>,
 ) -> Response {
     let user_id = user.username();
+
+    // Refused here rather than when the bytes start moving, so that nobody's device is asked to
+    // upload something that could not be delivered.
+    if !state.relay_hub.budget.has_room(&user.account) {
+        return (StatusCode::TOO_MANY_REQUESTS, USED_UP).into_response();
+    }
 
     // A fanout is opened by the host, for its own jam, and is authorised entirely differently:
     // there is no single receiving device to check, and the sender is by definition the caller.

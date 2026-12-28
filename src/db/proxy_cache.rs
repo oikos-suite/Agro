@@ -33,4 +33,25 @@ impl Db {
         )?;
         Ok(())
     }
+
+    /// Deletes answers nobody can be served any more, then the oldest ones past `max_bytes`.
+    ///
+    /// Expiry alone only stopped a row being read. Every distinct address left one behind for good,
+    /// so the file grew with everything anyone had ever looked up.
+    pub fn sweep_proxy_cache(&self, max_bytes: i64) -> Result<usize> {
+        let conn = self.conn.lock_recover();
+        let expired = conn.execute(
+            "DELETE FROM proxy_cache WHERE expires_at <= ?1",
+            params![chrono::Utc::now().timestamp()],
+        )?;
+        let surplus = conn.execute(
+            "DELETE FROM proxy_cache WHERE url IN (
+                 SELECT url FROM (
+                     SELECT url, SUM(LENGTH(body)) OVER (ORDER BY expires_at DESC, url) AS kept
+                       FROM proxy_cache)
+                  WHERE kept > ?1)",
+            params![max_bytes],
+        )?;
+        Ok(expired + surplus)
+    }
 }

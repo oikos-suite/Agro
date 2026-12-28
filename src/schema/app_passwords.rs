@@ -1,7 +1,9 @@
 //! Per-device app passwords: minting, listing and revoking them.
 
 use crate::db::Db;
+use crate::ws::WsHub;
 use async_graphql::{Context, Object, SimpleObject};
+use std::sync::Arc;
 
 use super::authorize;
 
@@ -98,6 +100,7 @@ impl AppPasswordsMutation {
         let db = ctx.data::<Db>()?;
         let revoked = db.revoke_app_password(&user_id, id)?;
         if revoked {
+            ctx.data::<Arc<WsHub>>()?.recheck_credentials();
             db.record_event(
                 crate::audit::Event::TokenRevoked,
                 crate::audit::Record::new()

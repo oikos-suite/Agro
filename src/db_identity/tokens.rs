@@ -3,7 +3,7 @@
 use super::*;
 use crate::credentials;
 use crate::lock::LockExt;
-use rusqlite::{params, Result};
+use rusqlite::{params, OptionalExtension, Result};
 
 impl Db {
     /// Mints a device token, stores only its hash, and returns the secret to show once.
@@ -100,6 +100,33 @@ impl Db {
         // Without it the server had to invent one at registration, so the same phone ended up with
         // a typed name on its credential and a random one on its playing session.
         Ok(self.account(&username)?.map(|account| (account, label)))
+    }
+
+    /// Whether a token that was already accepted would still be accepted now.
+    ///
+    /// For something that authenticated once and stays open. Takes the stored hash, the way
+    /// [`Self::revoke_all_tokens`] does, so nothing has to keep the secret around to ask. Does not
+    /// refresh `last_used_at`: asking is the server's doing, not the device's.
+    pub fn token_is_live(&self, token_hash: &str) -> Result<bool> {
+        type Row = (String, Option<String>, Option<String>, String);
+        let found: Option<Row> = self
+            .read()
+            .query_row(
+                // `token` holds the same hash and is the primary key, so this is an indexed read.
+                "SELECT u.state, a.expires_at, a.last_used_at, a.created_at
+                   FROM app_passwords a
+                   JOIN users u ON u.id = a.user_id
+                  WHERE a.token = ?1 AND a.token_hash = ?1",
+                params![token_hash],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+            )
+            .optional()?;
+        Ok(
+            found.is_some_and(|(state, expires_at, last_used, created_at)| {
+                AccountState::parse(&state).is_active()
+                    && !token_has_expired(expires_at.as_deref(), last_used.as_deref(), &created_at)
+            }),
+        )
     }
 
     /// Revokes every token on an account, optionally sparing one.

@@ -1,5 +1,6 @@
 //! One connected socket: frames in, frames out, resume.
 
+use super::credential::{until_revoked, RECHECK_EVERY};
 use super::*;
 use crate::AppState;
 use axum::extract::ws::{Message, WebSocket};
@@ -19,6 +20,7 @@ pub(super) async fn handle_socket(
     socket: WebSocket,
     state: AppState,
     mut username: Option<String>,
+    mut token_hash: Option<String>,
     mut device: Option<String>,
 ) {
     let (mut sender, mut receiver) = socket.split();
@@ -72,7 +74,7 @@ pub(super) async fn handle_socket(
                                             );
                                             state.offers.note_archived(&u);
                                         }
-                                        return Some((u, d));
+                                        return Some((u, crate::credentials::hash_token(token), d));
                                     }
                                 }
                             }
@@ -84,8 +86,9 @@ pub(super) async fn handle_socket(
         };
 
         match tokio::time::timeout(std::time::Duration::from_secs(5), auth_future).await {
-            Ok(Some((u, d))) => {
+            Ok(Some((u, hash, d))) => {
                 username = Some(u);
+                token_hash = Some(hash);
                 device = d;
                 let _ = sender
                     .send(Message::Text(
@@ -103,6 +106,11 @@ pub(super) async fn handle_socket(
             }
         }
     }
+
+    // Whichever way it signed in, a socket is only as good as the token that opened it.
+    let Some(token_hash) = token_hash else {
+        return;
+    };
 
     // Both loops below need to write to the socket — the live stream, and a RESUME being answered
     // — so the sink is owned by one task and fed through a channel rather than shared behind a
@@ -190,7 +198,8 @@ pub(super) async fn handle_socket(
                     }
                 }
             }
-        } => {}
+        } => {},
+        _ = until_revoked(&state.ws_hub, &state.db, &token_hash, RECHECK_EVERY) => {}
     }
 
     writer.abort();

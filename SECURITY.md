@@ -71,6 +71,27 @@ invalidates the passphrase invalidates them too:
 Without that revocation, enrolling 2FA would change nothing for an attacker who already traded a
 leaked passphrase for a token. That is the property to preserve if this code is changed.
 
+A request proves its token every time; an open WebSocket proved it once. So every socket checks the
+token that opened it again: immediately after a suspension, a deletion, a sign-out, a passphrase
+change or a second factor being enrolled, and every 30 seconds in any case. Code that takes access
+away should call `WsHub::recheck_credentials`, and is caught within 30 seconds if it does not.
+
+## What one account can use
+
+A member may be hostile, and some of what Agro does for a member costs the operator bandwidth, disk
+or reputation. Each is bounded per account:
+
+| What | Bound |
+|---|---|
+| Audio relay | `AGRO_RELAY_DAILY_GB` a day (default 20), spent by whoever asks for the bytes. |
+| Privacy proxy | 300 lookups per five minutes; 5 MB and 30 seconds per answer. |
+| Privacy proxy cache | 16 MB an hour per account, 128 MB in total, a day at most. |
+| Storage | The account's quota. |
+
+The privacy proxy only reaches the hosts in `ALLOWED_PROXY_DOMAINS`, and that is checked at every
+redirect. It names the headers it passes in each direction rather than the ones it removes, so a new
+kind of identifying header does not go through by default.
+
 ## The settings vault is zero-knowledge
 
 The client generates a 32-byte key, seals it under Argon2id(passphrase), and sends only the sealed
@@ -120,6 +141,10 @@ key is `(issuer, subject)`; `email` and `preferred_username` are display hints a
 can edit, so neither is ever identity. A `preferred_username` that collides with an existing account
 produces a suffixed *new* account — never the existing one.
 
+A flow can only be finished by the browser that started it. A single-use `state` shows that a flow
+was started here, not by whom, so a cookie set on the way out has to come back with it. Otherwise
+someone could have another person open the last step of their own sign-in.
+
 ## Configuration that matters
 
 | Variable | Default | Why you care |
@@ -130,6 +155,7 @@ produces a suffixed *new* account — never the existing one.
 | `AGRO_TRUSTED_PROXY` | private ranges | Who may set `X-Forwarded-For`. Wrong value = rate-limit evasion. |
 | `AGRO_SIGNUP` | `approval` | `invite` or `closed` on a public bind. Also governs SSO account creation. |
 | `AGRO_TOKEN_IDLE_DAYS` | 180 | `0` disables idle expiry. |
+| `AGRO_RELAY_DAILY_GB` | 20 | `0` lets any member use the server's connection without end. |
 | `AGRO_AUDIT_RETENTION_DAYS` | 180 | An unbounded audit log is its own liability. |
 | `AGRO_SCROBBLE_RETENTION_DAYS` | unset | Opt-in. Listening history is kept forever unless you say otherwise. |
 

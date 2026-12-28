@@ -1,5 +1,6 @@
 //! The sender's side of a relay.
 
+use super::budget::USED_UP;
 use super::*;
 use crate::auth::AuthedUser;
 use crate::lock::LockExt;
@@ -25,6 +26,7 @@ use futures_util::StreamExt;
         (status = 403, description = "Not the sender of this session"),
         (status = 404, description = "No such session, or it expired"),
         (status = 409, description = "A sender is already attached to this session"),
+        (status = 429, description = "The jam's host has used up its relay allowance for today"),
     ),
 )]
 pub async fn send_relay(
@@ -78,9 +80,14 @@ pub async fn send_relay(
             return (StatusCode::CONFLICT, "relay sender already connected").into_response();
         }
 
+        let mut within_budget = true;
         let mut stream = body.into_data_stream();
         while let Some(chunk) = stream.next().await {
             let Ok(bytes) = chunk else { break };
+            within_budget = state.relay_hub.budget.spend(&user.account, bytes.len());
+            if !within_budget {
+                break;
+            }
             // An error here means nobody is attached *at this instant*, which is not a reason to
             // abandon the upload: a jam listener can attach a moment later, and the host is
             // playing the track regardless.
@@ -88,6 +95,9 @@ pub async fn send_relay(
         }
         // Dropping the hub's session ends every attached listener's stream together.
         state.relay_hub.remove_session(&session_id);
+        if !within_budget {
+            return (StatusCode::TOO_MANY_REQUESTS, USED_UP).into_response();
+        }
         return (StatusCode::OK, "streaming to relay").into_response();
     }
 

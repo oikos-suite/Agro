@@ -72,14 +72,22 @@ pub struct RelayChannel {
     pub pipe: RelayPipe,
 }
 
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub struct RelayHub {
     sessions: Arc<Mutex<HashMap<String, Arc<RelayChannel>>>>,
+    budget: Arc<Budget>,
 }
 
 impl RelayHub {
     pub fn new() -> Self {
-        Self::default()
+        Self::with_budget(Budget::from_env())
+    }
+
+    fn with_budget(budget: Budget) -> Self {
+        Self {
+            sessions: Arc::default(),
+            budget: Arc::new(budget),
+        }
     }
 
     pub fn create_session(
@@ -177,9 +185,11 @@ impl RelayHub {
     }
 }
 
+mod budget;
 mod download;
 mod open;
 mod upload;
+use budget::Budget;
 pub use download::__path_receive_relay;
 pub use download::receive_relay;
 pub use open::__path_open_relay;

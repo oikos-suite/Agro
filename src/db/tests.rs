@@ -9,6 +9,7 @@ mod node_client_type;
 mod node_naming;
 #[cfg(unix)]
 mod permissions;
+mod proxy_cache;
 mod read_pool;
 mod retention;
 mod scrobble_time;

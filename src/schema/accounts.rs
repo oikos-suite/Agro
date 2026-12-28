@@ -3,7 +3,9 @@
 use crate::auth::AuthedUser;
 use crate::db::Db;
 use crate::db_identity::AccountState;
+use crate::ws::WsHub;
 use async_graphql::{Context, Object, SimpleObject};
+use std::sync::Arc;
 
 use super::{authorize, caller, forbidden, normalise_username, public_url, require_admin};
 
@@ -120,6 +122,7 @@ impl AccountsMutation {
         if !db.set_account_state(&target, next)? {
             return Err("No such account".into());
         }
+        ctx.data::<Arc<WsHub>>()?.recheck_credentials();
         db.record_event(
             crate::audit::Event::AccountStateChanged,
             crate::audit::Record::new().user(&target).detail(format!(
@@ -214,6 +217,7 @@ impl AccountsMutation {
 
         let removed = db.delete_user(&target)?;
         if removed {
+            ctx.data::<Arc<WsHub>>()?.recheck_credentials();
             // Recorded against the *actor*, not the deleted account: rows keyed to a username that
             // no longer exists are exactly what a scoped audit query cannot show anyone, and an
             // account being deleted is something the admin who did it should have to answer for.

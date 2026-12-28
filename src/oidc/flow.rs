@@ -17,6 +17,8 @@ pub(super) struct PendingFlow {
     /// Set when this flow was started from a signed-in session in order to *link*. The account is
     /// captured at start, so the callback cannot be pointed at a different one.
     pub(super) link_to: Option<String>,
+    /// What the browser that started this was marked with. See [`super::browser`].
+    pub(super) browser: String,
 }
 
 /// The flows this server is waiting on.

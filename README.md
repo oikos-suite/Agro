@@ -231,6 +231,7 @@ The listener always binds `0.0.0.0`. The database path is **relative** (`agro_da
 | `AGRO_SPOOL_ROOT` | Staging for in-flight uploads and peer transfers. Default `./spool`. |
 | `AGRO_SPOOL_MAX_BYTES` | Spool budget, oldest evicted first. Default 2 GiB. |
 | `AGRO_SPOOL_TTL_HOURS` | How long a spooled file waits to be collected. Default 72 h. |
+| `AGRO_RELAY_DAILY_GB` | What one account may move through the audio relay in a day. Default `20`, `0` = no limit. Accounts without a storage quota, administrators included, are never limited. |
 | `AGRO_ARCHIVE_HOOK` | Shell command run after a file is filed, and between the steps of a metadata edit. Paths arrive via env, not argv. |
 | `AGRO_SUBSONIC_URL` | The Subsonic-compatible server (Navidrome, Gonic…) that scans `AGRO_LIBRARY_ROOT`. Turns on the metadata editor, which is unlocked by signing in to that server with an admin account. Unset = editor off. |
 | `AGRO_SUBSONIC_NAME` | The name the dashboard shows for that server. Default: its host name. |
