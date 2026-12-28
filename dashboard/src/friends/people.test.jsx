@@ -43,7 +43,7 @@ describe('people with a kolbxyz account', () => {
     const { container } = render(<NowStage username="kolb" handoff={null} nodes={[]} />);
     expect(await screen.findByRole('heading', { name: 'Hi, K!' })).toBeTruthy();
     expect(container.querySelector('.dancer img').getAttribute('src')).toBe('/friends/dance-penguin-1.webp');
-    expect(container.querySelector('.planet').getAttribute('src')).toBe('/planets/snow.webp');
+    expect(container.querySelector('.planet img').getAttribute('src')).toBe('/planets/snow.webp');
   });
 
   it('go by one name in the friends list and in a request', async () => {

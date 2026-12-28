@@ -1,118 +1,130 @@
 /* ── The stage ─────────────────────────────────────────────────────────────────────────────────
-   The person's animal on its planet, with the record that plays around it as a ring. Four still
-   pictures: only transforms move, so the compositor does all of it. */
+   The person's animal on its planet, with the record that plays around it as a ring. Pictures and a
+   few gradients: only transforms move, so the compositor does all of it. */
 
 .now-stage { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
 
 .planet-stage {
-  /* Everything is measured from the planet's own radius. The picture is 800 × 660 with the
-     planet's centre in its middle and a radius of 246; a dancer stands on 90% of its own height. */
-  --r: clamp(92px, min((100vh - 330px) / 3.6, 11vw), 190px);
+  /* Everything is measured from the planet's own radius; its centre stands 1.15 above the floor. */
+  --r: clamp(92px, min((100vh - 350px) / 3.72, 11vw), 190px);
   position: relative;
   width: calc(var(--r) * 3.7);
-  height: calc(var(--r) * 3.6);
-  /* The turning disc's corners, which nobody sees, must not widen a phone's page. */
+  height: calc(var(--r) * 3.72);
+  /* The ring's corners, which nobody sees, must not widen a phone's page. */
   overflow-x: clip;
 }
 
 .planet-stage > * { position: absolute; }
+/* The music stops and so does everything here, where it is. */
+.planet-stage.is-playing :is(.planet img, .record, .record-disc, .cloud) { animation-play-state: running; }
 
-.planet {
-  left: 50%;
-  bottom: 0;
-  width: calc(var(--r) * 3.252);
-  height: auto;
-  translate: -50% 13%;
-  user-select: none;
+/* ── The planet ────────────────────────────────────────────────────────────────────────────── */
+
+/* The picture is three radii wide. It is lit from the front, the same all the way around, so it can
+   turn in place; the light from the upper left lies still on top of it. */
+.planet { left: 50%; bottom: calc(var(--r) * -0.35); width: calc(var(--r) * 3); height: calc(var(--r) * 3); translate: -50% 0; }
+.planet img { width: 100%; height: 100%; user-select: none; }
+.planet img { animation: turn 72s linear infinite paused; }
+@keyframes turn { to { transform: rotate(-360deg); } }
+.planet-light {
+  position: absolute; inset: 15.2%; overflow: hidden; border-radius: 50%;
+  -webkit-mask: radial-gradient(closest-side, #000 93%, transparent); mask: radial-gradient(closest-side, #000 93%, transparent);
+  background:
+    radial-gradient(circle at 30% 22%, rgb(255 255 255 / 0.34), transparent 44%),
+    radial-gradient(circle at 36% 30%, transparent 52%, rgb(62 36 128 / 0.4) 100%);
 }
-
-.dancer {
-  left: 50%;
-  bottom: calc(var(--r) * 1.71);
-  width: calc(var(--r) * 1.72);
-  translate: -50% 0;
-  transform-origin: 50% 92%;
-}
-
-.dancer img { display: block; width: 100%; height: auto; transform-origin: 50% 92%; user-select: none; }
-.is-playing .dancer { animation: sway 1.24s ease-in-out infinite alternate; }
-.is-playing .dancer img { animation: bounce 0.62s cubic-bezier(0.35, 0, 0.4, 1) infinite alternate; }
-
-@keyframes sway { from { rotate: -5deg; } to { rotate: 5deg; } }
-@keyframes bounce {
-  from { transform: scale(1.045, 0.945); }
-  to { transform: translateY(-3.5%) scale(0.98, 1.025); }
+/* The shadow the near half of the ring throws on the ground. */
+.planet-light.has-ring::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--r) * 3.7); height: calc(var(--r) * 1.11);
+  background: radial-gradient(closest-side, transparent 66%, rgb(62 36 128 / 0.42) 78% 88%, transparent);
+  clip-path: inset(50% 0 0 0); translate: -50% calc(-50% + var(--r) * 0.13); rotate: -11deg;
 }
 
 /* ── The record ────────────────────────────────────────────────────────────────────────────── */
 
+/* It is there twice: whole behind the planet, and its near half again in front, so that no seam
+   shows where the two meet. */
 .record {
-  --d: calc(var(--r) * 3.7);
-  left: 50%;
-  bottom: calc(var(--r) * 0.976);
-  width: var(--d);
-  height: var(--d);
-  margin: 0 0 calc(var(--d) / -2) calc(var(--d) / -2);
-  rotate: -11deg;
-  pointer-events: none;
+  --d: calc(var(--r) * 3.7); --hole: 71%; --lean: -11deg;
+  left: 50%; bottom: calc(var(--r) * 1.13); width: var(--d); height: var(--d);
+  margin: 0 0 calc(var(--d) / -2) calc(var(--d) / -2); pointer-events: none;
+  animation: lean 4.96s ease-in-out infinite alternate paused; rotate: var(--lean);
 }
-
-.record-far { clip-path: inset(0 0 50% 0); }
+@keyframes lean { from { rotate: calc(var(--lean) - 1.6deg); } to { rotate: calc(var(--lean) + 1.6deg); } }
 .record-near { clip-path: inset(50% 0 0 0); }
 
 /* The disc is spun flat, then its parent lays it down. */
 .record-tilt { position: absolute; inset: 0; transform: scaleY(0.3); }
-
-.record-disc,
-.record-tilt::before {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  -webkit-mask: radial-gradient(closest-side, transparent 66%, #000 66.5%);
-  mask: radial-gradient(closest-side, transparent 66%, #000 66.5%);
+.record-edge, .record-disc, .record-light {
+  position: absolute; inset: 0; border-radius: 50%;
+  -webkit-mask: radial-gradient(closest-side, transparent var(--hole), #000 calc(var(--hole) + 0.4%));
+  mask: radial-gradient(closest-side, transparent var(--hole), #000 calc(var(--hole) + 0.4%));
 }
-
-/* Its edge, seen from the side. */
-.record-tilt::before { content: ''; background: #17152a; transform: translateY(3.4%); }
-
-.record-disc {
-  background:
-    conic-gradient(from 20deg, transparent 0 8%, rgb(255 255 255 / 0.42) 13%, transparent 19% 50%, rgb(255 255 255 / 0.3) 62%, transparent 70%),
-    repeating-radial-gradient(closest-side, rgb(20 17 40 / 0.42) 0 1.6%, rgb(20 17 40 / 0.1) 2.4% 4.2%, rgb(20 17 40 / 0.42) 5%),
-    var(--cover, linear-gradient(#ffc53a, #ff9db2)) center / cover;
-  animation: spin 7s linear infinite paused;
+/* Its edge, seen from the side: the cover's own colours, a shade deeper. */
+.record-edge {
+  background: linear-gradient(rgb(62 28 110 / 0.42), rgb(62 28 110 / 0.42)), var(--cover, linear-gradient(#ffc53a, #ff9db2)) center / cover;
+  transform: translateY(3.6%);
 }
-
-.is-playing .record-disc { animation-play-state: running; }
-
+.record-disc { background: var(--cover, linear-gradient(#ffc53a, #ff9db2)) center / cover; animation: spin 7.44s linear infinite paused; }
 @keyframes spin { to { transform: rotate(360deg); } }
+/* The light on it stays where it is while the disc turns below, and so do the gaps between songs. */
+.record-light {
+  background:
+    conic-gradient(from 292deg, transparent, rgb(255 255 255 / 0.62) 6%, transparent 13% 50%, rgb(255 255 255 / 0.46) 57%, transparent 65%),
+    radial-gradient(closest-side, transparent 78%, rgb(255 255 255 / 0.3) 78.4% 78.8%, transparent 79.2% 85.6%, rgb(255 255 255 / 0.3) 86% 86.4%, transparent 86.8% 97%, rgb(255 255 255 / 0.42) 98.4%);
+}
 
-/* ── Notes ─────────────────────────────────────────────────────────────────────────────────── */
+/* ── The dancer ────────────────────────────────────────────────────────────────────────────── */
+
+/* It stands on 90% of its own height. It leans from side to side and hops on every beat. */
+.dancer { left: 50%; bottom: calc(var(--r) * 1.87); width: calc(var(--r) * 1.72); aspect-ratio: 5 / 6; translate: -50% 0; }
+.dancer::before {
+  content: ''; position: absolute; left: 24%; right: 24%; bottom: 5.5%; height: 8%;
+  background: radial-gradient(closest-side, rgb(62 36 128 / 0.55), transparent);
+}
+.hop { position: absolute; inset: 0; transform-origin: 50% 91%; }
+.hop img { display: block; width: 100%; height: auto; transform-origin: 50% 91%; user-select: none; }
+.is-playing .dancer::before { animation: footing 0.62s ease-in-out infinite; }
+.is-playing .hop { animation: hop-beat 0.62s infinite; }
+.is-playing .hop img { animation: sway 1.24s ease-in-out infinite; }
+@keyframes footing { 48% { transform: scale(0.82); opacity: 0.6; } }
+@keyframes hop-beat {
+  0%, 100% { transform: scale(1.035, 0.96); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  48% { transform: translateY(-3.5%) scale(0.985, 1.02); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
+}
+@keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+
+/* ── The air ───────────────────────────────────────────────────────────────────────────────── */
+
+.cloud { width: calc(var(--r) * 0.62); height: auto; animation: drift 11s ease-in-out infinite alternate paused; }
+.cloud-far { left: 5%; top: 47%; width: calc(var(--r) * 0.44); animation-duration: 14s; animation-direction: alternate-reverse; }
+.cloud-near { right: 0; bottom: 6%; }
+@keyframes drift { from { transform: translateX(-16%); } to { transform: translateX(22%); } }
 
 .notes { inset: 0; pointer-events: none; }
-.notes i {
-  position: absolute;
-  left: 66%;
-  top: 34%;
-  font-style: normal;
-  font-size: calc(var(--r) * 0.3);
-  line-height: 1;
-  color: var(--ink);
-  opacity: 0;
-  animation: note 4.8s ease-out infinite;
+.notes svg {
+  position: absolute; left: 71%; top: 32%; width: calc(var(--r) * 0.25); height: calc(var(--r) * 0.25); color: var(--md-sys-color-primary);
+  fill: currentColor; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  opacity: 0; animation: note 4.96s linear infinite;
 }
-.notes i:nth-child(2) { left: 25%; top: 30%; animation-delay: 1.6s; }
-.notes i:nth-child(3) { left: 71%; top: 26%; animation-delay: 3.2s; }
-
+.notes svg:nth-child(2) { left: 18%; top: 27%; color: #f77fae; animation-delay: 1.24s; animation-name: note-left; }
+.notes svg:nth-child(3) { left: 77%; top: 25%; color: #8f75dd; animation-delay: 2.48s; }
 @keyframes note {
-  0% { opacity: 0; transform: translateY(40%) scale(0.5) rotate(-10deg); }
-  12% { opacity: 0.85; }
-  45%, 100% { opacity: 0; transform: translateY(-190%) scale(1.05) rotate(14deg); }
+  0% { opacity: 0; transform: translate(-60%, 60%) scale(0.4) rotate(-14deg); animation-timing-function: ease-out; }
+  12% { opacity: 1; transform: translate(0, 0) rotate(8deg); animation-timing-function: ease-in-out; }
+  32% { opacity: 1; transform: translate(34%, -80%) rotate(-8deg); animation-timing-function: ease-in-out; }
+  52%, 100% { opacity: 0; transform: translate(10%, -170%) scale(0.9) rotate(10deg); }
+}
+@keyframes note-left {
+  0% { opacity: 0; transform: translate(60%, 60%) scale(0.4) rotate(14deg); animation-timing-function: ease-out; }
+  12% { opacity: 1; transform: translate(0, 0) rotate(-8deg); animation-timing-function: ease-in-out; }
+  32% { opacity: 1; transform: translate(-34%, -80%) rotate(8deg); animation-timing-function: ease-in-out; }
+  52%, 100% { opacity: 0; transform: translate(-10%, -170%) scale(0.9) rotate(-10deg); }
 }
 
 /* ── What plays, in words ──────────────────────────────────────────────────────────────────── */
 
-.now-words { width: min(430px, 100%); margin-top: 26px; }
+.now-words { width: min(430px, 100%); margin-top: 42px; }
 .now-title { font-size: clamp(27px, 3.1vw, 40px); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
 .now-artist { margin-top: 5px; font-size: 18px; color: var(--quiet); text-wrap: pretty; }
 
@@ -162,6 +174,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-playing .dancer, .is-playing .dancer img, .record-disc { animation: none; }
+  .planet img, .record, .record-disc, .cloud, .is-playing .dancer::before, .is-playing .hop, .is-playing .hop img { animation: none; }
   .notes { display: none; }
 }
