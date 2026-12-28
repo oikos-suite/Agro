@@ -1,17 +1,16 @@
 // The footer's legal notices, shown in a dialog this script adds to the page.
 
-const legalBackdrop = document.createElement('div');
-legalBackdrop.className = 'modal-backdrop';
-legalBackdrop.innerHTML = `<div class="modal modal-legal" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+const legalDialog = document.createElement('dialog');
+legalDialog.className = 'modal modal-legal';
+legalDialog.setAttribute('aria-labelledby', 'legal-title');
+legalDialog.innerHTML = `
     <button class="modal-close" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="./icons.svg#x" /></svg></button>
     <h3 id="legal-title"></h3>
-    <div class="legal-body"></div>
-  </div>`;
-document.body.append(legalBackdrop);
-const legalTitle = legalBackdrop.querySelector('h3');
-const legalContent = legalBackdrop.querySelector('.legal-body');
-legalBackdrop.addEventListener('click', (e) => { if (e.target === legalBackdrop) closeLegal(); });
-legalBackdrop.querySelector('.modal-close').addEventListener('click', () => closeLegal());
+    <div class="legal-body"></div>`;
+document.body.append(legalDialog);
+const legalTitle = legalDialog.querySelector('h3');
+const legalContent = legalDialog.querySelector('.legal-body');
+legalDialog.querySelector('.modal-close').addEventListener('click', () => legalDialog.close());
 
 const LEGAL_DOCS = {
   takedown: {
@@ -37,6 +36,5 @@ function openLegal(key) {
   if (!doc) return;
   legalTitle.textContent = doc.title;
   legalContent.innerHTML = doc.body;
-  legalBackdrop.classList.add('open');
+  legalDialog.showModal();
 }
-function closeLegal() { legalBackdrop.classList.remove('open'); }

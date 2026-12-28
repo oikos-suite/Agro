@@ -58,7 +58,7 @@
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 22px; min-height: 0; padding-block: 8px 48px; text-align: center; }
   .hero-sub { margin-inline: auto; }
-  .hero .planet-stage { order: -1; --r: min(21vw, 104px); }
+  .hero .planet-stage { order: -1; margin-bottom: 12px; --r: min(21vw, 104px); }
   .hero .btn-row, .facts { justify-content: center; }
   .facts { gap: 8px 18px; text-align: left; }
 }

@@ -64,11 +64,13 @@
           </ul>
         </div>
         <div class="planet-stage plays-citrus" aria-hidden="true">
-          <span class="record record-far"><span class="record-tilt"><span class="record-disc"></span></span></span>
-          <img class="planet" src="./assets/planets/lavender.webp" width="800" height="660" alt="" draggable="false" />
+          <img class="cloud" src="./assets/planets/cloud.webp" width="270" height="150" alt="" draggable="false" />
+          <span class="record"><span class="record-tilt"><span class="record-disc"></span></span></span>
+          <span class="planet"><img class="turns" src="./assets/planets/lavender.webp" width="960" height="960" alt="" draggable="false" /><i class="planet-light"></i></span>
           <span class="record record-near"><span class="record-tilt"><span class="record-disc"></span></span></span>
-          <span class="dancer sways"><img src="./assets/friends/dance-horse.webp" width="480" height="576" alt="" draggable="false" /></span>
-          <span class="notes"><i>♪</i><i>♫</i><i>♪</i></span>
+          <img class="cloud" src="./assets/planets/cloud.webp" width="270" height="150" alt="" draggable="false" />
+          <span class="dancer"><span class="dance"><span class="poses"><img src="./assets/dances/horse.webp" width="2400" height="1920" alt="" draggable="false" /></span></span></span>
+          <span class="notes"><svg><use href="./icons.svg#music-2" /></svg><svg><use href="./icons.svg#music-2" /></svg><svg><use href="./icons.svg#music-2" /></svg></span>
         </div>
       </section>
       <section class="container" id="tour" aria-label="The dashboard">
@@ -77,9 +79,9 @@
             <div class="window-page">
               <div class="window-bar">
                 <span class="brand"><svg aria-hidden="true"><use href="./icons.svg#agro" /></svg>Agro</span>
-                <div class="pill-nav" id="window-pages" role="group" aria-label="Pages of the dashboard">
+                <fieldset class="pill-nav" id="window-pages" aria-label="Pages of the dashboard">
                   <button data-page="social" aria-pressed="true">Social</button><button data-page="library" aria-pressed="false">Library</button><button data-page="stats" aria-pressed="false">Stats</button>
-                </div>
+                </fieldset>
                 <span class="window-who"><span class="face on-lagoon"><img src="./assets/friends/face-raccoon-0.webp" width="176" height="176" alt="" /></span><span>kolb</span></span>
               </div>
               <picture>
@@ -106,17 +108,17 @@
           <a class="tile tile-lavender" href="https://github.com/oikos-suite/Agro" target="_blank" rel="noopener">
             <h3>Agro</h3><span class="tile-kind">Server</span>
             <p>One Rust binary and one SQLite file, with the dashboard built in. Host it yourself or use Agro Cloud.</p>
-            <img src="./assets/planets/lavender.webp" width="800" height="660" loading="lazy" alt="" />
+            <img class="turns" src="./assets/planets/lavender.webp" width="960" height="960" loading="lazy" alt="" />
           </a>
           <a class="tile tile-lagoon" href="https://github.com/oikos-suite/Wanda" target="_blank" rel="noopener">
             <h3>Wanda</h3><span class="tile-kind">Android</span>
             <p>Navidrome/Subsonic, local files, YouTube Music and Deezer in one library, with lyrics and song recognition.</p>
-            <img src="./assets/planets/lagoon.webp" width="800" height="660" loading="lazy" alt="" />
+            <img class="turns" src="./assets/planets/lagoon.webp" width="960" height="960" loading="lazy" alt="" />
           </a>
           <a class="tile tile-meadow" href="https://github.com/oikos-suite/Wander" target="_blank" rel="noopener">
             <h3>Wander</h3><span class="tile-kind">Linux terminal</span>
             <p>Navidrome/Subsonic and local files in one queue, with cover art, lyrics and visualisers.</p>
-            <img src="./assets/planets/meadow.webp" width="800" height="660" loading="lazy" alt="" />
+            <img class="turns" src="./assets/planets/meadow.webp" width="960" height="960" loading="lazy" alt="" />
           </a>
         </div>
       </section>
@@ -163,22 +165,22 @@
             <p>Build one queue together in real time, with a recap afterwards.</p>
             <div class="jam plays-orbit" aria-hidden="true">
               <span class="record"><span class="record-tilt"><span class="record-disc"></span></span></span>
-              <span class="sways"><img src="./assets/friends/dance-bunny-1.webp" width="480" height="576" loading="lazy" alt="" /></span><span class="sways"><img src="./assets/friends/dance-cat-0.webp" width="480" height="576" loading="lazy" alt="" /></span>
-              <span class="sways"><img src="./assets/friends/dance-chick-1.webp" width="480" height="576" loading="lazy" alt="" /></span><span class="sways"><img src="./assets/friends/dance-panda-0.webp" width="480" height="576" loading="lazy" alt="" /></span>
+              <span class="dance"><span class="poses"><img src="./assets/dances/bunny-1.webp" width="1440" height="1152" loading="lazy" alt="" /></span></span><span class="dance"><span class="poses"><img src="./assets/dances/cat-0.webp" width="1440" height="1152" loading="lazy" alt="" /></span></span>
+              <span class="dance"><span class="poses"><img src="./assets/dances/chick-1.webp" width="1440" height="1152" loading="lazy" alt="" /></span></span><span class="dance"><span class="poses"><img src="./assets/dances/panda-0.webp" width="1440" height="1152" loading="lazy" alt="" /></span></span>
             </div>
           </article>
           <article class="card feature feature-playlists">
             <h3>Shared playlists</h3>
             <p>Edit together, with followers and visibility controls.</p>
             <div class="sleeve" aria-hidden="true">
-              <img src="./assets/covers/citrus.webp" width="240" height="240" loading="lazy" alt="" /><img src="./assets/covers/moss.webp" width="240" height="240" loading="lazy" alt="" /><img src="./assets/covers/lantern.webp" width="240" height="240" loading="lazy" alt="" /><img src="./assets/covers/harvest.webp" width="240" height="240" loading="lazy" alt="" />
+              <img src="./assets/covers/citrus.svg" width="240" height="240" loading="lazy" alt="" /><img src="./assets/covers/moss.webp" width="240" height="240" loading="lazy" alt="" /><img src="./assets/covers/lantern.webp" width="240" height="240" loading="lazy" alt="" /><img src="./assets/covers/harvest.webp" width="240" height="240" loading="lazy" alt="" />
               <span class="chip"><svg class="icon"><use href="./icons.svg#users" /></svg>Collab</span>
             </div>
           </article>
           <article class="card feature feature-links">
             <h3>Share links</h3>
             <p>Links on your own domain that open wherever the track lives.</p>
-            <div class="link-card" aria-hidden="true"><img src="./assets/covers/orbit.webp" width="240" height="240" loading="lazy" alt="" /><span><b>Small Moons</b>Petra Lune<small><svg class="icon"><use href="./icons.svg#link" /></svg>agro.example.com</small></span></div>
+            <div class="link-card" aria-hidden="true"><img src="./assets/covers/orbit.svg" width="240" height="240" loading="lazy" alt="" /><span><b>Small Moons</b>Petra Lune<small><svg class="icon"><use href="./icons.svg#link" /></svg>agro.example.com</small></span></div>
           </article>
           <article class="card feature"><span class="disc disc-leaf"><svg class="icon" aria-hidden="true"><use href="./icons.svg#refresh-cw" /></svg></span>
             <h3>Library &amp; settings sync</h3><p>Know what each device holds; change a setting once.</p></article>
@@ -232,7 +234,7 @@ curl -fsSL https://raw.githubusercontent.com/oikos-suite/Agro/main/scripts/insta
             <p>Nothing to install or maintain. The same clients, keys and privacy rules as your own server.</p>
             <ul class="ticks"><li><svg class="icon" aria-hidden="true"><use href="./icons.svg#circle-check" /></svg>Automatic updates</li><li><svg class="icon" aria-hidden="true"><use href="./icons.svg#circle-check" /></svg>Share links on kolbxyz.xyz</li></ul>
             <a href="https://agro.kolbxyz.xyz" class="btn"><svg class="icon" aria-hidden="true"><use href="./icons.svg#cloud" /></svg>Sign in to Cloud</a>
-            <img src="./assets/planets/lagoon.webp" width="800" height="660" loading="lazy" alt="" />
+            <img class="turns" src="./assets/planets/lagoon.webp" width="960" height="960" loading="lazy" alt="" />
           </div>
         </div>
       </section>
@@ -257,8 +259,8 @@ curl -fsSL https://raw.githubusercontent.com/oikos-suite/Agro/main/scripts/insta
             </div>
           </div>
           <div class="crowd" aria-hidden="true">
-            <span class="sways"><img src="./assets/friends/dance-fox-0.webp" width="480" height="576" loading="lazy" alt="" /></span><span class="sways"><img src="./assets/friends/dance-horse.webp" width="480" height="576" loading="lazy" alt="" /></span>
-            <span class="sways"><img src="./assets/friends/dance-penguin-1.webp" width="480" height="576" loading="lazy" alt="" /></span>
+            <span class="dance"><span class="poses"><img src="./assets/dances/fox-0.webp" width="1440" height="1152" loading="lazy" alt="" /></span></span><span class="dance"><span class="poses"><img src="./assets/dances/horse.webp" width="2400" height="1920" loading="lazy" alt="" /></span></span>
+            <span class="dance"><span class="poses"><img src="./assets/dances/penguin-1.webp" width="1440" height="1152" loading="lazy" alt="" /></span></span>
           </div>
         </div>
       </section>
@@ -276,17 +278,16 @@ curl -fsSL https://raw.githubusercontent.com/oikos-suite/Agro/main/scripts/insta
       </nav>
       <p>© 2026 Agro. Your music, your server.</p>
     </footer>
-    <div class="modal-backdrop" id="modal-backdrop" onclick="handleBackdropClick(event)">
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="connect-title">
-        <button class="modal-close" onclick="closeModal()" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="./icons.svg#x" /></svg></button>
-        <h3 id="connect-title">Connect to a server</h3>
-        <p>Enter your server's address or domain.</p>
-        <input class="modal-input" id="instance-input" type="text" placeholder="agro.example.com" aria-label="Server address" />
-        <div class="modal-actions"><button class="btn btn-quiet" onclick="closeModal()">Cancel</button><button class="btn" onclick="connect()">Connect</button></div>
-      </div>
-    </div>
+    <dialog class="modal" id="connect-dialog" aria-labelledby="connect-title">
+      <button class="modal-close" onclick="closeModal()" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="./icons.svg#x" /></svg></button>
+      <h3 id="connect-title">Connect to a server</h3>
+      <p>Enter your server's address or domain.</p>
+      <input class="modal-input" id="instance-input" type="text" placeholder="agro.example.com" aria-label="Server address" />
+      <div class="modal-actions"><button class="btn btn-quiet" onclick="closeModal()">Cancel</button><button class="btn" onclick="connect()">Connect</button></div>
+    </dialog>
     <script src="./pill.js"></script>
     <script src="./nav.js"></script>
+    <script src="./dialogs.js"></script>
     <script src="./site.js"></script>
     <script src="./window.js"></script>
     <script src="./phone.js"></script>

@@ -42,7 +42,7 @@ let server = resolveServer();
 const serverDisplay = document.getElementById('server-display');
 const chartCard = document.getElementById('chart-card');
 const windowSwitcher = document.getElementById('window-switcher');
-const serverBackdrop = document.getElementById('server-backdrop');
+const serverDialog = document.getElementById('server-dialog');
 const serverInput = document.getElementById('server-input');
 
 const dashboardLink = document.getElementById('dashboard-link');
@@ -225,11 +225,11 @@ function loadChart() {
 
 function openServerModal() {
   serverInput.value = server;
-  serverBackdrop.classList.add('open');
+  serverDialog.showModal();
   serverInput.focus();
 }
 function closeServerModal() {
-  serverBackdrop.classList.remove('open');
+  serverDialog.close();
 }
 function saveServer() {
   let val = serverInput.value.trim();
@@ -241,13 +241,6 @@ function saveServer() {
   closeServerModal();
   loadChart();
 }
-
-serverBackdrop.addEventListener('click', (e) => {
-  if (e.target === serverBackdrop) closeServerModal();
-});
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeServerModal();
-});
 
 renderServerDisplay();
 buildWindowSwitcher();

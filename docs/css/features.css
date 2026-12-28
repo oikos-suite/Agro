@@ -27,6 +27,7 @@
   50%, 92% { transform: translateX(calc(100% + var(--hop, 38px))); }
 }
 @keyframes play-on { from { transform: scaleX(0.7); } to { transform: scaleX(2); } }
+@media (prefers-reduced-motion: reduce) { .hop, .hop img, .progress i { animation: none; } }
 
 /* ── Stats: the dashboard's amber tile ─────────────────────────────────────────────────────── */
 
@@ -53,13 +54,13 @@
 .feature-jam { grid-column: span 7; }
 .jam { --r: clamp(84px, 11.4vw, 142px); position: relative; height: calc(var(--r) * 1.95); margin: auto 0 -6px; }
 .jam > * { position: absolute; }
-.jam .record { --d: calc(var(--r) * 3.7); --hole: 7%; left: 50%; bottom: calc(var(--r) * 0.52); rotate: -3deg; }
-.jam .sways { left: 50%; width: calc(var(--r) * 0.98); }
+.jam .record { --d: calc(var(--r) * 3.7); --hole: 7%; left: 50%; bottom: calc(var(--r) * 0.52); --lean: -3deg; }
+.jam .dance { left: 50%; width: calc(var(--r) * 0.98); }
 /* Back row, then front row; each on its own beat. */
-.jam .sways:nth-child(2) { bottom: calc(var(--r) * 0.72); translate: -118% 0; animation-delay: -0.3s; }
-.jam .sways:nth-child(3) { bottom: calc(var(--r) * 0.78); translate: 14% 0; animation-delay: -0.9s; }
-.jam .sways:nth-child(4) { bottom: calc(var(--r) * 0.24); translate: -58% 0; animation-delay: -0.6s; }
-.jam .sways:nth-child(5) { bottom: calc(var(--r) * 0.36); translate: 78% 0; }
+.jam .dance:nth-child(2) { bottom: calc(var(--r) * 0.72); translate: -118% 0; --beat: -0.3s; }
+.jam .dance:nth-child(3) { bottom: calc(var(--r) * 0.78); translate: 14% 0; --beat: -0.9s; }
+.jam .dance:nth-child(4) { bottom: calc(var(--r) * 0.24); translate: -58% 0; --beat: -0.6s; }
+.jam .dance:nth-child(5) { bottom: calc(var(--r) * 0.36); translate: 78% 0; }
 
 /* ── Playlists and links ───────────────────────────────────────────────────────────────────── */
 

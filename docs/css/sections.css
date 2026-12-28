@@ -20,7 +20,7 @@ main > #numbers { padding-block: 0; }
 .tile h3 { font-size: 30px; line-height: 1.2; letter-spacing: -0.02em; }
 .tile-kind { font-weight: 800; }
 .tile p { margin-top: 10px; font-size: 16.5px; line-height: 1.5; text-wrap: pretty; }
-.tile > img { position: absolute; right: -16%; bottom: -96px; width: 340px; max-width: none; height: auto; transition: rotate 0.7s var(--spring-soft), translate 0.7s var(--spring-soft); }
+.tile > img { position: absolute; right: -112px; bottom: -196px; width: 420px; max-width: none; height: auto; transition: rotate 0.7s var(--spring-soft), translate 0.7s var(--spring-soft); }
 a.tile:hover > img { rotate: -8deg; translate: 0 -10px; }
 
 /* ── Privacy ───────────────────────────────────────────────────────────────────────────────── */
@@ -59,7 +59,7 @@ a.tile:hover > img { rotate: -8deg; translate: 0 -10px; }
 .way pre { width: 100%; padding: 18px 22px; overflow-x: auto; border-radius: var(--radius-inner); background: var(--well); font-size: 14px; line-height: 1.7; }
 .way pre span { color: var(--quiet); }
 .tile.way { padding-bottom: 240px; }
-.tile.way > img { right: -60px; bottom: -110px; width: 430px; }
+.tile.way > img { right: -110px; bottom: -272px; width: 540px; }
 .tile.way > .btn { z-index: 1; }
 .ticks { display: grid; gap: 8px; font-weight: 800; }
 .ticks li { display: flex; align-items: center; gap: 10px; }
@@ -82,9 +82,9 @@ a.tile:hover > img { rotate: -8deg; translate: 0 -10px; }
 /* On amber itself, the button to press is the dark one. */
 .press-play .btn { background: var(--on-amber); color: #ffffff; }
 .press-play .btn-quiet { background: rgb(255 255 255 / 0.6); color: var(--on-amber); }
-.crowd { display: flex; flex: none; align-self: flex-end; margin-bottom: -76px; }
-.crowd .sways { width: clamp(120px, 15vw, 188px); margin-left: -26px; }
-.crowd .sways:nth-child(2) { z-index: 1; translate: 0 -26px; animation-delay: -0.6s; }
+.crowd { display: flex; flex: none; align-self: flex-end; margin-bottom: -104px; }
+.crowd .dance { width: clamp(120px, 15vw, 188px); margin-left: -26px; }
+.crowd .dance:nth-child(2) { z-index: 1; translate: 0 -16px; --beat: -0.31s; }
 
 /* ── Footer ────────────────────────────────────────────────────────────────────────────────── */
 
@@ -98,7 +98,7 @@ footer p { grid-column: 1 / -1; font-size: 14.5px; color: var(--quiet); }
   .split, .ways, .tiles { grid-template-columns: minmax(0, 1fr); }
   .split > :first-child { position: static; }
   .tile { padding-right: 38%; padding-bottom: 28px; min-height: 230px; }
-  .tile > img { right: -90px; bottom: -70px; width: 300px; }
+  .tile > img { right: -120px; bottom: -120px; width: 380px; }
   .tile.way { padding-right: 30px; }
   .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   footer { grid-template-columns: minmax(0, 1fr); }
@@ -107,8 +107,9 @@ footer p { grid-column: 1 / -1; font-size: 14.5px; color: var(--quiet); }
 @media (max-width: 700px) {
   .sealed { grid-template-columns: minmax(0, 1fr); }
   .press-play { flex-direction: column; align-items: flex-start; padding: 32px 28px; }
-  .crowd { align-self: center; margin-bottom: -64px; }
+  .crowd { align-self: center; margin-bottom: -84px; }
   .tile { padding-right: 28px; padding-bottom: 170px; }
+  .tile:not(.way) > img { bottom: -222px; }
 }
 @media (max-width: 480px) {
   .numbers li { padding: 20px; font-size: 15px; }

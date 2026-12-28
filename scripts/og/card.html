@@ -25,20 +25,22 @@
       .card-text p { margin-top: 24px; font-size: 27px; line-height: 1.4; color: var(--quiet); }
       .planet-stage { --r: 154px; position: absolute; right: 26px; top: 26px; }
       /* A still, so nobody is caught mid-hop. */
-      .planet-stage * { animation: none !important; }
+      .planet-stage *, .planet-stage *::before { animation: none !important; }
     </style>
   </head>
   <body>
     <div class="card-text">
-      <span class="brand"><svg><use href="../../docs/icons.svg#agro" /></svg>Agro</span>
+      <span class="brand"><svg aria-hidden="true"><use href="../../docs/icons.svg#agro" /></svg>Agro</span>
       <h1>Your music, on every device you own.</h1>
       <p>The open-source server behind Wanda and Wander.</p>
     </div>
     <div class="planet-stage plays-citrus">
-      <span class="record record-far"><span class="record-tilt"><span class="record-disc"></span></span></span>
-      <img class="planet" src="../../docs/assets/planets/lavender.webp" alt="" />
+      <img class="cloud" src="../../docs/assets/planets/cloud.webp" alt="" />
+      <span class="record"><span class="record-tilt"><span class="record-disc"></span></span></span>
+      <span class="planet"><img src="../../docs/assets/planets/lavender.webp" alt="" /><i class="planet-light"></i></span>
       <span class="record record-near"><span class="record-tilt"><span class="record-disc"></span></span></span>
-      <span class="dancer sways"><img src="../../docs/assets/friends/dance-horse.webp" alt="" /></span>
+      <img class="cloud" src="../../docs/assets/planets/cloud.webp" alt="" />
+      <span class="dancer"><span class="poses"><img src="../../docs/assets/dances/horse.webp" alt="" /></span></span>
     </div>
   </body>
 </html>
