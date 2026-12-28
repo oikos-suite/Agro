@@ -19,6 +19,7 @@ pub(crate) fn test_state(db: crate::db::Db) -> AppState {
         offers: crate::offers::OfferBatcher::spawn(db, ws_hub),
         relay_hub: crate::relay::RelayHub::new(),
         http_client: reqwest::Client::new(),
+        proxy: std::sync::Arc::new(crate::proxy::Upstream::new().unwrap()),
         setup_token: crate::auth::SetupToken::for_fresh_server(1),
         rate_limiter: std::sync::Arc::new(RateLimiter::new()),
         popular_rate_limiter: std::sync::Arc::new(crate::rate_limit::FixedWindow::new()),
