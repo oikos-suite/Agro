@@ -143,3 +143,25 @@ fn revoking_one_account_leaves_another_alone() {
     assert!(db.account_for_token(&alpha).unwrap().is_some());
     assert!(db.account_for_token(&mallory).unwrap().is_none());
 }
+
+/// What an open socket asks about the token it was opened with, long after the token was read.
+#[test]
+fn a_token_is_live_only_while_it_would_still_sign_in() {
+    let db = db();
+    let hash = credentials::hash_token(&account_with_token(&db));
+    assert!(db.token_is_live(&hash).unwrap());
+    assert!(!db.token_is_live("never-issued").unwrap());
+
+    db.set_account_state("alpha", AccountState::Suspended)
+        .unwrap();
+    assert!(!db.token_is_live(&hash).unwrap(), "suspended account");
+    db.set_account_state("alpha", AccountState::Active).unwrap();
+    assert!(db.token_is_live(&hash).unwrap(), "restored account");
+
+    last_used_days_ago(&db, DEFAULT_TOKEN_IDLE_DAYS + 1);
+    assert!(!db.token_is_live(&hash).unwrap(), "gone idle");
+    last_used_days_ago(&db, 0);
+
+    db.revoke_all_tokens("alpha", None).unwrap();
+    assert!(!db.token_is_live(&hash).unwrap(), "revoked");
+}

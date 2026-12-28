@@ -14,3 +14,4 @@ pub(super) fn msg(user: Option<&str>, device: Option<&str>) -> WsMessage {
 mod addresses;
 mod delivery;
 mod replay;
+mod revocation;

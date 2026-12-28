@@ -2,7 +2,9 @@
 //! and the vault key.
 
 use crate::db::Db;
+use crate::ws::WsHub;
 use async_graphql::{Context, Object, SimpleObject};
+use std::sync::Arc;
 
 use super::{authorize, caller, require_admin};
 
@@ -195,6 +197,7 @@ impl SecurityMutation {
         if !changed {
             return Err("That passphrase was not accepted".into());
         }
+        ctx.data::<Arc<WsHub>>()?.recheck_credentials();
         db.record_event(
             crate::audit::Event::PassphraseChanged,
             crate::audit::Record::new().user(&user_id),
@@ -223,6 +226,7 @@ impl SecurityMutation {
         // harness — but it must be deliberate rather than an accident of an empty string.
         let spare = Some(authed.token_hash.as_str()).filter(|h| !h.is_empty());
         let revoked = db.revoke_all_tokens(&user_id, spare)?;
+        ctx.data::<Arc<WsHub>>()?.recheck_credentials();
         db.record_event(
             crate::audit::Event::AllTokensRevoked,
             crate::audit::Record::new()

@@ -3,7 +3,9 @@
 use super::*;
 use crate::db::Db;
 use crate::schema::{caller, forbidden};
+use crate::ws::WsHub;
 use async_graphql::{Context, Object};
+use std::sync::Arc;
 
 #[derive(Default)]
 pub struct SocialSecondFactorMutation;
@@ -47,6 +49,7 @@ impl SocialSecondFactorMutation {
             .confirm_totp_enrolment(authed.username(), &code, spare)
             .map_err(async_graphql::Error::new)?;
         let after = db.list_app_passwords(authed.username())?.len() as i64;
+        ctx.data::<Arc<WsHub>>()?.recheck_credentials();
 
         db.record_event(
             crate::audit::Event::TotpEnrolled,

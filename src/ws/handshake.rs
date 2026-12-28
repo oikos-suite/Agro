@@ -43,6 +43,7 @@ pub async fn ws_handler(
     headers: axum::http::HeaderMap,
     Query(query): Query<SocketQuery>,
 ) -> Response {
+    let token_hash = user.as_ref().map(|u| u.token_hash.clone());
     let username = user.map(|u| u.username().to_string());
     let device = query.device;
 
@@ -88,7 +89,7 @@ pub async fn ws_handler(
     // the server's memory.
     ws.read_buffer_size(SOCKET_READ_BUFFER)
         .max_message_size(MAX_INBOUND_FRAME)
-        .on_upgrade(move |socket| handle_socket(socket, state, username, device))
+        .on_upgrade(move |socket| handle_socket(socket, state, username, token_hash, device))
 }
 
 /// A cheap sanity check on a `host:port` a client says it can be reached at.
