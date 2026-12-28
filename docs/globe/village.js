@@ -7,7 +7,7 @@ const { PI, sin, cos, sqrt, hypot, floor } = Math;
 function dice(seed) {
   let h = floor(seed * 1000);
   return () => {
-    h = (h + 0x6d2b79f5) | 0;
+    h = (h + 0x6d2b79f5) >>> 0;
     let t = Math.imul(h ^ (h >>> 15), 1 | h);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
@@ -40,18 +40,16 @@ export function village(world, { coast }) {
     return spot.up;
   }
   const pick = (list) => list[floor(rnd() * list.length)];
+  function beside(first, many, list, least, more) {
+    if (first) for (let k = 0; k < many; k++) put(pick(list), least + rnd() * more, first);
+  }
   for (const home of world.homes) put(home, 1.1);
   for (let g = 0; g < 12; g++) { // groves: a tree, then others beside it
-    const first = put(pick(world.trees), 0.95 + rnd() * 0.25), others = floor(rnd() * 3) + 1;
-    if (!first) continue;
-    for (let k = 0; k < others; k++) put(pick(world.trees), 0.72 + rnd() * 0.35, first);
-    put(pick(world.low), 0.8 + rnd() * 0.3, first);
+    const first = put(pick(world.trees), 0.95 + rnd() * 0.25);
+    beside(first, floor(rnd() * 3) + 1, world.trees, 0.72, 0.35);
+    beside(first, 1, world.low, 0.8, 0.3);
   }
-  for (let g = 0; g < 9; g++) {
-    const first = put(pick(world.small), 0.8 + rnd() * 0.45);
-    if (!first) continue;
-    for (let k = 0; k < 2; k++) put(pick(world.flowers), 1.1 + rnd() * 0.4, first);
-  }
+  for (let g = 0; g < 9; g++) beside(put(pick(world.small), 0.8 + rnd() * 0.45), 2, world.flowers, 1.1, 0.4);
   for (let g = 0; g < 12; g++) put(pick(world.flowers), 1.1 + rnd() * 0.4);
   return placed;
 }
