@@ -22,14 +22,10 @@ const go = (name) => fireEvent.click(pages().getByRole('button', { name }));
 
 beforeEach(() => {
   window.location.hash = '';
-  window.scrollTo = () => {};
-  // jsdom lays nothing out, so there is no width to watch.
-  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
 });
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
-  vi.unstubAllGlobals();
   localStorage.clear();
   delete document.documentElement.dataset.theme;
   document.documentElement.style.removeProperty('--tint');

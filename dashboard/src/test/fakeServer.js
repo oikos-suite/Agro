@@ -6,8 +6,9 @@ import { vi } from 'vitest';
  * `graphql` maps a field name to the data that field returns (or a function of the request's
  * variables). A query is answered with every listed field it names, so one document asking for
  * several fields gets all of them; anything unlisted is simply absent, which the pages already
- * treat as "nothing yet". `rest` maps a path to `{ status, body }`. Every request is recorded in
- * `calls`, as `{ url, query, variables }`.
+ * treat as "nothing yet". `rest` maps a path to `{ status, body }`, or to a function of the request's
+ * body that returns one. A `graphql` value of `{ errors }` refuses the whole document, as the server
+ * does. Every request is recorded in `calls`, as `{ url, query, variables, token }`.
  */
 export function installFakeServer({ graphql = {}, rest = {} } = {}) {
   const calls = [];
@@ -18,18 +19,19 @@ export function installFakeServer({ graphql = {}, rest = {} } = {}) {
     const url = String(input);
     if (url.startsWith('/graphql')) {
       const { query = '', variables = {} } = JSON.parse(init.body || '{}');
-      calls.push({ url, query, variables });
+      calls.push({ url, query, variables, token: init.headers?.Authorization });
       const data = {};
       for (const [field, value] of Object.entries(graphql)) {
         if (new RegExp(`\\b${field}\\b`).test(query)) {
           data[field] = typeof value === 'function' ? value(variables) : value;
+          if (data[field]?.errors) return reply(data[field].status ?? 200, { errors: data[field].errors });
         }
       }
       return reply(200, { data });
     }
     calls.push({ url, query: '', variables: init.body ? JSON.parse(init.body) : {} });
     const path = url.split('?')[0];
-    const route = rest[path];
+    const route = typeof rest[path] === 'function' ? rest[path](calls.at(-1).variables) : rest[path];
     return route ? reply(route.status ?? 200, route.body) : reply(404, { error: 'not found' });
   });
 

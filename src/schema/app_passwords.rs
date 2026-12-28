@@ -5,7 +5,7 @@ use crate::ws::WsHub;
 use async_graphql::{Context, Object, SimpleObject};
 use std::sync::Arc;
 
-use super::authorize;
+use super::{authorize, caller};
 
 /// An app password as it is listed back. The token itself is deliberately absent: a credential is
 /// shown once, when it is created, and is not recoverable afterwards.
@@ -74,7 +74,7 @@ impl AppPasswordsMutation {
         // Minted, not generated from the passphrase wordlist, and stored as a hash. The previous
         // form wrote a plaintext four-word token straight into the legacy column, which the
         // hashed-token lookup cannot match — so every credential this issued was dead on arrival.
-        let token = db.mint_device_token(&user_id, &label)?;
+        let token = db.mint_device_token_from(&user_id, &label, &caller(ctx)?.token_hash)?;
         db.record_event(
             crate::audit::Event::TokenMinted,
             crate::audit::Record::new()
@@ -82,6 +82,24 @@ impl AppPasswordsMutation {
                 .device(label.clone()),
         );
         Ok(AppPasswordCreated { label, token })
+    }
+
+    /// Signs this device out, for good: the token the request came with stops working.
+    async fn sign_out(&self, ctx: &Context<'_>) -> async_graphql::Result<bool> {
+        let authed = caller(ctx)?;
+        let db = ctx.data::<Db>()?;
+        let signed_out = db.revoke_token(&authed.token_hash)?;
+        if signed_out {
+            ctx.data::<Arc<WsHub>>()?.recheck_credentials();
+            db.record_event(
+                crate::audit::Event::TokenRevoked,
+                crate::audit::Record::new()
+                    .user(authed.username())
+                    .device(authed.device_label.clone())
+                    .detail("signed out"),
+            );
+        }
+        Ok(signed_out)
     }
 
     /// Revokes one credential by the id `appPasswords` reported.

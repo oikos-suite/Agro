@@ -3,7 +3,7 @@
 use super::*;
 use crate::credentials;
 use crate::lock::LockExt;
-use rusqlite::{params, OptionalExtension, Result};
+use rusqlite::{params, Connection, OptionalExtension, Result};
 
 impl Db {
     /// Fills in credential hashes for accounts that predate them.
@@ -41,9 +41,17 @@ impl Db {
     }
 
     pub fn account(&self, username: &str) -> Result<Option<Account>> {
+        self.account_held_by(username, HOLD)
+    }
+
+    /// The same, with `hold` deciding what besides the administrator may close it.
+    pub(super) fn account_held_by(&self, username: &str, hold: &str) -> Result<Option<Account>> {
         let conn = self.read();
         conn.query_row(
-            &format!("SELECT {ACCOUNT_COLUMNS} FROM users WHERE username = ?1 COLLATE NOCASE"),
+            &format!(
+                "SELECT {} FROM users WHERE username = ?1 COLLATE NOCASE",
+                account_columns(hold)
+            ),
             params![username.trim()],
             account_from_row,
         )
@@ -53,7 +61,8 @@ impl Db {
     pub fn list_accounts(&self) -> Result<Vec<Account>> {
         let conn = self.conn.lock_recover();
         let mut stmt = conn.prepare(&format!(
-            "SELECT {ACCOUNT_COLUMNS} FROM users ORDER BY created_at ASC"
+            "SELECT {} FROM users ORDER BY created_at ASC",
+            account_columns(HOLD)
         ))?;
         let rows = stmt.query_map([], account_from_row)?;
         rows.collect()
@@ -72,48 +81,10 @@ impl Db {
         role: Role,
         state: AccountState,
     ) -> Result<Account> {
-        let username = username.trim().to_string();
         let hash = credentials::hash_passphrase(passphrase).map_err(|e| {
             rusqlite::Error::ToSqlConversionFailure(Box::new(std::io::Error::other(e)))
         })?;
-        let id = uuid::Uuid::new_v4().to_string();
-        let now = chrono::Utc::now().to_rfc3339();
-        let quota = if role.is_admin() {
-            0
-        } else {
-            DEFAULT_GUEST_QUOTA
-        };
-
-        {
-            let conn = self.conn.lock_recover();
-            conn.execute(
-                // No `settings_key`: the server does not mint the key to its users' settings any
-                // more. The client generates one and enrols it sealed, through `enrol_vault_key`.
-                "INSERT INTO users
-                   (id, username, api_key, created_at, passphrase_hash, role, state, quota_bytes)
-                 VALUES (?1, ?2, '', ?3, ?4, ?5, ?6, ?7)",
-                params![
-                    id,
-                    username,
-                    now,
-                    hash,
-                    role.as_str(),
-                    state.as_str(),
-                    quota,
-                ],
-            )?;
-        }
-
-        Ok(Account {
-            id,
-            username,
-            role,
-            state,
-            quota_bytes: quota,
-            can_archive: role.is_admin(),
-            show_now_playing: false,
-            show_stats: false,
-        })
+        insert_account(&self.conn.lock_recover(), username, &hash, role, state)
     }
 
     /// Verifies a passphrase and returns the account, or `None`.
@@ -211,6 +182,24 @@ impl Db {
     // Enrolment is two steps on purpose: `begin` writes a secret nobody is held to yet, and
     // `confirm` is what makes it binding. See the module docs on `crate::totp`.
 
+    /// Gives an account a passphrase it did not have, and returns it to be shown once.
+    ///
+    /// For an account made through kolbxyz whose owner lost that one. Its vault stays sealed under
+    /// whatever it was: this server cannot open it, so it cannot seal it again either.
+    pub fn reset_passphrase(&self, username: &str) -> Result<String, String> {
+        let passphrase = crate::passphrase::generate_passphrase();
+        let hash = credentials::hash_passphrase(&passphrase)?;
+        self.conn
+            .lock_recover()
+            .execute(
+                "UPDATE users SET passphrase_hash = ?2, passphrase_is_usable = 1
+                  WHERE username = ?1 COLLATE NOCASE",
+                params![username.trim(), hash],
+            )
+            .map_err(|e| format!("could not set a passphrase: {e}"))?;
+        Ok(passphrase)
+    }
+
     /// How many admins the server has. Guards the last one against removal or demotion.
     pub fn admin_count(&self) -> Result<i64> {
         let conn = self.read();
@@ -220,4 +209,48 @@ impl Db {
             |row| row.get(0),
         )
     }
+}
+
+/// The row of a new account, for whoever holds the connection. Fails when the name is taken.
+pub(crate) fn insert_account(
+    conn: &Connection,
+    username: &str,
+    passphrase_hash: &str,
+    role: Role,
+    state: AccountState,
+) -> Result<Account> {
+    let username = username.trim().to_string();
+    let id = uuid::Uuid::new_v4().to_string();
+    let quota_bytes = if role.is_admin() {
+        0
+    } else {
+        DEFAULT_GUEST_QUOTA
+    };
+    conn.execute(
+        // No `settings_key`: the server does not mint the key to its users' settings any more. The
+        // client generates one and enrols it sealed, through `enrol_vault_key`.
+        "INSERT INTO users
+           (id, username, api_key, created_at, passphrase_hash, role, state, quota_bytes)
+         VALUES (?1, ?2, '', ?3, ?4, ?5, ?6, ?7)",
+        params![
+            id,
+            username,
+            chrono::Utc::now().to_rfc3339(),
+            passphrase_hash,
+            role.as_str(),
+            state.as_str(),
+            quota_bytes,
+        ],
+    )?;
+    Ok(Account {
+        id,
+        username,
+        role,
+        state,
+        trust: Trust::Trusted,
+        quota_bytes,
+        can_archive: role.is_admin(),
+        show_now_playing: false,
+        show_stats: false,
+    })
 }

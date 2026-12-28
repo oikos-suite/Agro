@@ -54,7 +54,7 @@ const REGENERATE_RECOVERY = `mutation Regenerate($code: String!) {
   regenerateRecoveryCodes(code: $code)
 }`;
 
-export default function AccountSettingsTab({ username, onUnauthorized }) {
+export default function AccountSettingsTab({ username, signIn, onUnauthorized }) {
   const [profile, setProfile] = useState({ displayName: '', bio: '', avatarUrl: '' });
   const [visibility, setVisibility] = useState({ showNowPlaying: true, showStats: true, discoverable: true, showActivity: true, popularOptIn: true });
   const [synced, setSynced] = useState({ streamFormat: 'FLAC', shareDomain: '', shareHosts: '', shareEnabled: true, lyricsFetchOnline: true, hasServerUrl: false });
@@ -103,9 +103,11 @@ export default function AccountSettingsTab({ username, onUnauthorized }) {
     e.preventDefault();
     try {
       await gql(UPDATE_PROFILE, {
-        displayName: profile.displayName.trim() || null,
         bio: profile.bio.trim() || null,
-        avatarUrl: profile.avatarUrl.trim() || null
+        ...(!signIn?.linkedTo && {
+          displayName: profile.displayName.trim() || null,
+          avatarUrl: profile.avatarUrl.trim() || null
+        })
       });
       await gql(SET_VISIBILITY, visibility);
       setProfileSaved(true);
@@ -240,6 +242,7 @@ export default function AccountSettingsTab({ username, onUnauthorized }) {
     <div className="settings-page">
       <ProfileSection
         username={username}
+        signIn={signIn}
         profile={profile}
         onProfileChange={setProfile}
         visibility={visibility}
@@ -248,21 +251,24 @@ export default function AccountSettingsTab({ username, onUnauthorized }) {
         saved={profileSaved}
       />
 
-      <SecuritySection
-        hasTotp={hasTotp}
-        totpEnrolment={totpEnrolment}
-        totpCode={totpCode}
-        onTotpCodeChange={setTotpCode}
-        totpNotice={totpNotice}
-        recoveryCodes={recoveryCodes}
-        onDismissRecoveryCodes={() => setRecoveryCodes(null)}
-        disableCode={disableCode}
-        onDisableCodeChange={setDisableCode}
-        onRegenerateRecovery={handleRegenerateRecovery}
-        onBeginTotp={handleBeginTotp}
-        onConfirmTotp={handleConfirmTotp}
-        onDisableTotp={handleDisableTotp}
-      />
+      {/* A passkey is two factors already, and is the kolbxyz account's to manage. */}
+      {!signIn?.linkedTo && (
+        <SecuritySection
+          hasTotp={hasTotp}
+          totpEnrolment={totpEnrolment}
+          totpCode={totpCode}
+          onTotpCodeChange={setTotpCode}
+          totpNotice={totpNotice}
+          recoveryCodes={recoveryCodes}
+          onDismissRecoveryCodes={() => setRecoveryCodes(null)}
+          disableCode={disableCode}
+          onDisableCodeChange={setDisableCode}
+          onRegenerateRecovery={handleRegenerateRecovery}
+          onBeginTotp={handleBeginTotp}
+          onConfirmTotp={handleConfirmTotp}
+          onDisableTotp={handleDisableTotp}
+        />
+      )}
 
       <SyncedPreferencesSection
         synced={synced}

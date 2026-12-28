@@ -59,12 +59,14 @@ describe('people with a kolbxyz account', () => {
   it('change their name and animal on the account, not here', async () => {
     linked();
     const profile = { displayName: 'K', bio: 'Slow songs', avatarUrl: '' };
-    render(<ProfileSection username="kolb" profile={profile} visibility={{}} />);
+    const signIn = { enabled: true, linkedTo: 'K', linkBy: null, hasPassphrase: false };
+    render(<ProfileSection username="kolb" signIn={signIn} profile={profile} visibility={{}} />);
     const link = await screen.findByRole('link', { name: /Open my account/ });
     expect(link.getAttribute('href')).toBe(`${account}/#you`);
     expect(screen.queryByLabelText('Name')).toBeNull();
     expect(screen.queryByLabelText('Avatar link')).toBeNull();
     expect(screen.getByLabelText('Bio').value).toBe('Slow songs');
+    expect(screen.queryByText(/old passphrase/)).toBeNull();
   });
 
   it('are asked about together, once', async () => {

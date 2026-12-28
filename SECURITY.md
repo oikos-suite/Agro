@@ -83,9 +83,10 @@ or reputation. Each is bounded per account:
 
 | What | Bound |
 |---|---|
-| Audio relay | `AGRO_RELAY_DAILY_GB` a day (default 20), spent by whoever asks for the bytes. |
-| Privacy proxy | 300 lookups per five minutes; 5 MB and 30 seconds per answer. |
+| Audio relay | `AGRO_RELAY_DAILY_GB` a day (default 20), spent by whoever asks for the bytes. `AGRO_NEW_RELAY_DAILY_GB` (default 1) for somebody who came through kolbxyz by themselves, until an administrator lifts it. |
+| Privacy proxy | 300 lookups per five minutes, 60 for such a newcomer; 5 MB and 30 seconds per answer. |
 | Privacy proxy cache | 16 MB an hour per account, 128 MB in total, a day at most. |
+| Public links | 20 for such a newcomer. |
 | Storage | The account's quota. |
 
 The privacy proxy only reaches the hosts in `ALLOWED_PROXY_DOMAINS`, and that is checked at every
@@ -101,7 +102,7 @@ either** — it holds a hash of the passphrase, not the passphrase.
 The envelope is handed out at exactly one moment: the `/api/v1/login` response, because that is the
 only instant the client holds the passphrase. A device paired by QR never receives it.
 
-Accounts that sign in through SSO have no passphrase, so they seal the same key under a separate
+People who come through SSO or kolbxyz have no passphrase, so they seal the same key under a separate
 **vault PIN** the user sets once. The server never learns that either. `db_identity.rs`'s
 `the_server_stores_nothing_that_unwraps_the_vault` is the test that pins this.
 
@@ -144,6 +145,26 @@ produces a suffixed *new* account — never the existing one.
 A flow can only be finished by the browser that started it. A single-use `state` shows that a flow
 was started here, not by whom, so a cookie set on the way out has to come back with it. Otherwise
 someone could have another person open the last step of their own sign-in.
+
+## Signing in with a kolbxyz account
+
+Off unless the operator sets it. Where it is on, the kolbxyz account decides who somebody is and
+this server decides what they may do. [How it works](docs/dev/architecture/kolbxyz-sign-in.md).
+
+- **Nothing here is ever given to somebody because the names match.** Claiming what was here before
+  takes its passphrase and second factor, or, where there is no passphrase, a signed-in device and
+  the passkey used at that moment.
+- **Nothing that lets anyone in is written in an address.** Whoever came back is known by an
+  `HttpOnly` cookie. The code Wanda is opened with is worth nothing without the secret Wanda kept.
+- **A device token does not administer.** Acting on somebody else wants the
+  administrator's passkey, used in the last five minutes.
+- **A suspension there reaches every device here** within 30 seconds, open sockets included. A
+  service that does not answer signs nobody out.
+- The token that asks about a sign-in is sealed under `AGRO_SECRET_KEY`. It opens nothing here, and
+  there it only says whether that sign-in still stands.
+
+`agro admin-link` and `agro unlink-kolbxyz` go round all of this. They have no address: whoever can
+run them already reads the database.
 
 ## Configuration that matters
 

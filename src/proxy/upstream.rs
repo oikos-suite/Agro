@@ -1,6 +1,7 @@
 //! The relay's way out: its own HTTP client, and the limits on what one account can ask of it.
 
 use super::is_allowed_proxy_domain;
+use crate::db_identity::Account;
 use crate::rate_limit::FixedWindow;
 use axum::body::Bytes;
 use axum::http::{header, HeaderMap, HeaderName, HeaderValue, Method, StatusCode};
@@ -99,9 +100,13 @@ impl Upstream {
     }
 
     /// Counts one request against an account and says whether it may go out.
-    pub(super) fn admits(&self, username: &str) -> bool {
+    pub(super) fn admits(&self, account: &Account) -> bool {
+        let budget = match account.is_new() {
+            true => crate::trust::NEW_PROXY_REQUESTS,
+            false => REQUESTS_PER_WINDOW,
+        };
         self.requests
-            .charge(username, 1, REQUESTS_PER_WINDOW, REQUEST_WINDOW)
+            .charge(&account.username, 1, budget, REQUEST_WINDOW)
     }
 
     /// Whether an answer may be kept for the next person who asks for the same address.

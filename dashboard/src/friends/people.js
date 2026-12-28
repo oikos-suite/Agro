@@ -22,6 +22,8 @@ const wanted = new Set();
 const watchers = new Set();
 let queue = [];
 let askedAt = 0;
+/** Where the kolbxyz accounts are, once the server has said it hands sign-in over to them. */
+let service = '';
 
 /** Names wanted in the same moment go out as one query. */
 function want(username) {
@@ -36,11 +38,13 @@ async function ask() {
   queue = [];
   askedAt = Date.now();
   let people = new Map();
-  let account = '';
   try {
-    const config = await kolbxyzConfig();
-    if (config.enabled) {
-      account = config.account;
+    // Asked once: a lost connection reads as "no kolbxyz here", and would rename everybody.
+    if (!service) {
+      const config = await kolbxyzConfig();
+      if (config.enabled) service = config.account;
+    }
+    if (service) {
       const body = await (await gql(LOOKS, { usernames })).json();
       people = new Map((body?.data?.looks ?? []).map((person) => [person.username, person]));
     }
@@ -50,7 +54,7 @@ async function ask() {
   }
   for (const username of usernames) {
     const person = people?.get(username);
-    if (person) known.set(username, { name: person.name, account, look: lookFrom(person) });
+    if (person) known.set(username, { name: person.name, account: service, look: lookFrom(person) });
     else if (people || !known.has(username)) known.set(username, { name: username, account: '', look: lookOf(username) });
   }
   for (const watcher of watchers) watcher();
@@ -87,4 +91,5 @@ export function forgetPeople() {
   wanted.clear();
   queue = [];
   askedAt = 0;
+  service = '';
 }

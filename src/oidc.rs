@@ -123,9 +123,9 @@ pub use start::__path_start_link;
 pub use start::callback;
 pub use start::start;
 pub use start::start_link;
-use token::base64url;
+pub(crate) use token::base64url;
 use token::exchange_and_verify;
-use token::random_token;
+pub(crate) use token::random_token;
 pub use token::Claims;
 #[cfg(test)]
 mod tests;

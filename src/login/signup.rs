@@ -92,6 +92,10 @@ pub async fn signup(
     if mode == SignupMode::Closed {
         return refused("This server is not accepting new accounts");
     }
+    // Accounts are made through kolbxyz there, which is where their number is kept in check.
+    if state.kolbxyz.is_some() {
+        return refused("New accounts on this server are created with kolbxyz");
+    }
 
     // Bootstrap has to come first. On an empty database this endpoint would otherwise let the first
     // stranger through to create account #1 — which is enough to make `/api/v1/bootstrap` refuse

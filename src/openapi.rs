@@ -45,6 +45,18 @@ use utoipa::{Modify, OpenApi, ToSchema};
         crate::oidc::start,
         crate::oidc::start_link,
         crate::oidc::callback,
+        crate::kolbxyz::config,
+        crate::kolbxyz::start,
+        crate::kolbxyz::callback,
+        crate::kolbxyz::arrival,
+        crate::kolbxyz::link,
+        crate::kolbxyz::create,
+        crate::kolbxyz::session,
+        crate::kolbxyz::start_wanda,
+        crate::kolbxyz::wanda_answer,
+        crate::kolbxyz::wanda_token,
+        crate::kolbxyz::confirm,
+        crate::kolbxyz::start_link,
         crate::proxy::proxy_handler,
         crate::share::share_handler,
         crate::listen::listen_handler,
@@ -90,6 +102,9 @@ use utoipa::{Modify, OpenApi, ToSchema};
         crate::edit::BatchStarted,
         crate::edit::BatchSummary,
         crate::edit::JournaledChange,
+        crate::kolbxyz::LinkBody,
+        crate::kolbxyz::AnswerBody,
+        crate::kolbxyz::TokenBody,
         ApiError,
     )),
     tags(
@@ -101,6 +116,10 @@ use utoipa::{Modify, OpenApi, ToSchema};
         (name = "relay", description = "Zero-disk device-to-device audio relay, used when two of \
                                          an account's devices cannot reach each other directly."),
         (name = "oidc", description = "Single sign-on via an external OIDC provider."),
+        (name = "kolbxyz", description = "Signing in with a kolbxyz account, on a server that \
+                                           hands that over: see \
+                                           docs/dev/architecture/kolbxyz-sign-in.md. Refusals are \
+                                           a code in `error`, for the client to put into words."),
         (name = "sharing", description = "Public, unauthenticated link handlers. `/listen` and its \
                                            parameters are specified in SHARE_LINKS.md and shared \
                                            with external Kotlin/JS clients — treat the wire shape \

@@ -9,6 +9,8 @@
 //! and reading what the graph gates are therefore two separate questions, and callers must ask
 //! both.
 
+use crate::db_kolbxyz::{SHOWN_NAME, SHOWN_PICTURE};
+
 /// The device id migration 36 files pre-registry keys under.
 ///
 /// An account that has only ever had one device has a key but no device id to attribute it to —
@@ -103,12 +105,18 @@ pub struct FriendEdge {
     pub outgoing: bool,
 }
 
-/// How many columns [`PROFILE_COLUMNS`] selects, so anything appended after them can be indexed
+/// How many columns [`profile_columns`] selects, so anything appended after them can be indexed
 /// relative to it rather than by a number that has to be remembered.
 const PROFILE_COLUMN_COUNT: usize = 13;
 
-const PROFILE_COLUMNS: &str =
-    "username, display_name, bio, avatar_url, created_at, show_now_playing, show_stats, discoverable, share_library, show_activity, incognito, public_key, popular_opt_in";
+/// Over `users`, which has to go by that name in whatever query uses them.
+fn profile_columns() -> String {
+    format!(
+        "users.username, {SHOWN_NAME}, users.bio, {SHOWN_PICTURE}, users.created_at,
+         users.show_now_playing, users.show_stats, users.discoverable, users.share_library,
+         users.show_activity, users.incognito, users.public_key, users.popular_opt_in"
+    )
+}
 
 fn profile_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Profile> {
     Ok(Profile {

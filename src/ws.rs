@@ -90,7 +90,7 @@ pub struct WsHub {
     /// longer describes them.
     p2p_grants: std::sync::RwLock<P2pGrants>,
     /// Wakes every open socket to check its own credential. See [`credential`].
-    credential_changes: tokio::sync::watch::Sender<()>,
+    pub(crate) credential_changes: tokio::sync::watch::Sender<()>,
 }
 
 mod credential;

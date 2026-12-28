@@ -4,6 +4,8 @@
 
 # The live database. Holds account passphrases and API keys — never commit it.
 agro_data.db
+# The key that seals two-factor secrets and kolbxyz sessions, made beside the database.
+agro_secret.key
 *.db-wal
 *.db-shm
 

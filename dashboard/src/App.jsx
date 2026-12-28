@@ -1,11 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  getToken,
-  setToken,
-  gql,
-  consumeSsoFragment,
-  setEnrolmentRequiredHandler
-} from './api.js';
+import { getToken, gql, setRefusalHandler, signOut, whyShutOut } from './api.js';
+import { consumeSsoFragment } from './signIn.js';
+import { consumeKolbxyzFragment, leaveToConfirm, wordsFor } from './kolbxyz.js';
 import { LogOut } from 'lucide-react';
 import Header from './components/Header.jsx';
 import { NAV_ITEMS } from './components/navItems.js';
@@ -13,7 +9,13 @@ import NowBar from './components/NowBar.jsx';
 import { openPresence } from './vault.js';
 import SignedOut from './SignedOut.jsx';
 import SecurityNudge from './SecurityNudge.jsx';
+import Arrival from './components/kolbxyz/Arrival.jsx';
+import CameBack from './components/kolbxyz/CameBack.jsx';
+import LinkNudge from './components/kolbxyz/LinkNudge.jsx';
+import { useKolbxyzSignIn } from './components/kolbxyz/useKolbxyzSignIn.js';
+import AuthStage from './expressive/AuthStage.jsx';
 import './setup.css';
+import './styles/link.css';
 import PageHeader from './expressive/PageHeader.jsx';
 import NowStage from './stage/NowStage.jsx';
 import { usePerson } from './friends/people.js';
@@ -38,16 +40,18 @@ function getTabFromHash() {
 }
 
 /**
- * Reads an SSO result out of the URL fragment before anything else renders.
+ * Reads what a sign-in left in the URL fragment before anything else renders.
  *
  * Run during the first render rather than in an effect, so the app never paints the signed-out
- * screen for a frame on the way back from the identity provider. `consumeSsoFragment` clears the
- * fragment as it reads it, so a token cannot linger in the address bar or the history.
+ * screen for a frame on the way back from the identity provider. Each clears the fragment as it
+ * reads it, so a token cannot linger in the address bar or the history.
  */
+const cameBack = consumeKolbxyzFragment();
 const ssoResult = consumeSsoFragment();
 
 export default function App() {
-  const [ssoError, setSsoError] = useState(ssoResult?.error || '');
+  const [ssoError, setSsoError] = useState(cameBack?.error || ssoResult?.error || '');
+  const [came, setCame] = useState(cameBack?.came ?? '');
   const [locked, setLocked] = useState(!getToken());
   /**
    * Raised by any query the server refuses until a second factor exists. Registered once, because
@@ -56,7 +60,10 @@ export default function App() {
   const [needsEnrolment, setNeedsEnrolment] = useState(false);
 
   useEffect(() => {
-    setEnrolmentRequiredHandler(() => setNeedsEnrolment(true));
+    setRefusalHandler((code) => {
+      if (code === 'TOTP_ENROLMENT_REQUIRED') setNeedsEnrolment(true);
+      if (code === 'CONFIRM_FIRST') leaveToConfirm();
+    });
   }, []);
   const [activeTab, setActiveTab] = useState(getTabFromHash());
   const [username, setUsername] = useState('');
@@ -90,10 +97,13 @@ export default function App() {
 
   // Stable, because the Library pages fetch in effects that depend on it and this component
   // re-renders on every poll.
-  const lockOut = useCallback(() => setLocked(true), []);
+  const lockOut = useCallback(() => {
+    setLocked(true);
+    if (whyShutOut()) setSsoError(wordsFor(whyShutOut()));
+  }, []);
 
-  const handleSignOut = () => {
-    setToken('');
+  const handleSignOut = async () => {
+    await signOut();
     setLocked(true);
   };
 
@@ -146,15 +156,32 @@ export default function App() {
       }
       setLocked(false);
     } catch (err) {
-      if (err.unauthorized) setLocked(true);
+      if (err.unauthorized) lockOut();
     }
-  }, []);
+  }, [lockOut]);
 
   useEffect(() => {
     void poll();
     const interval = setInterval(poll, 4000);
     return () => clearInterval(interval);
   }, [poll]);
+
+  const signIn = useKolbxyzSignIn(username);
+
+  // Before anything else: it may be Wanda that is waiting, whoever is signed in here.
+  if (came === 'kolbxyz') {
+    return (
+      <AuthStage>
+        <Arrival
+          onSignedIn={() => window.location.reload()}
+          onGiveUp={(why) => {
+            setSsoError(why);
+            setCame('');
+          }}
+        />
+      </AuthStage>
+    );
+  }
 
   // Checked before `locked`, and before any tab renders: the account is authenticated but may do
   // nothing until it enrols, so every other screen would be empty.
@@ -165,6 +192,7 @@ export default function App() {
   if (locked) {
     return (
       <SignedOut
+        startNow={came === 'signin'}
         ssoError={ssoError}
         onDismissSsoError={() => setSsoError('')}
         onSignedIn={() => {
@@ -197,8 +225,19 @@ export default function App() {
         )}
 
         <div className="page-content" key={activeTab}>
-          {/* Settings has the two-factor card itself, so the suggestion would only repeat it there. */}
-          {activeTab !== 'settings' && (
+          <CameBack
+            came={came}
+            error={ssoError}
+            onClose={() => {
+              setCame('');
+              setSsoError('');
+            }}
+          />
+          {signIn?.enabled && !signIn.linkedTo && <LinkNudge username={username} signIn={signIn} />}
+
+          {/* Settings has the two-factor card itself, so the suggestion would only repeat it there. A
+              passkey is two factors already, so whoever signs in with kolbxyz needs no other. */}
+          {activeTab !== 'settings' && signIn && !signIn.enabled && (
             <SecurityNudge isAdmin={isAdmin} onOpenSettings={() => handleTabSelect('settings')} />
           )}
 
@@ -218,14 +257,14 @@ export default function App() {
 
           {activeTab === 'settings' && (
             <>
-              <SettingsTab username={username} onUnauthorized={lockOut} />
+              <SettingsTab username={username} signIn={signIn} onUnauthorized={lockOut} />
               {/* Which build this server runs, for bug reports. */}
               <p className="build-line">Agro {import.meta.env.VITE_AGRO_VERSION}</p>
             </>
           )}
 
           {activeTab === 'management' && isAdmin && (
-            <ManagementTab me={username} onUnauthorized={lockOut} />
+            <ManagementTab me={username} signIn={signIn} onUnauthorized={lockOut} />
           )}
         </div>
       </main>

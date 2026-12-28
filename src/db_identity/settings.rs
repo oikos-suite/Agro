@@ -32,6 +32,14 @@ impl Db {
         Ok(changed > 0)
     }
 
+    pub fn set_account_trust(&self, username: &str, trust: Trust) -> Result<bool> {
+        let changed = self.conn.lock_recover().execute(
+            "UPDATE users SET trust = ?1 WHERE username = ?2 COLLATE NOCASE",
+            params![trust.as_str(), username.trim()],
+        )?;
+        Ok(changed > 0)
+    }
+
     /// Whether accepted friends may browse this account's library.
     ///
     /// Its own setter rather than another parameter on `set_visibility`: sharing a music

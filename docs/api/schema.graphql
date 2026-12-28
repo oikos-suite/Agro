@@ -11,6 +11,10 @@ type AccountPayload {
 	username: String!
 	role: String!
 	state: String!
+	"""
+	`new` or `trusted`: how much of the relay, the proxy and public links it may use.
+	"""
+	trust: String!
 	quotaBytes: Int!
 	canArchive: Boolean!
 	connectionUrl: String!
@@ -830,6 +834,70 @@ type JamTrackPayload {
 	stillNeeded: Int!
 }
 
+"""
+An account that belongs to a kolbxyz one, as administrators see it.
+"""
+type KolbxyzLink {
+	username: String!
+	"""
+	What the person is called at kolbxyz.
+	"""
+	name: String!
+	"""
+	What kolbxyz says of them: `active`, `suspended`, `deleted` or `unknown`. Anything but
+	`active` keeps the account closed here, and only kolbxyz can change it.
+	"""
+	standing: String!
+}
+
+"""
+Someone with a kolbxyz account, as they are to be shown.
+"""
+type KolbxyzLook {
+	"""
+	As in every other answer here: what they are filed under, and not what to call them.
+	"""
+	username: String!
+	name: String!
+	"""
+	`fox`, `penguin`… There may be more one day: `picture` shows any of them.
+	"""
+	animal: String!
+	"""
+	Which of that animal's coats, from 0.
+	"""
+	coat: Int!
+	"""
+	`meadow`, `lavender`… There may be more one day: `colour` is that of any of them.
+	"""
+	planet: String!
+	colour: String!
+	picture: String
+}
+
+"""
+Where the caller stands on a server that signs in with kolbxyz.
+"""
+type KolbxyzSignIn {
+	"""
+	Whether this server hands signing in over to kolbxyz at all.
+	"""
+	enabled: Boolean!
+	"""
+	The kolbxyz account this one belongs to, by the name it has there. Absent until linked.
+	"""
+	linkedTo: String
+	"""
+	When an account that is not linked stops being let in, as an RFC 3339 date. Absent when
+	there is no such date, or none yet.
+	"""
+	linkBy: String
+	"""
+	Whether linking asks for the passphrase. Without one, it is done from a device that is in.
+	"""
+	hasPassphrase: Boolean!
+}
+
 type LibraryAlbumPayload {
 	id: String!
 	title: String!
@@ -981,18 +1049,6 @@ input MoveEditInput {
 
 type Mutation {
 	"""
-	Approves, suspends or restores an account.
-	"""
-	setAccountState(username: String!, state: String!): AccountPayload!
-	"""
-	Sets how much spool a guest may occupy, in bytes. `0` means unlimited.
-	"""
-	setAccountQuota(username: String!, quotaBytes: Int!): AccountPayload!
-	"""
-	Allows or disallows a user from permanently saving music into the server's archive.
-	"""
-	setCanArchive(username: String!, canArchive: Boolean!): AccountPayload!
-	"""
 	Deletes an account with its nodes, session, settings and app passwords.
 	
 	Irreversible, and it can lock you out: deleting the last account puts the server back into
@@ -1010,10 +1066,31 @@ type Mutation {
 	"""
 	deleteAccount(username: String!): Boolean!
 	"""
+	Approves, suspends or restores an account.
+	"""
+	setAccountState(username: String!, state: String!): AccountPayload!
+	"""
+	Sets how much spool a guest may occupy, in bytes. `0` means unlimited.
+	"""
+	setAccountQuota(username: String!, quotaBytes: Int!): AccountPayload!
+	"""
+	Allows or disallows a user from permanently saving music into the server's archive.
+	"""
+	setCanArchive(username: String!, canArchive: Boolean!): AccountPayload!
+	"""
+	Sets how much of the relay, the proxy and public links an account may use: `new` or
+	`trusted`. Accounts people make for themselves through kolbxyz start as `new`.
+	"""
+	setAccountTrust(username: String!, trust: String!): AccountPayload!
+	"""
 	Issues a credential for one client, so that client can be revoked on its own rather than
 	by rotating the account passphrase every other device is using.
 	"""
 	createAppPassword(userId: String!, label: String!): AppPasswordCreated!
+	"""
+	Signs this device out, for good: the token the request came with stops working.
+	"""
+	signOut: Boolean!
 	"""
 	Revokes one credential by the id `appPasswords` reported.
 	
@@ -1177,6 +1254,9 @@ type Mutation {
 	offerSync(userId: String!, deviceId: String!): Int!
 	"""
 	Edits the caller's own profile. Fields left out are left alone rather than blanked.
+	
+	The name and the picture of somebody with a kolbxyz account are changed there. Sending back
+	the ones they have is no change, so a client may go on sending everything.
 	"""
 	updateProfile(displayName: String, bio: String, avatarUrl: String): ProfilePayload!
 	"""
@@ -1882,6 +1962,21 @@ type Query {
 	the bytes were already verified against the declared hash when they were archived.
 	"""
 	reclaimable(userId: String!, deviceId: String!, limit: Int): [LibraryTrackPayload!]!
+	"""
+	The caller's own sign-in.
+	"""
+	kolbxyzSignIn: KolbxyzSignIn!
+	"""
+	How to show the people behind these usernames.
+	
+	Leaves out, without a word, whoever has no kolbxyz account and whoever the caller could not
+	look up with `profile`. An administrator sees everybody.
+	"""
+	looks(usernames: [String!]!): [KolbxyzLook!]!
+	"""
+	Every account that is linked. Administrators only.
+	"""
+	kolbxyzLinks: [KolbxyzLink!]!
 	"""
 	The account's library, page by page, for looking at rather than syncing.
 	

@@ -1,4 +1,4 @@
-// Builds the "See it in action" wall: columns of real Wanda screens, every other column drifting
+// Builds the wall behind "Wanda, with Agro behind it": columns of real Wanda screens, every other column drifting
 // the other way, each at its own pace. shots.js points each screen at the page's theme, light or
 // dark. Hovering the wall or pressing pause stops the drift.
 (() => {
@@ -30,6 +30,7 @@
         const name = SCREENS[(c * PER_COLUMN + i) % SCREENS.length];
         const img = document.createElement('img');
         img.dataset.shot = name;
+        img.dataset.zoom = '';
         img.alt = copy ? '' : ALT[name];
         img.loading = 'lazy';
         img.decoding = 'async';
@@ -40,11 +41,11 @@
     wall.append(column);
   }
 
-  const section = document.getElementById('tour');
+  const section = document.getElementById('wanda');
   const pause = document.getElementById('wall-pause');
   pause.addEventListener('click', () => {
     const paused = section.classList.toggle('paused');
-    pause.querySelector('.material-symbols-rounded').textContent = paused ? 'play_arrow' : 'pause';
-    pause.querySelector('.btn-label').textContent = paused ? 'Play' : 'Pause';
+    pause.querySelector('use').setAttribute('href', `./icons.svg#${paused ? 'play' : 'pause'}`);
+    pause.querySelector('span').textContent = paused ? 'Play' : 'Pause';
   });
 })();

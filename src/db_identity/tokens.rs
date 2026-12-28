@@ -3,37 +3,12 @@
 use super::*;
 use crate::credentials;
 use crate::lock::LockExt;
-use rusqlite::{params, OptionalExtension, Result};
+use rusqlite::{params, Connection, OptionalExtension, Result};
 
 impl Db {
     /// Mints a device token, stores only its hash, and returns the secret to show once.
     pub fn mint_device_token(&self, username: &str, label: &str) -> Result<String> {
-        let minted = credentials::mint_token();
-        let conn = self.conn.lock_recover();
-        let user_id: String = conn.query_row(
-            "SELECT id FROM users WHERE username = ?1 COLLATE NOCASE",
-            params![username.trim()],
-            |row| row.get(0),
-        )?;
-        let expires_at = token_ttl_days()
-            .map(|days| (chrono::Utc::now() + chrono::Duration::days(days)).to_rfc3339());
-        conn.execute(
-            "INSERT INTO app_passwords
-                 (token, user_id, label, created_at, token_prefix, token_hash, expires_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-            params![
-                // The legacy plaintext column is a NOT NULL primary key, so it still needs a
-                // distinct value. The hash is exactly that, and is not a usable credential.
-                minted.hash,
-                user_id,
-                label.trim(),
-                chrono::Utc::now().to_rfc3339(),
-                minted.prefix,
-                minted.hash,
-                expires_at,
-            ],
-        )?;
-        Ok(minted.secret)
+        insert_device_token(&self.conn.lock_recover(), username, label)
     }
 
     /// Resolves a presented bearer token to its account.
@@ -57,12 +32,13 @@ impl Db {
             String,
             Option<String>,
             String,
+            bool,
         );
         let candidates: Vec<Candidate> = {
             let conn = self.read();
             let mut stmt = conn.prepare(
                 "SELECT a.token_hash, u.username, a.last_used_at, a.label, a.expires_at,
-                        a.created_at
+                        a.created_at, a.rescue
                    FROM app_passwords a
                    JOIN users u ON u.id = a.user_id
                   WHERE a.token_prefix = ?1 AND a.token_hash <> ''",
@@ -76,13 +52,14 @@ impl Db {
                         row.get(3)?,
                         row.get(4)?,
                         row.get(5)?,
+                        row.get(6)?,
                     ))
                 })?
                 .collect::<Result<_>>()?;
             rows
         };
 
-        let Some((_, username, last_used, label, expires_at, created_at)) = candidates
+        let Some((_, username, last_used, label, expires_at, created_at, rescue)) = candidates
             .into_iter()
             .find(|(hash, ..): &Candidate| credentials::secure_eq(hash, &presented))
         else {
@@ -99,7 +76,12 @@ impl Db {
         // The label travels with the account because it is the name a *person* gave this device.
         // Without it the server had to invent one at registration, so the same phone ended up with
         // a typed name on its credential and a random one on its playing session.
-        Ok(self.account(&username)?.map(|account| (account, label)))
+        let account = if rescue {
+            self.account_held_by(&username, "NULL")?
+        } else {
+            self.account(&username)?
+        };
+        Ok(account.map(|account| (account, label)))
     }
 
     /// Whether a token that was already accepted would still be accepted now.
@@ -108,22 +90,39 @@ impl Db {
     /// [`Self::revoke_all_tokens`] does, so nothing has to keep the secret around to ask. Does not
     /// refresh `last_used_at`: asking is the server's doing, not the device's.
     pub fn token_is_live(&self, token_hash: &str) -> Result<bool> {
-        type Row = (String, Option<String>, Option<String>, String);
+        type Row = (
+            String,
+            Option<String>,
+            Option<String>,
+            Option<String>,
+            String,
+        );
         let found: Option<Row> = self
             .read()
             .query_row(
                 // `token` holds the same hash and is the primary key, so this is an indexed read.
-                "SELECT u.state, a.expires_at, a.last_used_at, a.created_at
-                   FROM app_passwords a
-                   JOIN users u ON u.id = a.user_id
-                  WHERE a.token = ?1 AND a.token_hash = ?1",
+                &format!(
+                    "SELECT users.state, CASE WHEN a.rescue = 0 THEN {HOLD} END,
+                            a.expires_at, a.last_used_at, a.created_at
+                       FROM app_passwords a
+                       JOIN users ON users.id = a.user_id
+                      WHERE a.token = ?1 AND a.token_hash = ?1"
+                ),
                 params![token_hash],
-                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+                |row| {
+                    Ok((
+                        row.get(0)?,
+                        row.get(1)?,
+                        row.get(2)?,
+                        row.get(3)?,
+                        row.get(4)?,
+                    ))
+                },
             )
             .optional()?;
         Ok(
-            found.is_some_and(|(state, expires_at, last_used, created_at)| {
-                AccountState::parse(&state).is_active()
+            found.is_some_and(|(state, hold, expires_at, last_used, created_at)| {
+                effective_state(&state, hold.as_deref()).is_active()
                     && !token_has_expired(expires_at.as_deref(), last_used.as_deref(), &created_at)
             }),
         )
@@ -152,6 +151,15 @@ impl Db {
             params![username.trim(), spare],
         )?;
         Ok(removed)
+    }
+
+    /// Revokes one device by its own stored hash, which only that device's requests carry.
+    pub fn revoke_token(&self, token_hash: &str) -> Result<bool> {
+        let removed = self.conn.lock_recover().execute(
+            "DELETE FROM app_passwords WHERE token_hash = ?1",
+            params![token_hash],
+        )?;
+        Ok(removed > 0)
     }
 
     /// Deletes tokens that have expired or gone idle.
@@ -201,4 +209,37 @@ impl Db {
             params![now.to_rfc3339(), token_hash],
         );
     }
+}
+
+/// The row of a new device token, for whoever holds the connection. Returns the secret.
+pub(crate) fn insert_device_token(
+    conn: &Connection,
+    username: &str,
+    label: &str,
+) -> Result<String> {
+    let minted = credentials::mint_token();
+    let user_id: String = conn.query_row(
+        "SELECT id FROM users WHERE username = ?1 COLLATE NOCASE",
+        params![username.trim()],
+        |row| row.get(0),
+    )?;
+    let expires_at = token_ttl_days()
+        .map(|days| (chrono::Utc::now() + chrono::Duration::days(days)).to_rfc3339());
+    conn.execute(
+        "INSERT INTO app_passwords
+             (token, user_id, label, created_at, token_prefix, token_hash, expires_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        params![
+            // The legacy plaintext column is a NOT NULL primary key, so it still needs a distinct
+            // value. The hash is exactly that, and is not a usable credential.
+            minted.hash,
+            user_id,
+            label.trim(),
+            chrono::Utc::now().to_rfc3339(),
+            minted.prefix,
+            minted.hash,
+            expires_at,
+        ],
+    )?;
+    Ok(minted.secret)
 }

@@ -3,7 +3,7 @@
 const legalBackdrop = document.createElement('div');
 legalBackdrop.className = 'modal-backdrop';
 legalBackdrop.innerHTML = `<div class="modal modal-legal" role="dialog" aria-modal="true" aria-labelledby="legal-title">
-    <button class="modal-close" aria-label="Close dialog"><span class="material-symbols-rounded">close</span></button>
+    <button class="modal-close" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="./icons.svg#x" /></svg></button>
     <h3 id="legal-title"></h3>
     <div class="legal-body"></div>
   </div>`;

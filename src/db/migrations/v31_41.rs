@@ -9,7 +9,7 @@ pub(super) const ENTRIES: &[&str] = &[
     // the secret is ignored entirely — a half-finished enrolment must not be able to lock anyone
     // out of their own account.
     //
-    // The secret is encrypted at rest (see `totp::seal`). Unlike the settings vault, the server has
+    // The secret is encrypted at rest (see `sealing`). Unlike the settings vault, the server has
     // to be able to read this one — it is what verifies the code — so it cannot be client-sealed.
     // Encrypting it under a key held outside the database means a stolen `agro_data.db` on its own
     // does not yield working second factors.

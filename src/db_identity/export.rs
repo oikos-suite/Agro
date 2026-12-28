@@ -105,6 +105,11 @@ impl Db {
             "SELECT issuer, subject, linked_at FROM federated_identities
               WHERE user_id = (SELECT id FROM users WHERE username = ?1 COLLATE NOCASE)",
         )?;
+        dump(
+            "kolbxyz_account",
+            "SELECT subject, name, picture, linked_at, standing FROM kolbxyz_links
+              WHERE user_id = (SELECT id FROM users WHERE username = ?1 COLLATE NOCASE)",
+        )?;
         // The settings blob is included as stored — sealed. The server cannot open it, and the
         // client that exported it holds the key.
         dump(

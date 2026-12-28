@@ -26,7 +26,7 @@ fn friends() -> AppState {
     db.send_friend_request("host", "guest").unwrap();
     db.accept_friend_request("guest", "host").unwrap();
     let mut state = crate::login::tests::test_state(db);
-    state.relay_hub = RelayHub::with_budget(Budget::new(Some(LIMIT)));
+    state.relay_hub = RelayHub::with_budget(Budget::new(Some(LIMIT), Some(LIMIT / 4)));
     state
 }
 
@@ -184,4 +184,26 @@ async fn a_jam_listener_past_the_limit_is_refused_alone() {
 
     assert_eq!(refused.status(), StatusCode::TOO_MANY_REQUESTS);
     assert_eq!(send(&state, "host", &id, 1).await, StatusCode::OK);
+}
+
+/// A new account has its own, lower limit until an administrator vouches for it.
+#[tokio::test]
+async fn a_new_account_runs_out_sooner() {
+    let state = friends();
+    state
+        .db
+        .set_account_trust("guest", crate::db_identity::Trust::New)
+        .unwrap();
+    let quarter = (LIMIT / 4) as usize;
+    let spends = |bytes| {
+        let account = state.db.account("guest").unwrap().unwrap();
+        state.relay_hub.budget.spend(&account, bytes)
+    };
+    assert!(spends(quarter));
+    assert!(!spends(1024));
+    state
+        .db
+        .set_account_trust("guest", crate::db_identity::Trust::Trusted)
+        .unwrap();
+    assert!(spends(quarter));
 }

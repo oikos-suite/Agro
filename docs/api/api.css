@@ -1,58 +1,47 @@
-/* Swagger UI dressed in the site's tokens, so the API page reads as part of the site in light and
-   dark. Swagger hard-codes its text colours deep in its own selectors, hence the !important. */
+/* Swagger UI dressed in the site's tokens, so the API page reads as part of the site in its three
+   themes. Swagger hard-codes its text colours deep in its own selectors, hence the !important. */
 
-.api-page { padding: 104px 0 64px; }
+.api-page { padding-block: 10px 64px; }
 .swagger-ui, .swagger-ui :is(.info .title, .opblock-tag, .opblock-summary-path, .opblock-summary-description,
   .opblock-description-wrapper p, .parameter__name, .parameter__type, .parameter__in, .response-col_status,
   .response-col_description, .tab li, .opblock-section-header h4, .model-title, .model, label, table thead tr th,
   table thead tr td, .markdown p, .renderedMarkdown p, .info p, .info li, .info a, h4, h5, small, .prop-type) {
-  font-family: 'Google Sans Flex', system-ui, sans-serif !important;
-  color: var(--md-sys-color-on-surface) !important;
+  font-family: 'M PLUS Rounded 1c', ui-rounded, system-ui, sans-serif !important;
+  color: var(--ink) !important;
 }
 .swagger-ui :is(code, .opblock-summary-path, .opblock-summary-path a) { font-family: 'JetBrains Mono', monospace !important; }
-.swagger-ui .info { margin: 24px 0 8px; }
-.swagger-ui .info .title { font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: -.03em; font-variation-settings: 'ROND' 65; }
-.swagger-ui .info .title small { border-radius: 9999px; padding: 3px 10px; background: var(--tone-agro) !important; color: var(--on-tone-agro) !important; }
-.swagger-ui .info .title small.version-stamp { background: var(--tone-wanda) !important; color: var(--on-tone-wanda) !important; }
-.swagger-ui .info :is(p, li) { color: var(--md-sys-color-on-surface-variant) !important; font-size: 15px; }
-.swagger-ui .info code, .swagger-ui .renderedMarkdown code {
-  background: var(--md-sys-color-surface-container-highest) !important; color: var(--md-sys-color-primary) !important;
-  border-radius: 6px; padding: 1px 6px;
-}
-.swagger-ui a, .swagger-ui .info a { color: var(--md-sys-color-primary) !important; }
-
-.swagger-ui .scheme-container { background: transparent; box-shadow: none; padding: 8px 0 16px; }
-.swagger-ui .btn { border-radius: 9999px; font-family: inherit; box-shadow: none; }
-.swagger-ui .btn.authorize { color: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); }
-.swagger-ui .btn.authorize svg { fill: var(--md-sys-color-primary); }
-
-.swagger-ui .opblock-tag { border-bottom: 1px solid var(--md-sys-color-outline-variant); font-variation-settings: 'ROND' 65; }
-.swagger-ui .opblock-tag small { color: var(--md-sys-color-on-surface-variant) !important; }
-.swagger-ui .opblock {
-  border: none !important; border-radius: 6px; margin: 0 0 3px; box-shadow: none;
-  background: var(--md-sys-color-surface-container) !important;
-}
-.swagger-ui .opblock-tag-section .opblock:first-of-type { border-radius: 24px 24px 6px 6px; }
-.swagger-ui .opblock-tag-section .opblock:last-of-type { border-radius: 6px 6px 24px 24px; }
-.swagger-ui .opblock-tag-section .opblock:only-of-type { border-radius: 24px; }
-.swagger-ui .opblock .opblock-summary { border: none !important; padding: 10px 14px; }
-.swagger-ui .opblock .opblock-summary-method {
-  border-radius: 9999px; min-width: 76px; font-family: 'JetBrains Mono', monospace; text-shadow: none;
-}
-.swagger-ui .opblock.opblock-get .opblock-summary-method { background: var(--tone-wander); color: var(--on-tone-wander); }
-.swagger-ui .opblock.opblock-post .opblock-summary-method { background: var(--tone-wanda); color: var(--on-tone-wanda); }
-.swagger-ui .opblock:is(.opblock-put, .opblock-patch) .opblock-summary-method { background: var(--tone-agro); color: var(--on-tone-agro); }
-.swagger-ui .opblock.opblock-delete .opblock-summary-method { background: var(--tone-rose); color: var(--on-tone-rose); }
-.swagger-ui .opblock .opblock-section-header { background: var(--md-sys-color-surface-container-high) !important; box-shadow: none; }
-.swagger-ui .opblock-body, .swagger-ui .responses-inner, .swagger-ui .opblock-description-wrapper { background: transparent; }
-.swagger-ui :is(input[type=text], textarea, select) {
-  border-radius: 12px; border: 1px solid var(--md-sys-color-outline-variant);
-  background: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface);
-}
-.swagger-ui section.models { border: none; border-radius: 24px; background: var(--md-sys-color-surface-container); }
-.swagger-ui section.models .model-container { background: var(--md-sys-color-surface-container-high); border-radius: 12px; }
-.swagger-ui :is(svg.arrow, .expand-operation svg, .opblock-tag svg, .models-control svg) { fill: var(--md-sys-color-on-surface-variant) !important; }
-.swagger-ui .opblock-summary-control:focus, .swagger-ui .opblock-tag:focus { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; border-radius: 12px; }
-.swagger-ui .info .title small pre { color: inherit !important; font-family: 'JetBrains Mono', monospace !important; }
 .swagger-ui .wrapper { padding: 0; }
-.swagger-ui .information-container .info { margin: 24px 0 8px; }
+.swagger-ui .info { margin: 16px 0 8px; }
+.swagger-ui .info .title { font-size: clamp(30px, 3.7vw, 46px); font-weight: 800; letter-spacing: -0.02em; }
+.swagger-ui .info .title small { padding: 4px 11px; border-radius: var(--pill); background: var(--amber-soft) !important; }
+.swagger-ui .info .title small.version-stamp { background: var(--leaf-soft) !important; }
+.swagger-ui .info .title small pre { color: inherit !important; font-family: 'JetBrains Mono', monospace !important; }
+.swagger-ui .info :is(p, li) { color: var(--quiet) !important; font-size: 16.5px; }
+.swagger-ui .info code, .swagger-ui .renderedMarkdown code { padding: 1px 7px; border-radius: 8px; background: var(--well-deep) !important; color: var(--ink) !important; }
+.swagger-ui a, .swagger-ui .info a { color: var(--mark) !important; }
+.swagger-ui :is(.opblock-tag, .opblock-summary-path) a, .swagger-ui .response-col_links { color: var(--ink) !important; }
+
+.swagger-ui .scheme-container { padding: 8px 0 16px; background: transparent; box-shadow: none; }
+.swagger-ui .btn { border: none; border-radius: var(--pill); background: var(--well); color: var(--ink); font-family: inherit; box-shadow: none; }
+.swagger-ui .btn:is(.authorize, .execute) { background: var(--amber); color: var(--on-amber); }
+.swagger-ui .btn.authorize svg { fill: currentColor; }
+
+.swagger-ui .opblock-tag { border-bottom: none; font-size: 23px; font-weight: 800; }
+.swagger-ui .opblock-tag:hover { background: transparent; }
+.swagger-ui .opblock-tag small { color: var(--quiet) !important; }
+.swagger-ui .opblock { margin: 0 0 8px; border: none !important; border-radius: var(--radius-inner); background: var(--card) !important; box-shadow: none; }
+.swagger-ui .opblock .opblock-summary { padding: 10px 14px; border: none !important; }
+.swagger-ui .opblock .opblock-summary-method { min-width: 82px; border-radius: var(--pill); font-family: 'JetBrains Mono', monospace; text-shadow: none; color: var(--ink) !important; }
+.swagger-ui .opblock.opblock-get .opblock-summary-method { background: light-dark(#cdeefa, rgb(120 200 235 / 0.3)); }
+.swagger-ui .opblock.opblock-post .opblock-summary-method { background: var(--leaf-soft); }
+.swagger-ui .opblock:is(.opblock-put, .opblock-patch) .opblock-summary-method { background: var(--amber-soft); }
+.swagger-ui .opblock.opblock-delete .opblock-summary-method { background: var(--pink-soft); }
+.swagger-ui .opblock .opblock-section-header { background: var(--well) !important; box-shadow: none; }
+.swagger-ui .opblock .tab-header .tab-item.active h4 span::after { background: var(--amber) !important; }
+.swagger-ui :is(.microlight, .highlight-code > pre) { padding: 14px 18px !important; border-radius: 18px !important; }
+.swagger-ui .opblock-body, .swagger-ui .responses-inner, .swagger-ui .opblock-description-wrapper { background: transparent; }
+.swagger-ui :is(input[type=text], textarea, select) { padding: 9px 16px; border: none; border-radius: 18px; box-shadow: none; font-family: inherit; background-color: var(--well); color: var(--ink); }
+.swagger-ui section.models { border: none; border-radius: var(--radius); background: var(--card); }
+.swagger-ui section.models .model-container { border-radius: 18px; background: var(--well); }
+.swagger-ui :is(.opblock-control-arrow, .expand-operation, .models-control) { color: var(--quiet); }
+.swagger-ui .opblock-summary-control:focus, .swagger-ui .opblock-tag:focus { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 18px; }

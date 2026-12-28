@@ -1,0 +1,73 @@
+/* Signing in with kolbxyz (components/kolbxyz). Goes on the sign-in card's own `.auth-*` look. */
+
+.link-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 4px 14px 4px 4px;
+  border-radius: var(--radius-pill);
+  background: var(--md-sys-color-surface-container-high);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.link-who img,
+.link-letter {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.link-letter {
+  display: grid;
+  place-items: center;
+  background: var(--md-sys-color-primary-container);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.link-title {
+  margin: 0 0 8px;
+  color: var(--md-sys-color-on-surface);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.link-lede,
+.link-aside {
+  margin: 0 0 22px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.link-aside { margin: 16px 0 0; font-size: 13.5px; }
+.link-other { margin-top: 20px; }
+
+.link-choices { display: flex; flex-direction: column; gap: 12px; }
+.auth-card .field + .link-choices, .auth-card .auth-error + .link-choices { margin-top: 20px; }
+
+.link-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--md-sys-color-on-surface-variant);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link-back:hover { background: var(--md-sys-color-surface-container-high); }
+.link-person { color: var(--md-sys-color-on-surface-variant); font-size: 12.5px; overflow-wrap: anywhere; }

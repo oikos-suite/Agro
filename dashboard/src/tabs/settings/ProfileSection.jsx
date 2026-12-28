@@ -5,10 +5,12 @@ import PrivacyTiles from './PrivacyTiles.jsx';
 
 /**
  * How friends see you, beside who may see what. Saved together, as one form. With a kolbxyz account
- * the name and the animal are that account's: they are shown here and changed there.
+ * the name and the animal are that account's: they are shown here and changed there, and so is
+ * everything about signing in. `signIn` is what the server says of it.
  */
 export default function ProfileSection({
   username,
+  signIn,
   profile,
   onProfileChange,
   visibility,
@@ -16,7 +18,8 @@ export default function ProfileSection({
   onSave,
   saved
 }) {
-  const { name, account } = usePerson(username);
+  const { account } = usePerson(username);
+  const linkedTo = signIn?.linkedTo;
   const field = (key) => ({
     className: 'form-input',
     value: profile[key],
@@ -28,20 +31,25 @@ export default function ProfileSection({
       <div className="profile-row">
         <div className="profile-preview">
           <Avatar username={username} size={88} />
-          <span className="profile-preview-name">{account ? name : profile.displayName || username}</span>
-          {(profile.bio || !account) && <span className="profile-preview-bio">{profile.bio || `@${username}`}</span>}
+          <span className="profile-preview-name">{linkedTo || profile.displayName || username}</span>
+          {(profile.bio || !linkedTo) && <span className="profile-preview-bio">{profile.bio || `@${username}`}</span>}
         </div>
 
         <div className="profile-fields">
-          {account ? (
+          {linkedTo ? (
             <div className="field-wide profile-account">
               <span className="profile-account-text">
                 <b>Your kolbxyz account</b>
                 <span>Your name, your animal and how you sign in are the same everywhere.</span>
+                {signIn.hasPassphrase && (
+                  <span>Your old passphrase no longer signs you in, but it still opens your encrypted backups: keep it.</span>
+                )}
               </span>
-              <a className="btn btn-secondary" href={`${account}/#you`} target="_blank" rel="noopener noreferrer">
-                Open my account <ArrowUpRight size={17} />
-              </a>
+              {account && (
+                <a className="btn btn-secondary" href={`${account}/#you`} target="_blank" rel="noopener noreferrer">
+                  Open my account <ArrowUpRight size={17} />
+                </a>
+              )}
             </div>
           ) : (
             <>

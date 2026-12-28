@@ -27,7 +27,7 @@ const REVOKE_INVITE = `mutation RevokeInvite($code: String!) { revokeInvite(code
 
 const DELETE_INVITE = `mutation DeleteInvite($code: String!) { deleteInvite(code: $code) }`;
 
-export default function PeopleTab({ me, onUnauthorized }) {
+export default function PeopleTab({ me, withKolbxyz = false, onUnauthorized }) {
   const [pending, setPending] = useState([]);
   const [invites, setInvites] = useState([]);
   const [notice, setNotice] = useState('');
@@ -130,67 +130,70 @@ export default function PeopleTab({ me, onUnauthorized }) {
         </div>
       )}
 
-      <div className="card">
-        <div className="card-header">
-          <div className="card-title"><Ticket size={18} />Invites</div>
-          <div className="invite-make">
-            <button className="btn btn-secondary" disabled={busy === 'new-invite'} onClick={() => mintInvite(1, null)}>
-              <Plus size={15} /> Single use
-            </button>
-            <button className="btn btn-secondary" disabled={busy === 'new-invite'} onClick={() => mintInvite(25, 168)}>
-              <Plus size={15} /> 25 people, 7 days
-            </button>
+      {/* A code opens the passphrase sign-up, which nobody goes through where kolbxyz signs in. */}
+      {!withKolbxyz && (
+        <div className="card">
+          <div className="card-header">
+            <div className="card-title"><Ticket size={18} />Invites</div>
+            <div className="invite-make">
+              <button className="btn btn-secondary" disabled={busy === 'new-invite'} onClick={() => mintInvite(1, null)}>
+                <Plus size={15} /> Single use
+              </button>
+              <button className="btn btn-secondary" disabled={busy === 'new-invite'} onClick={() => mintInvite(25, 168)}>
+                <Plus size={15} /> 25 people, 7 days
+              </button>
+            </div>
           </div>
+          <p className="card-subtitle">A code skips the approval queue. New codes are copied for you.</p>
+          {invites.length > 0 && (
+            <div className="ticket-grid">
+              {invites.map((invite) => {
+                const spent = invite.revoked || invite.usedCount >= invite.maxUses;
+                return (
+                  <div key={invite.code} className={`ticket ${spent ? 'is-spent' : ''}`}>
+                    <code className="ticket-code">{invite.code}</code>
+                    <span className="ticket-meter"><span style={{ width: `${(invite.usedCount / invite.maxUses) * 100}%` }} /></span>
+                    <span className="ticket-sub">
+                      {invite.usedCount}/{invite.maxUses} used
+                      {invite.revoked ? ' · revoked' : invite.expiresAt ? ` · until ${new Date(invite.expiresAt).toLocaleDateString()}` : ''}
+                    </span>
+                    <span className="ticket-actions">
+                      <button className="icon-btn" onClick={() => void copy(invite.code)} aria-label="Copy code">
+                        {copied === invite.code ? <Check size={15} /> : <Copy size={15} />}
+                      </button>
+                      {!invite.revoked && (
+                        <button
+                          className="icon-btn"
+                          disabled={busy === invite.code}
+                          onClick={() => run(invite.code, REVOKE_INVITE, { code: invite.code })}
+                          aria-label="Revoke"
+                          title="Revoke"
+                        >
+                          <Ban size={15} />
+                        </button>
+                      )}
+                      {/* Revoking stops a code working and keeps the record; deleting is the tidying-up
+                          once it is spent or dead. Offered only then, so a live code cannot be removed
+                          from the list while it still lets people in. */}
+                      {spent && (
+                        <button
+                          className="icon-btn danger"
+                          disabled={busy === invite.code}
+                          onClick={() => run(invite.code, DELETE_INVITE, { code: invite.code })}
+                          aria-label="Remove"
+                          title="Remove this code from the list"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      )}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
-        <p className="card-subtitle">A code skips the approval queue. New codes are copied for you.</p>
-        {invites.length > 0 && (
-          <div className="ticket-grid">
-            {invites.map((invite) => {
-              const spent = invite.revoked || invite.usedCount >= invite.maxUses;
-              return (
-                <div key={invite.code} className={`ticket ${spent ? 'is-spent' : ''}`}>
-                  <code className="ticket-code">{invite.code}</code>
-                  <span className="ticket-meter"><span style={{ width: `${(invite.usedCount / invite.maxUses) * 100}%` }} /></span>
-                  <span className="ticket-sub">
-                    {invite.usedCount}/{invite.maxUses} used
-                    {invite.revoked ? ' · revoked' : invite.expiresAt ? ` · until ${new Date(invite.expiresAt).toLocaleDateString()}` : ''}
-                  </span>
-                  <span className="ticket-actions">
-                    <button className="icon-btn" onClick={() => void copy(invite.code)} aria-label="Copy code">
-                      {copied === invite.code ? <Check size={15} /> : <Copy size={15} />}
-                    </button>
-                    {!invite.revoked && (
-                      <button
-                        className="icon-btn"
-                        disabled={busy === invite.code}
-                        onClick={() => run(invite.code, REVOKE_INVITE, { code: invite.code })}
-                        aria-label="Revoke"
-                        title="Revoke"
-                      >
-                        <Ban size={15} />
-                      </button>
-                    )}
-                    {/* Revoking stops a code working and keeps the record; deleting is the tidying-up
-                        once it is spent or dead. Offered only then, so a live code cannot be removed
-                        from the list while it still lets people in. */}
-                    {spent && (
-                      <button
-                        className="icon-btn danger"
-                        disabled={busy === invite.code}
-                        onClick={() => run(invite.code, DELETE_INVITE, { code: invite.code })}
-                        aria-label="Remove"
-                        title="Remove this code from the list"
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    )}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      )}
 
       <AccountsPanel me={me} onUnauthorized={onUnauthorized} />
     </>

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Copy, Check, ArrowLeft, Loader2, KeyRound, ShieldCheck } from 'lucide-react';
-import { login, ssoConfig, TotpRequiredError } from './api.js';
+import { login, TotpRequiredError } from './signIn.js';
 import Field from './components/form/Field.jsx';
 import TextInput from './components/form/TextInput.jsx';
 import AgroLogo from './components/AgroLogo.jsx';
@@ -19,7 +19,7 @@ import { copyText } from './clipboard.js';
  * usually `pending`, which is the part people get wrong: nothing is broken, an administrator has
  * simply not let them in yet, and the screen has to say so in those words.
  */
-export default function AuthScreen({ onSignedIn, ssoError, onDismissSsoError }) {
+export default function AuthScreen({ onSignedIn, sso = { enabled: false }, ssoError, onDismissSsoError }) {
   const [mode, setMode] = useState('signin');
   const [username, setUsername] = useState('');
   const [passphrase, setPassphrase] = useState('');
@@ -35,22 +35,22 @@ export default function AuthScreen({ onSignedIn, ssoError, onDismissSsoError }) 
    */
   const [needsCode, setNeedsCode] = useState(false);
   const [totpCode, setTotpCode] = useState('');
-  const [sso, setSso] = useState({ enabled: false });
   /**
-   * Which fields the user has actually left. Validation that fires on the first keystroke
-   * marks an empty username as wrong before anything has been typed, which reads as the form
-   * being broken rather than as guidance.
+   * Which fields were filled in, then left. One that was only passed through is not wrong yet: the
+   * first has the focus as the page opens, and saying so as it loses it moved the buttons below
+   * from under the pointer that was pressing them.
    */
   const [touched, setTouched] = useState({});
-  const touch = (name) => setTouched((prev) => ({ ...prev, [name]: true }));
-
-  useEffect(() => {
-    // ssoConfig answers "disabled" rather than rejecting.
-    void ssoConfig().then(setSso);
-  }, []);
+  const touch = (event, name) => {
+    if (event.target.value) setTouched((prev) => ({ ...prev, [name]: true }));
+  };
 
   async function handleSignIn(event) {
     event.preventDefault();
+    if (!username.trim() || !passphrase) {
+      setTouched({ username: true, passphrase: true });
+      return;
+    }
     setBusy(true);
     setError('');
     try {
@@ -176,7 +176,7 @@ export default function AuthScreen({ onSignedIn, ssoError, onDismissSsoError }) 
               autoComplete="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              onBlur={() => touch('username')}
+              onBlur={(e) => touch(e, 'username')}
               placeholder="username"
             />
           )}
@@ -206,7 +206,7 @@ export default function AuthScreen({ onSignedIn, ssoError, onDismissSsoError }) 
                   autoComplete="current-password"
                   value={passphrase}
                   onChange={(e) => setPassphrase(e.target.value)}
-                  onBlur={() => touch('passphrase')}
+                  onBlur={(e) => touch(e, 'passphrase')}
                   placeholder="four-word-pass-phrase"
                 />
               )}
@@ -229,7 +229,7 @@ export default function AuthScreen({ onSignedIn, ssoError, onDismissSsoError }) 
                       autoComplete="one-time-code"
                       value={totpCode}
                       onChange={(e) => setTotpCode(e.target.value)}
-                      onBlur={() => touch('totpCode')}
+                      onBlur={(e) => touch(e, 'totpCode')}
                       placeholder="123456"
                     />
                   )}

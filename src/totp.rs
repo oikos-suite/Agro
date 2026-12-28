@@ -9,7 +9,7 @@
 //! cannot open it. A TOTP secret cannot work that way: verifying a code means computing it, which
 //! means holding the secret in the clear at verification time. The best available property is
 //! therefore weaker but still worth having — the secret is encrypted at rest under a key from the
-//! environment ([`seal`]), so a stolen database file alone does not hand over anybody's second
+//! environment ([`crate::sealing`]), so a stolen database file alone does not hand over anybody's second
 //! factor. Someone who has both the database *and* the server's environment has everything either
 //! way, and no arrangement of this module changes that.
 //!
@@ -24,8 +24,7 @@
 //! replayed inside that window. [`crate::db_identity::Db::verify_totp`] refuses a step it has
 //! already accepted.
 
-use aes_gcm::aead::{Aead, KeyInit, OsRng};
-use aes_gcm::{AeadCore, Aes256Gcm, Key, Nonce};
+use crate::sealing::Sealer;
 use rand::RngCore;
 use sha2::{Digest, Sha256};
 use totp_rs::{Algorithm, Builder, Secret, Totp};
@@ -94,7 +93,7 @@ pub fn begin(username: &str) -> Result<Enrolment, String> {
     );
 
     Ok(Enrolment {
-        sealed: seal(&secret_base32)?,
+        sealed: Sealer::from_env()?.seal(&secret_base32)?,
         secret_base32,
         otpauth_uri: uri,
     })
@@ -126,72 +125,6 @@ pub fn generate_at(secret_base32: &str, at: u64) -> Option<String> {
     Some(totp_for(secret_base32)?.generate(at).to_string())
 }
 
-/// Encrypts a secret for storage, as `base64url(nonce || ciphertext)`.
-///
-/// Fails loudly when no key is configured. A silent fallback to storing the secret in the clear is
-/// precisely the kind of quiet downgrade that makes a security feature worse than not having one:
-/// the operator would believe the secrets were protected.
-pub fn seal(secret_base32: &str) -> Result<String, String> {
-    let key = secret_key()?;
-    let cipher = Aes256Gcm::new(&key);
-    let nonce = Aes256Gcm::generate_nonce(&mut OsRng);
-    let ciphertext = cipher
-        .encrypt(&nonce, secret_base32.as_bytes())
-        .map_err(|_| "could not seal the TOTP secret".to_string())?;
-    let mut blob = nonce.to_vec();
-    blob.extend_from_slice(&ciphertext);
-    Ok(base64_encode(&blob))
-}
-
-/// Reverses [`seal`].
-pub fn unseal(sealed: &str) -> Result<String, String> {
-    let key = secret_key()?;
-    let blob = base64_decode(sealed).ok_or("stored TOTP secret is not valid base64")?;
-    if blob.len() < 12 {
-        return Err("stored TOTP secret is too short to contain a nonce".into());
-    }
-    let (nonce, ciphertext) = blob.split_at(12);
-    let plaintext = Aes256Gcm::new(&key)
-        .decrypt(Nonce::from_slice(nonce), ciphertext)
-        .map_err(|_| {
-            // Almost always a changed `AGRO_SECRET_KEY` rather than tampering, and the operator
-            // needs to be told which of the two to go looking for.
-            "could not open the TOTP secret — has AGRO_SECRET_KEY changed?".to_string()
-        })?;
-    String::from_utf8(plaintext).map_err(|_| "TOTP secret is not valid UTF-8".into())
-}
-
-/// True when a key is configured, so callers can refuse to *offer* enrolment on a server that
-/// cannot store the result.
-pub fn is_configured() -> bool {
-    secret_key().is_ok()
-}
-
-/// The at-rest key, derived from `AGRO_SECRET_KEY`.
-///
-/// Hashed rather than used raw so any passphrase an operator sets becomes 32 bytes. This is not a
-/// password-hashing context — the input is expected to be high-entropy and generated, and the
-/// derivation runs on every verification — so a plain digest is the right primitive here, for the
-/// same reason `credentials::hash_token` uses one.
-fn secret_key() -> Result<Key<Aes256Gcm>, String> {
-    let raw = std::env::var("AGRO_SECRET_KEY")
-        .ok()
-        .map(|v| v.trim().to_string())
-        .filter(|v| !v.is_empty())
-        .or_else(|| crate::secret_key_file::loaded().map(str::to_string))
-        .ok_or(
-            "No two-factor key is available: AGRO_SECRET_KEY is not set and the key file could not \
-             be created. Generate a key with `openssl rand -base64 32` and set it in the server's \
-             environment.",
-        )?;
-    if raw.len() < 16 {
-        return Err("AGRO_SECRET_KEY is too short; use at least 16 characters".into());
-    }
-    Ok(*Key::<Aes256Gcm>::from_slice(&Sha256::digest(
-        raw.as_bytes(),
-    )))
-}
-
 /// Mints recovery codes: the way back in when the authenticator is gone.
 ///
 /// Returned in the clear exactly once. The database keeps SHA-256 digests — these are generated and
@@ -218,50 +151,6 @@ pub fn hash_recovery_code(code: &str) -> String {
         .map(|c| c.to_ascii_lowercase())
         .collect();
     hex::encode(Sha256::digest(normalised.as_bytes()))
-}
-
-fn base64_encode(bytes: &[u8]) -> String {
-    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for chunk in bytes.chunks(3) {
-        let b0 = chunk[0] as u32;
-        let b1 = *chunk.get(1).unwrap_or(&0) as u32;
-        let b2 = *chunk.get(2).unwrap_or(&0) as u32;
-        let n = (b0 << 16) | (b1 << 8) | b2;
-        let indices = [(n >> 18) & 63, (n >> 12) & 63, (n >> 6) & 63, n & 63];
-        for &i in indices.iter().take(chunk.len() + 1) {
-            out.push(ALPHABET[i as usize] as char);
-        }
-    }
-    out
-}
-
-fn base64_decode(text: &str) -> Option<Vec<u8>> {
-    let value = |c: u8| -> Option<u32> {
-        Some(match c {
-            b'A'..=b'Z' => (c - b'A') as u32,
-            b'a'..=b'z' => (c - b'a') as u32 + 26,
-            b'0'..=b'9' => (c - b'0') as u32 + 52,
-            b'-' => 62,
-            b'_' => 63,
-            _ => return None,
-        })
-    };
-    let chars: Vec<u8> = text.trim().bytes().collect();
-    let mut out = Vec::with_capacity(chars.len() / 4 * 3);
-    for chunk in chars.chunks(4) {
-        if chunk.len() < 2 {
-            return None;
-        }
-        let mut n = 0u32;
-        for (i, &c) in chunk.iter().enumerate() {
-            n |= value(c)? << (18 - 6 * i);
-        }
-        for i in 0..chunk.len() - 1 {
-            out.push(((n >> (16 - 8 * i)) & 0xff) as u8);
-        }
-    }
-    Some(out)
 }
 
 #[cfg(test)]

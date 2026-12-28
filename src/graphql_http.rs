@@ -82,7 +82,7 @@ pub async fn graphql_handler(
         // middleware does not parse GraphQL — and should not start.
         let owes_enrolment = user.is_admin()
             && auth::admin_totp_required()
-            && !state.db.totp_is_confirmed(user.username()).unwrap_or(false);
+            && !auth::has_second_factor(&state, user.username());
 
         if owes_enrolment && !is_enrolment_only(&request) {
             // Carries a machine-readable code as well as prose. The dashboard sends composite

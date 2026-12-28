@@ -12,6 +12,9 @@ pub struct SocialProfileMutation;
 #[Object]
 impl SocialProfileMutation {
     /// Edits the caller's own profile. Fields left out are left alone rather than blanked.
+    ///
+    /// The name and the picture of somebody with a kolbxyz account are changed there. Sending back
+    /// the ones they have is no change, so a client may go on sending everything.
     async fn update_profile(
         &self,
         ctx: &Context<'_>,
@@ -28,6 +31,14 @@ impl SocialProfileMutation {
             .transpose()?;
         let bio = bio.map(|v| bounded(&v, 280, "Bio")).transpose()?;
         let avatar_url = avatar_url.map(|v| validated_avatar(&v)).transpose()?;
+
+        if let Some(person) = db.kolbxyz_look(authed.username())? {
+            let changes_name = display_name.as_ref().is_some_and(|n| *n != person.username);
+            let changes_picture = avatar_url.is_some() && avatar_url != person.picture;
+            if changes_name || changes_picture {
+                return Err("Your name and your picture are those of your kolbxyz account".into());
+            }
+        }
 
         db.update_profile(
             authed.username(),

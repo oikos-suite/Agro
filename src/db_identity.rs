@@ -11,6 +11,7 @@
 use rusqlite::Result;
 
 use crate::db::Db;
+use crate::db_kolbxyz::HOLD;
 
 /// How much spool a new guest may occupy, in bytes. Ten mebibytes — enough to stage a queue, not
 /// enough to be storage.
@@ -22,71 +23,6 @@ pub const DEFAULT_GUEST_QUOTA: i64 = 10 * 1024 * 1024;
 /// the global connection mutex — in the hot path of every read. The dashboard only shows this to
 /// the hour, so an hour is all the precision it needs to be worth.
 const LAST_USED_REFRESH_SECS: i64 = 3600;
-
-/// How long a token may go unused before it stops working, from `AGRO_TOKEN_IDLE_DAYS`.
-///
-/// Idle expiry rather than absolute expiry, because the devices holding these tokens are a phone
-/// and a terminal, not a browser tab: a credential that expires on a schedule makes a sync daemon
-/// stop syncing at 3am for no reason a user can see. A credential that expires because nothing has
-/// presented it in half a year is a device that is gone.
-///
-/// `0` disables it. The default is six months.
-const DEFAULT_TOKEN_IDLE_DAYS: i64 = 180;
-
-/// Whether a token should no longer be accepted, by absolute expiry or by disuse.
-///
-/// Unparseable timestamps are treated as *not* expired. A corrupt column must not silently log
-/// everybody out, and the sweep will not remove the row either — the mismatch stays visible rather
-/// than becoming a fleet-wide outage.
-fn token_has_expired(
-    expires_at: Option<&str>,
-    last_used_at: Option<&str>,
-    created_at: &str,
-) -> bool {
-    let now = chrono::Utc::now();
-
-    if let Some(parsed) = expires_at.and_then(|t| chrono::DateTime::parse_from_rfc3339(t).ok()) {
-        if parsed.with_timezone(&chrono::Utc) <= now {
-            return true;
-        }
-    }
-
-    let idle_days = token_idle_days();
-    if idle_days == 0 {
-        return false;
-    }
-    // `last_used_at` is NULL until the token is first presented, so a token that was minted and
-    // never redeemed ages from `created_at` instead. This is the same `COALESCE` the sweep in
-    // `sweep_expired_tokens` uses, and the two must agree: a token the sweep would delete must not
-    // still authenticate in the window before the sweep runs.
-    let Some(seen) = last_used_at
-        .or(Some(created_at))
-        .and_then(|t| chrono::DateTime::parse_from_rfc3339(t).ok())
-    else {
-        return false;
-    };
-    (now - seen.with_timezone(&chrono::Utc)).num_days() >= idle_days
-}
-
-/// An optional absolute lifetime for newly minted tokens, from `AGRO_TOKEN_TTL_DAYS`.
-///
-/// Unset — the default — means no fixed expiry, because the devices holding these tokens are a
-/// phone and a terminal and a sync daemon that stops working on a schedule is a support ticket.
-/// Operators who want a hard ceiling can set one; idle expiry covers the common case on its own.
-fn token_ttl_days() -> Option<i64> {
-    std::env::var("AGRO_TOKEN_TTL_DAYS")
-        .ok()
-        .and_then(|v| v.trim().parse::<i64>().ok())
-        .filter(|d| *d > 0)
-}
-
-fn token_idle_days() -> i64 {
-    std::env::var("AGRO_TOKEN_IDLE_DAYS")
-        .ok()
-        .and_then(|v| v.trim().parse::<i64>().ok())
-        .filter(|d| *d >= 0)
-        .unwrap_or(DEFAULT_TOKEN_IDLE_DAYS)
-}
 
 /// What checking a second factor concluded.
 ///
@@ -166,6 +102,11 @@ pub enum AccountState {
     Active,
     /// Was active; the admin took it away. Distinct from deletion so the history survives.
     Suspended,
+    /// Active, on a server that signs in with kolbxyz and past the date for linking to it.
+    ///
+    /// Worked out from the two when the account is read, never stored: [`Self::parse`] does not
+    /// know it. See [`crate::db_kolbxyz::HOLD`].
+    Unlinked,
 }
 
 impl AccountState {
@@ -174,6 +115,7 @@ impl AccountState {
             AccountState::Pending => "pending",
             AccountState::Active => "active",
             AccountState::Suspended => "suspended",
+            AccountState::Unlinked => "unlinked",
         }
     }
 
@@ -192,6 +134,35 @@ impl AccountState {
     }
 }
 
+/// How much of what costs the server something an account may use.
+///
+/// Changed by an administrator and by nothing else: an account that earned it by waiting would be
+/// worth creating in advance.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Trust {
+    /// Created by its owner through kolbxyz. Low limits on the relay, the proxy and public links.
+    New,
+    Trusted,
+}
+
+impl Trust {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Trust::New => "new",
+            Trust::Trusted => "trusted",
+        }
+    }
+
+    /// Anything unrecognised is the lower of the two, as with [`Role::parse`].
+    pub fn parse(raw: &str) -> Self {
+        if raw == "trusted" {
+            Trust::Trusted
+        } else {
+            Trust::New
+        }
+    }
+}
+
 /// An account as the authorization layer needs to see it.
 #[derive(Clone, Debug)]
 pub struct Account {
@@ -199,6 +170,7 @@ pub struct Account {
     pub username: String,
     pub role: Role,
     pub state: AccountState,
+    pub trust: Trust,
     /// `0` means unlimited, which is what the admin has.
     pub quota_bytes: i64,
     pub can_archive: bool,
@@ -225,15 +197,34 @@ impl Account {
     }
 }
 
-const ACCOUNT_COLUMNS: &str =
-    "id, username, role, state, quota_bytes, show_now_playing, show_stats, COALESCE(can_archive, 0)";
+/// The columns [`account_from_row`] reads, from `users`. `hold` is [`HOLD`], or what stands for it.
+fn account_columns(hold: &str) -> String {
+    format!(
+        "id, username, role, state, quota_bytes, show_now_playing, show_stats, \
+         COALESCE(can_archive, 0), trust, {hold}"
+    )
+}
+
+/// What an account's state comes to, once whatever else can close it is counted.
+fn effective_state(stored: &str, hold: Option<&str>) -> AccountState {
+    match (AccountState::parse(stored), hold) {
+        // Whoever is not let in anyway is told that, rather than sent off to link an account.
+        (AccountState::Active, Some("unlinked")) => AccountState::Unlinked,
+        (AccountState::Active, Some(_)) => AccountState::Suspended,
+        (stored, _) => stored,
+    }
+}
 
 fn account_from_row(row: &rusqlite::Row<'_>) -> Result<Account> {
     Ok(Account {
         id: row.get(0)?,
         username: row.get(1)?,
         role: Role::parse(&row.get::<_, String>(2)?),
-        state: AccountState::parse(&row.get::<_, String>(3)?),
+        state: effective_state(
+            &row.get::<_, String>(3)?,
+            row.get::<_, Option<String>>(9)?.as_deref(),
+        ),
+        trust: Trust::parse(&row.get::<_, String>(8)?),
         quota_bytes: row.get(4)?,
         show_now_playing: row.get::<_, i64>(5)? != 0,
         show_stats: row.get::<_, i64>(6)? != 0,
@@ -242,12 +233,16 @@ fn account_from_row(row: &rusqlite::Row<'_>) -> Result<Account> {
 }
 
 mod accounts;
+pub(crate) use accounts::insert_account;
 mod events;
 mod export;
 mod federated;
+mod lifetime;
+use lifetime::{token_has_expired, token_idle_days, token_ttl_days};
 mod settings;
 #[cfg(test)]
 mod tests;
 mod tokens;
+pub(crate) use tokens::insert_device_token;
 mod totp;
 mod vault;

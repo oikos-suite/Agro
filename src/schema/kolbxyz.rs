@@ -1,0 +1,123 @@
+//! How an account stands with the kolbxyz sign-in, for its owner and for administrators.
+
+use crate::db::Db;
+use crate::AppState;
+use async_graphql::{Context, Object, SimpleObject};
+
+use super::{caller, require_admin};
+
+/// Where the caller stands on a server that signs in with kolbxyz.
+#[derive(SimpleObject, Clone)]
+pub struct KolbxyzSignIn {
+    /// Whether this server hands signing in over to kolbxyz at all.
+    pub enabled: bool,
+    /// The kolbxyz account this one belongs to, by the name it has there. Absent until linked.
+    pub linked_to: Option<String>,
+    /// When an account that is not linked stops being let in, as an RFC 3339 date. Absent when
+    /// there is no such date, or none yet.
+    pub link_by: Option<String>,
+    /// Whether linking asks for the passphrase. Without one, it is done from a device that is in.
+    pub has_passphrase: bool,
+}
+
+/// An account that belongs to a kolbxyz one, as administrators see it.
+#[derive(SimpleObject, Clone)]
+pub struct KolbxyzLink {
+    pub username: String,
+    /// What the person is called at kolbxyz.
+    pub name: String,
+    /// What kolbxyz says of them: `active`, `suspended`, `deleted` or `unknown`. Anything but
+    /// `active` keeps the account closed here, and only kolbxyz can change it.
+    pub standing: String,
+}
+
+/// Someone with a kolbxyz account, as they are to be shown.
+#[derive(SimpleObject, Clone)]
+pub struct KolbxyzLook {
+    /// As in every other answer here: what they are filed under, and not what to call them.
+    pub username: String,
+    pub name: String,
+    /// `fox`, `penguin`… There may be more one day: `picture` shows any of them.
+    pub animal: String,
+    /// Which of that animal's coats, from 0.
+    pub coat: i64,
+    /// `meadow`, `lavender`… There may be more one day: `colour` is that of any of them.
+    pub planet: String,
+    pub colour: String,
+    pub picture: Option<String>,
+}
+
+/// How many people [`KolbxyzQuery::looks`] answers about at once.
+const MAX_LOOKS: usize = 200;
+
+#[derive(Default)]
+pub struct KolbxyzQuery;
+
+#[Object]
+impl KolbxyzQuery {
+    /// The caller's own sign-in.
+    async fn kolbxyz_sign_in(&self, ctx: &Context<'_>) -> async_graphql::Result<KolbxyzSignIn> {
+        let username = caller(ctx)?.username();
+        let db = ctx.data::<Db>()?;
+        let link_by = db
+            .kolbxyz_link_by()?
+            .and_then(|at| chrono::DateTime::from_timestamp(at, 0));
+        Ok(KolbxyzSignIn {
+            enabled: ctx.data::<AppState>()?.kolbxyz.is_some(),
+            linked_to: db.kolbxyz_link(username)?.map(|link| link.name),
+            link_by: link_by.map(|at| at.to_rfc3339()),
+            has_passphrase: db.has_usable_passphrase(username)?,
+        })
+    }
+
+    /// How to show the people behind these usernames.
+    ///
+    /// Leaves out, without a word, whoever has no kolbxyz account and whoever the caller could not
+    /// look up with `profile`. An administrator sees everybody.
+    async fn looks(
+        &self,
+        ctx: &Context<'_>,
+        usernames: Vec<String>,
+    ) -> async_graphql::Result<Vec<KolbxyzLook>> {
+        let authed = caller(ctx)?;
+        let db = ctx.data::<Db>()?;
+        if usernames.len() > MAX_LOOKS {
+            return Err(format!("At most {MAX_LOOKS} people at a time").into());
+        }
+        let mut looks = Vec::new();
+        for username in usernames {
+            let username = username.trim().to_lowercase();
+            if !authed.is_admin()
+                && crate::schema_social::card(db, authed.username(), &username)?.is_none()
+            {
+                continue;
+            }
+            if let Some(person) = db.kolbxyz_look(&username)? {
+                looks.push(KolbxyzLook {
+                    username,
+                    name: person.username,
+                    animal: person.look.animal,
+                    coat: person.look.coat,
+                    planet: person.look.planet,
+                    colour: person.look.colour,
+                    picture: person.picture,
+                });
+            }
+        }
+        Ok(looks)
+    }
+
+    /// Every account that is linked. Administrators only.
+    async fn kolbxyz_links(&self, ctx: &Context<'_>) -> async_graphql::Result<Vec<KolbxyzLink>> {
+        require_admin(ctx)?;
+        let links = ctx.data::<Db>()?.kolbxyz_links()?;
+        Ok(links
+            .into_iter()
+            .map(|(username, name, standing)| KolbxyzLink {
+                username,
+                name,
+                standing,
+            })
+            .collect())
+    }
+}
