@@ -1,12 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { installFakeServer } from '../test/fakeServer.js';
 import { forgetPeople } from '../friends/people.js';
 import NowBar from '../components/NowBar.jsx';
-import { lookOf, pictureOf } from '../friends/look.js';
+import { danceOf, lookOf, pictureOf } from '../friends/look.js';
 import NowStage from './NowStage.jsx';
 import Progress from './Progress.jsx';
 import { describeSession } from './useNowPlaying.js';
+
+/** The globe itself needs a graphics card, so these tests only hear what it is asked to draw. */
+const { change, sleeve } = vi.hoisted(() => ({ change: vi.fn(), sleeve: vi.fn(async (url) => ({ url })) }));
+vi.mock('../../../docs/globe/turntable.js', () => ({ sleeve, turntable: () => ({ add: () => ({ change, remove() {} }) }) }));
 
 const phone = { deviceId: 'd1', petname: 'Pocket', clientType: 'WandaAndroid' };
 const laptop = { deviceId: 'd2', petname: 'Desk', clientType: 'wander' };
@@ -18,6 +22,7 @@ const session = {
 const sealed = { ...session, title: 'Placeholder', artist: 'Placeholder artist', encryptedPayload: 'ciphertext' };
 
 beforeEach(() => {
+  vi.clearAllMocks();
   forgetPeople();
   installFakeServer();
 });
@@ -49,28 +54,34 @@ describe('the stage', () => {
     const { container } = stage(null);
     expect(await screen.findByRole('heading', { name: 'Hi, kolb!' })).toBeTruthy();
     expect(container.querySelector('.dancer img').getAttribute('src')).toBe(pictureOf(lookOf('kolb'), 'dance'));
-    expect(container.querySelector('.record')).toBeNull();
+    await waitFor(() => expect(change).toHaveBeenCalledWith({ image: null }));
+    expect(sleeve).not.toHaveBeenCalled();
   });
 
-  it('wears the cover that plays as its record, and dances', () => {
+  it('wears the cover that plays as its record, and dances', async () => {
     const { container } = stage(session);
     expect(screen.getByRole('heading', { name: 'Slow Tide' })).toBeTruthy();
     expect(screen.getByText('Marlow Quay')).toBeTruthy();
     expect(container.querySelector('.planet-stage').classList.contains('is-playing')).toBe(true);
-    expect(container.querySelector('.record-disc').style.getPropertyValue('--cover')).toBe('url("/art.jpg")');
+    await waitFor(() => expect(container.querySelector('.dancer source').getAttribute('srcset')).toBe(danceOf(lookOf('kolb'))));
+    await waitFor(() => expect(change).toHaveBeenCalledWith({ image: { url: '/art.jpg' } }));
   });
 
-  it('stands still when paused', () => {
+  it('stands still when paused', async () => {
     const { container } = stage({ ...session, isPlaying: false });
+    await waitFor(() => expect(container.querySelector('.dancer img')).toBeTruthy());
     expect(container.querySelector('.is-playing')).toBeNull();
+    expect(container.querySelector('.dancer source')).toBeNull();
   });
 
-  it('offers to unlock a private session without giving anything away', () => {
+  it('offers to unlock a private session without giving anything away', async () => {
     const { container } = stage(sealed);
     expect(screen.getByRole('heading', { name: 'Private session' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Unlock' })).toBeTruthy();
     expect(container.textContent).not.toContain('Placeholder');
     expect(container.innerHTML).not.toContain('/art.jpg');
+    await waitFor(() => expect(sleeve).toHaveBeenCalled());
+    expect(sleeve).not.toHaveBeenCalledWith('/art.jpg');
   });
 });
 

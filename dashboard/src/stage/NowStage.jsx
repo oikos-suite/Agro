@@ -1,5 +1,5 @@
 import { Lock, Smartphone, Terminal } from 'lucide-react';
-import { pictureOf } from '../friends/look.js';
+import { danceOf, pictureOf } from '../friends/look.js';
 import { usePerson } from '../friends/people.js';
 import NowBarUnlock from '../components/NowBarUnlock.jsx';
 import PlanetStage from './PlanetStage.jsx';
@@ -13,7 +13,7 @@ export default function NowStage({ username, handoff, nodes, onUnlocked }) {
 
   return (
     <section className="now-stage" aria-label="Now playing">
-      <PlanetStage dancer={look && pictureOf(look, 'dance')} planet={look?.planet.name} artwork={session?.artwork} playing={!!session?.playing} record={!!session} />
+      <PlanetStage dancer={look && pictureOf(look, 'dance')} dance={look && danceOf(look)} planet={look?.planet.name} artwork={session?.artwork} playing={!!session?.playing} record={!!session} />
       {session ? (
         <div className="now-words">
           <h1 className="now-title">{session.title}</h1>
