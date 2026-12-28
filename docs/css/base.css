@@ -44,7 +44,7 @@ h1, h2, h3, b { font-weight: 800; }
 .brand:hover svg { rotate: -8deg; }
 
 /* A pill of choices with one amber mark that slides under the current one (pill.js). */
-.pill-nav { position: relative; isolation: isolate; display: flex; gap: 2px; padding: 4px; border-radius: var(--pill); background: var(--pale); }
+.pill-nav { position: relative; isolation: isolate; display: flex; gap: 2px; min-width: 0; padding: 4px; border: none; border-radius: var(--pill); background: var(--pale); }
 .pill-nav > :is(a, button) {
   display: flex; align-items: center; justify-content: center;
   height: 44px; padding: 0 20px; border-radius: var(--pill);

@@ -43,26 +43,25 @@
         </div>
         <button class="btn btn-quiet btn-small" onclick="openServerModal()"><svg class="icon" aria-hidden="true"><use href="../icons.svg#server" /></svg>Change server</button>
       </div>
-      <div class="pill-nav" id="window-switcher" role="group" aria-label="Period"></div>
+      <fieldset class="pill-nav" id="window-switcher" aria-label="Period"></fieldset>
       <div class="card" id="chart-card" aria-busy="true"></div>
     </main>
 
     <!-- Change-server dialog, mirroring the home page's Connect dialog -->
-    <div class="modal-backdrop" id="server-backdrop">
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="server-modal-title">
-        <button class="modal-close" onclick="closeServerModal()" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="../icons.svg#x" /></svg></button>
-        <h3 id="server-modal-title">Change server</h3>
-        <p>Point this chart at any Agro server. Nothing here requires signing in.</p>
-        <input class="modal-input" id="server-input" type="text" placeholder="agro.example.com" aria-label="Server address" />
-        <div class="modal-actions">
-          <button class="btn btn-quiet" onclick="closeServerModal()">Cancel</button>
-          <button class="btn" onclick="saveServer()">Save</button>
-        </div>
+    <dialog class="modal" id="server-dialog" aria-labelledby="server-modal-title">
+      <button class="modal-close" onclick="closeServerModal()" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="../icons.svg#x" /></svg></button>
+      <h3 id="server-modal-title">Change server</h3>
+      <p>Point this chart at any Agro server. Nothing here requires signing in.</p>
+      <input class="modal-input" id="server-input" type="text" placeholder="agro.example.com" aria-label="Server address" />
+      <div class="modal-actions">
+        <button class="btn btn-quiet" onclick="closeServerModal()">Cancel</button>
+        <button class="btn" onclick="saveServer()">Save</button>
       </div>
-    </div>
+    </dialog>
 
     <script src="../pill.js"></script>
     <script src="../nav.js"></script>
+    <script src="../dialogs.js"></script>
     <script src="charts.js"></script>
   </body>
 </html>

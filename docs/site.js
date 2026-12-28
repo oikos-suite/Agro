@@ -15,15 +15,14 @@ document.addEventListener('click', (e) => {
   if (!downloadMenu.contains(e.target)) setDownloads(false);
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { setDownloads(false); closeModal(); closeLegal(); }
+  if (e.key === 'Escape') setDownloads(false);
 });
 
-const backdrop = document.getElementById('modal-backdrop');
+const connectDialog = document.getElementById('connect-dialog');
 const input = document.getElementById('instance-input');
 
-function openModal() { backdrop.classList.add('open'); input.focus(); }
-function closeModal() { backdrop.classList.remove('open'); }
-function handleBackdropClick(e) { if (e.target === backdrop) closeModal(); }
+function openModal() { connectDialog.showModal(); input.focus(); }
+function closeModal() { connectDialog.close(); }
 function connect() {
   let val = input.value.trim();
   if (!val) return;

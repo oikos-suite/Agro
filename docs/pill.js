@@ -16,6 +16,6 @@ function pillMark(pill) {
   }
   // Widths change with the window, and once the web font arrives.
   new ResizeObserver(() => move(current)).observe(pill);
-  document.fonts.ready.then(() => move(current));
+  document.fonts.addEventListener('loadingdone', () => move(current));
   return move;
 }
