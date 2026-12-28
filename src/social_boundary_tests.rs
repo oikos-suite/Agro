@@ -289,6 +289,7 @@ mod jam_governance;
 mod jam_membership;
 mod jam_queue;
 mod jam_skip;
+mod kolbxyz_people;
 mod libraries;
 mod name_case;
 mod recaps;

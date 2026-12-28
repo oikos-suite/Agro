@@ -19,12 +19,11 @@ const AUTH_STAGE_HEADER: &str = "X-Agro-Auth-Stage";
 
 impl SignupMode {
     fn from_env() -> Self {
-        match std::env::var("AGRO_SIGNUP")
-            .unwrap_or_default()
-            .trim()
-            .to_ascii_lowercase()
-            .as_str()
-        {
+        Self::parse(&std::env::var("AGRO_SIGNUP").unwrap_or_default())
+    }
+
+    pub(crate) fn parse(raw: &str) -> Self {
+        match raw.trim().to_ascii_lowercase().as_str() {
             "invite" => SignupMode::Invite,
             "closed" => SignupMode::Closed,
             // Anything unrecognised — including unset — is the documented default. A typo in the
@@ -168,11 +167,13 @@ mod client_ip_tests {
     }
 }
 
+mod authenticate;
 mod bootstrap;
 mod limiter;
 mod proxy;
 mod sign_in;
 mod signup;
+pub(crate) use authenticate::{authenticate, Attempt, Purpose};
 pub use bootstrap::__path_bootstrap;
 pub use bootstrap::bootstrap;
 pub use bootstrap::BootstrapBody;
@@ -180,6 +181,7 @@ pub use limiter::RateLimiter;
 pub(crate) use proxy::client_ip;
 pub use sign_in::__path_login;
 pub use sign_in::login;
+pub(crate) use sign_in::signed_in;
 pub use sign_in::LoginBody;
 pub use signup::__path_signup;
 pub use signup::normalise_username;

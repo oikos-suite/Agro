@@ -22,25 +22,34 @@ const KIB: u64 = 1024;
 pub(super) struct Budget {
     /// In kibibytes, so that the count fits a `usize` on a 32-bit board. `None` is no limit.
     daily_kib: Option<usize>,
+    /// The same for an account nobody has vouched for. See [`crate::trust`].
+    new_daily_kib: Option<usize>,
     spent: FixedWindow,
 }
 
 impl Budget {
-    pub(super) fn new(daily_bytes: Option<u64>) -> Self {
+    pub(super) fn new(daily_bytes: Option<u64>, new_daily_bytes: Option<u64>) -> Self {
+        let kib = |bytes: u64| usize::try_from(bytes / KIB).unwrap_or(usize::MAX - 1);
         Self {
-            daily_kib: daily_bytes
-                .map(|bytes| usize::try_from(bytes / KIB).unwrap_or(usize::MAX - 1)),
+            daily_kib: daily_bytes.map(kib),
+            new_daily_kib: new_daily_bytes.map(kib),
             spent: FixedWindow::new(),
         }
     }
 
-    /// Reads `AGRO_RELAY_DAILY_GB`; `0` removes the limit.
+    /// Reads `AGRO_RELAY_DAILY_GB` and `AGRO_NEW_RELAY_DAILY_GB`; `0` removes that limit.
     pub(super) fn from_env() -> Self {
-        let gigabytes = std::env::var("AGRO_RELAY_DAILY_GB")
-            .ok()
-            .and_then(|v| v.trim().parse().ok())
-            .unwrap_or(DEFAULT_DAILY_GB);
-        Self::new((gigabytes > 0).then(|| gigabytes.saturating_mul(KIB * KIB * KIB)))
+        let bytes = |name: &str, otherwise: u64| {
+            let gigabytes = std::env::var(name)
+                .ok()
+                .and_then(|v| v.trim().parse().ok())
+                .unwrap_or(otherwise);
+            (gigabytes > 0).then(|| gigabytes.saturating_mul(KIB * KIB * KIB))
+        };
+        Self::new(
+            bytes("AGRO_RELAY_DAILY_GB", DEFAULT_DAILY_GB),
+            bytes("AGRO_NEW_RELAY_DAILY_GB", crate::trust::NEW_RELAY_DAILY_GB),
+        )
     }
 
     /// Whether this account has anything left today.
@@ -53,12 +62,16 @@ impl Budget {
     /// An account whose storage is unlimited has no limit here either: that is how an operator
     /// already says they trust someone, and the administrator is always among them.
     pub(super) fn spend(&self, account: &Account, bytes: usize) -> bool {
-        let Some(daily_kib) = self.daily_kib else {
-            return true;
-        };
         if account.effective_quota().is_none() {
             return true;
         }
+        let limit = match account.is_new() {
+            true => self.new_daily_kib,
+            false => self.daily_kib,
+        };
+        let Some(daily_kib) = limit else {
+            return true;
+        };
         self.spent.charge(
             &account.username.to_lowercase(),
             bytes.div_ceil(KIB as usize),

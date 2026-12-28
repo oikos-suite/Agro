@@ -5,13 +5,15 @@
 
 use crate::auth::AuthedUser;
 use crate::db::Db;
-use async_graphql::{Context, Object, Schema};
+use async_graphql::{Context, ErrorExtensions, Object, Schema};
 
 mod accounts;
+mod administration;
 mod app_passwords;
 mod handoff;
 mod handoff_input;
 mod holdings;
+mod kolbxyz;
 mod library;
 mod library_album;
 mod library_payload;
@@ -41,6 +43,7 @@ pub struct Query(
     app_passwords::AppPasswordsQuery,
     handoff::HandoffQuery,
     holdings::HoldingsQuery,
+    kolbxyz::KolbxyzQuery,
     library::LibraryQuery,
     library_album::LibraryAlbumQuery,
     library_stats::LibraryStatsQuery,
@@ -70,6 +73,7 @@ pub struct Query(
 #[derive(async_graphql::MergedObject, Default)]
 pub struct Mutation(
     accounts::AccountsMutation,
+    administration::AdministrationMutation,
     app_passwords::AppPasswordsMutation,
     handoff::HandoffMutation,
     holdings::HoldingsMutation,
@@ -142,6 +146,22 @@ pub(crate) fn require_admin<'a>(ctx: &'a Context<'_>) -> async_graphql::Result<&
     } else {
         Err(forbidden("this account is not an administrator"))
     }
+}
+
+/// Requires an administrator who is there in person, for what is done to other people.
+///
+/// A token is a file on a device and lasts for months. Where administrators sign in with kolbxyz,
+/// this wants their passkey used in the last five minutes, and refuses with `CONFIRM_FIRST`
+/// otherwise: the dashboard then sends them to `/api/v1/kolbxyz/confirm`. Elsewhere there is no
+/// passkey to ask for, and it is [`require_admin`].
+fn require_present_admin<'a>(ctx: &'a Context<'_>) -> async_graphql::Result<&'a AuthedUser> {
+    let authed = require_admin(ctx)?;
+    let db = ctx.data::<Db>()?;
+    if db.kolbxyz_must_confirm(authed.username(), &authed.token_hash)? {
+        return Err(forbidden("use your passkey again to change this account")
+            .extend_with(|_, extensions| extensions.set("code", "CONFIRM_FIRST")));
+    }
+    Ok(authed)
 }
 
 /// Requires that `device_id` belongs to the caller.

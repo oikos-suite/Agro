@@ -138,4 +138,49 @@ pub(super) const ENTRIES: &[&str] = &[
          PRIMARY KEY (batch_id, seq),
          FOREIGN KEY (batch_id) REFERENCES edit_batches(id) ON DELETE CASCADE
      );",
+    // 57 — signing in with a kolbxyz account, on a server that delegates it. See `kolbxyz`.
+    //
+    // `kolbxyz_links` ties one Agro account to one person, by the id that person has for Agro only
+    // (`subject`). `name`, `picture` and the four after it are how that person is shown, as last
+    // heard. `standing` is what the kolbxyz account last said of them, and anything but
+    // 'active' closes the Agro account without touching the administrator's own `users.state`: the
+    // two answers belong to two different people. `asked_at` is when it was last asked, 0 for "ask
+    // again now"; times are seconds since 1970.
+    //
+    // `kolbxyz_sessions` holds what lets this server ask whether one sign-in still stands, sealed
+    // with the server's own key. A device names the sign-in it came from, so ending that one ends
+    // them; devices from before the link name none. `proved_until` is how long the passkey used at
+    // sign-in counts for something grave, and `rescue` marks the one-hour session of `admin-link`.
+    //
+    // `trust` is what a new account may use of the relay, the proxy and public links. Everyone who
+    // was already here is trusted.
+    "CREATE TABLE IF NOT EXISTS kolbxyz_links (
+         user_id        TEXT PRIMARY KEY,
+         subject        TEXT NOT NULL UNIQUE,
+         name           TEXT NOT NULL,
+         picture        TEXT,
+         animal         TEXT NOT NULL,
+         coat           INTEGER NOT NULL,
+         planet         TEXT NOT NULL,
+         colour         TEXT NOT NULL,
+         linked_at      TEXT NOT NULL,
+         standing       TEXT NOT NULL DEFAULT 'active',
+         standing_since INTEGER NOT NULL,
+         standing_until INTEGER,
+         asked_at       INTEGER NOT NULL
+     );
+     CREATE TABLE IF NOT EXISTS kolbxyz_sessions (
+         id           TEXT PRIMARY KEY,
+         token_sealed TEXT NOT NULL,
+         asked_at     INTEGER NOT NULL
+     );
+     CREATE TABLE IF NOT EXISTS kolbxyz_state (
+         key   TEXT PRIMARY KEY,
+         value NOT NULL
+     );
+     ALTER TABLE app_passwords ADD COLUMN kolbxyz_session TEXT;
+     ALTER TABLE app_passwords ADD COLUMN proved_until INTEGER;
+     ALTER TABLE app_passwords ADD COLUMN rescue INTEGER NOT NULL DEFAULT 0;
+     CREATE INDEX IF NOT EXISTS idx_app_passwords_kolbxyz ON app_passwords(kolbxyz_session);
+     ALTER TABLE users ADD COLUMN trust TEXT NOT NULL DEFAULT 'trusted';",
 ];

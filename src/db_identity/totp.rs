@@ -46,7 +46,7 @@ impl Db {
             return Err("Two-factor authentication is already enabled on this account".into());
         }
 
-        let secret = crate::totp::unseal(&sealed)?;
+        let secret = crate::sealing::Sealer::from_env()?.unseal(&sealed)?;
         let now = chrono::Utc::now().timestamp() as u64;
         let step = crate::totp::verify(&secret, code, now)
             .ok_or("That code is not right. Check your authenticator and try again.")?;
@@ -116,7 +116,8 @@ impl Db {
             return Ok(TotpOutcome::AcceptedRecoveryCode);
         }
 
-        let Ok(secret) = crate::totp::unseal(&sealed) else {
+        let opened = crate::sealing::Sealer::from_env().and_then(|key| key.unseal(&sealed));
+        let Ok(secret) = opened else {
             // A secret that will not open is a server misconfiguration, not a wrong code. Refusing
             // is right — failing *open* here would disable everyone's second factor at once — but
             // the operator has to be told, because no user can fix it.

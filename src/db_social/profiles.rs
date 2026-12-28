@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::db::Db;
+use crate::db_kolbxyz::{NOT_HELD, SHOWN_NAME};
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
 
@@ -11,8 +12,10 @@ impl Db {
         let profile = conn
             .query_row(
                 &format!(
-                    "SELECT {PROFILE_COLUMNS} FROM users
-                      WHERE username = ?1 COLLATE NOCASE AND state = 'active'"
+                    "SELECT {} FROM users
+                      WHERE username = ?1 COLLATE NOCASE AND state = 'active'
+                        AND id {NOT_HELD}",
+                    profile_columns()
                 ),
                 params![username.trim()],
                 profile_from_row,
@@ -160,12 +163,13 @@ impl Db {
         let pattern = format!("{}%", term.replace(['%', '_'], ""));
         let conn = self.conn.lock_recover();
         let mut stmt = conn.prepare(&format!(
-            "SELECT {PROFILE_COLUMNS} FROM users
-              WHERE state = 'active' AND discoverable = 1
+            "SELECT {} FROM users
+              WHERE state = 'active' AND id {NOT_HELD} AND discoverable = 1
                 AND username <> ?1 COLLATE NOCASE
-                AND (username LIKE ?2 COLLATE NOCASE OR display_name LIKE ?2 COLLATE NOCASE)
+                AND (username LIKE ?2 COLLATE NOCASE OR {SHOWN_NAME} LIKE ?2 COLLATE NOCASE)
               ORDER BY username
-              LIMIT ?3"
+              LIMIT ?3",
+            profile_columns()
         ))?;
         let found = stmt
             .query_map(
@@ -180,7 +184,8 @@ impl Db {
     pub fn pending_accounts(&self) -> Result<Vec<Profile>> {
         let conn = self.read();
         let mut stmt = conn.prepare(&format!(
-            "SELECT {PROFILE_COLUMNS} FROM users WHERE state = 'pending' ORDER BY created_at"
+            "SELECT {} FROM users WHERE state = 'pending' ORDER BY created_at",
+            profile_columns()
         ))?;
         let pending = stmt
             .query_map([], profile_from_row)?

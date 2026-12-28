@@ -23,6 +23,7 @@ pub(crate) fn test_state(db: crate::db::Db) -> AppState {
         setup_token: crate::auth::SetupToken::for_fresh_server(1),
         rate_limiter: std::sync::Arc::new(RateLimiter::new()),
         popular_rate_limiter: std::sync::Arc::new(crate::rate_limit::FixedWindow::new()),
+        kolbxyz: None,
         oidc_flows: std::sync::Arc::new(crate::oidc::FlowStore::new()),
         edit: std::sync::Arc::new(crate::edit::EditState::new(None)),
     }

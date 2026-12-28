@@ -81,6 +81,8 @@ pub fn build(state: AppState, schema: AgroSchema) -> Router {
             axum::routing::any(proxy::proxy_handler).layer(gated(Feature::PrivacyProxy)),
         )
         .route("/api/v1/oidc/link", get(oidc::start_link))
+        .route("/api/v1/kolbxyz/confirm", get(kolbxyz::confirm))
+        .route("/api/v1/kolbxyz/link", get(kolbxyz::start_link))
         // The metadata editor. Signed in to Agro is not enough: everything past `status` and
         // `unlock` also wants a grant from signing in to the music server. See `edit`.
         .route("/api/v1/edit/status", get(edit::edit_status))
@@ -123,6 +125,18 @@ pub fn build(state: AppState, schema: AgroSchema) -> Router {
         .route("/api/v1/oidc/config", get(oidc::config))
         .route("/api/v1/oidc/start", get(oidc::start))
         .route("/api/v1/oidc/callback", get(oidc::callback))
+        // The same with a kolbxyz account, on a server that hands signing in over to it. Each
+        // counts by address, and all but `config` refuse where it is off. See `kolbxyz`.
+        .route("/api/v1/kolbxyz/config", get(kolbxyz::config))
+        .route("/api/v1/kolbxyz/start", get(kolbxyz::start))
+        .route("/api/v1/kolbxyz/callback", get(kolbxyz::callback))
+        .route("/api/v1/kolbxyz/arrival", get(kolbxyz::arrival))
+        .route("/api/v1/kolbxyz/link", post(kolbxyz::link))
+        .route("/api/v1/kolbxyz/create", post(kolbxyz::create))
+        .route("/api/v1/kolbxyz/session", post(kolbxyz::session))
+        .route("/api/v1/kolbxyz/wanda", get(kolbxyz::start_wanda))
+        .route("/api/v1/kolbxyz/wanda/answer", post(kolbxyz::wanda_answer))
+        .route("/api/v1/kolbxyz/wanda/token", post(kolbxyz::wanda_token))
         .route("/share/{token}", get(share::share_handler))
         // Public by design: a shared link is opened by someone with no account here.
         .route("/listen", get(listen::listen_handler))

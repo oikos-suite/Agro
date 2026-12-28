@@ -32,7 +32,7 @@ use serde_json::json;
 use std::sync::Arc;
 
 use crate::credentials;
-use crate::db_identity::Account;
+use crate::db_identity::{Account, AccountState};
 use crate::AppState;
 
 /// The one-shot credential that lets an unconfigured server be set up.
@@ -91,7 +91,7 @@ impl SetupToken {
 }
 
 /// Where the operator opens the dashboard: the configured public URL, else this machine's port.
-fn dashboard_url() -> String {
+pub fn dashboard_url() -> String {
     std::env::var("AGRO_PUBLIC_URL")
         .ok()
         .map(|url| url.trim().trim_end_matches('/').to_string())
@@ -123,6 +123,15 @@ pub fn admin_totp_required() -> bool {
             .as_str(),
         "1" | "true" | "yes" | "on"
     )
+}
+
+/// Whether what this account signs in with is already two factors.
+///
+/// A kolbxyz passkey is. The code an authenticator gives goes with the passphrase, which opens
+/// nothing any more for an account that is linked, so asking for one there would protect nothing.
+pub fn has_second_factor(state: &AppState, username: &str) -> bool {
+    crate::kolbxyz::signs_in_with_kolbxyz(state, username)
+        || state.db.totp_is_confirmed(username).unwrap_or(false)
 }
 
 /// Who the presented token belongs to, and what they are allowed to be.
@@ -215,7 +224,7 @@ pub async fn require_token(
             // here rather than in each resolver means the approval gate cannot be forgotten in one
             // code path and left open.
             if !account.state.is_active() {
-                return not_active();
+                return not_active(account.state);
             }
             request.extensions_mut().insert(AuthedUser {
                 account,
@@ -248,14 +257,19 @@ fn unauthorized() -> Response {
         .into_response()
 }
 
-fn not_active() -> Response {
-    (
-        StatusCode::FORBIDDEN,
-        Json(json!({
-            "errors": [{
-                "message": "This account is not active. An administrator must approve or restore it."
-            }]
-        })),
-    )
-        .into_response()
+/// The code is for a device that was signed in and is not any more: one of the two reasons is its
+/// owner's to put right, by linking their account to kolbxyz.
+fn not_active(state: AccountState) -> Response {
+    let (code, message) = match state {
+        AccountState::Unlinked => (
+            "LINK_FIRST",
+            "This server signs in with kolbxyz now. Link this account from its dashboard.",
+        ),
+        _ => (
+            "NOT_ACTIVE",
+            "This account is not active. An administrator must approve or restore it.",
+        ),
+    };
+    let error = json!({ "message": message, "extensions": { "code": code } });
+    (StatusCode::FORBIDDEN, Json(json!({ "errors": [error] }))).into_response()
 }
