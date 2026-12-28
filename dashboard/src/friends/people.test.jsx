@@ -3,6 +3,7 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { installFakeServer } from '../test/fakeServer.js';
 import Avatar from '../Avatar.jsx';
 import NowStage from '../stage/NowStage.jsx';
+import PeopleTab from '../tabs/PeopleTab.jsx';
 import FriendRequests from '../tabs/social/FriendRequests.jsx';
 import FriendsGrid from '../tabs/social/FriendsGrid.jsx';
 import ProfileSection from '../tabs/settings/ProfileSection.jsx';
@@ -67,6 +68,15 @@ describe('people with a kolbxyz account', () => {
     expect(screen.queryByLabelText('Avatar link')).toBeNull();
     expect(screen.getByLabelText('Bio').value).toBe('Slow songs');
     expect(screen.queryByText(/old passphrase/)).toBeNull();
+  });
+
+  it('go by it while they wait to be let in', async () => {
+    installFakeServer({
+      graphql: { looks: [chosen], pendingAccounts: [{ username: 'kolb', createdAt: '2026-12-28T10:00:00Z' }], users: [], invites: [] },
+      rest: { '/api/v1/kolbxyz/config': { body: { enabled: true, account } } }
+    });
+    render(<PeopleTab me="nova" />);
+    expect(await screen.findByText('K')).toBeTruthy();
   });
 
   it('are asked about together, once', async () => {
