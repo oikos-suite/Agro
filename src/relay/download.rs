@@ -1,5 +1,6 @@
 //! The receiver's side of a relay.
 
+use super::budget::{used_up, USED_UP};
 use super::*;
 use crate::auth::AuthedUser;
 use crate::lock::LockExt;
@@ -25,6 +26,7 @@ use axum::{
         (status = 403, description = "Not the receiver of this session, or not a member of the jam"),
         (status = 404, description = "No such session, or it expired"),
         (status = 409, description = "A receiver is already attached to this session"),
+        (status = 429, description = "This account has used up its relay allowance for today"),
     ),
 )]
 pub async fn receive_relay(
@@ -55,16 +57,34 @@ pub async fn receive_relay(
             .into_response();
     }
 
+    let account = user.account.clone();
+    let budget = state.relay_hub.budget.clone();
+    if !budget.has_room(&account) {
+        // Nobody else can take a direct transfer, so the session goes with its only receiver and
+        // the sender stops. A jam's goes on for the others.
+        if session.jam_id.is_none() {
+            state.relay_hub.remove_session(&session_id);
+        }
+        return (StatusCode::TOO_MANY_REQUESTS, USED_UP).into_response();
+    }
+
     if let RelayPipe::Fanout { tx, .. } = &session.pipe {
-        let stream = futures_util::stream::unfold(tx.subscribe(), |mut rx| async move {
-            match rx.recv().await {
-                Ok(bytes) => Some((Ok::<Bytes, std::io::Error>(bytes), rx)),
-                // Closed: the upload finished or the session was swept.
-                //
-                // Lagged: this listener could not keep up. Ending its stream is the honest
-                // answer — the bytes it skipped are gone, and audio resumed past a hole is
-                // noise. It falls back to another tier, and the rest of the jam is unaffected.
-                Err(_) => None,
+        let stream = futures_util::stream::unfold(Some(tx.subscribe()), move |rx| {
+            let (account, budget) = (account.clone(), budget.clone());
+            async move {
+                let mut rx = rx?;
+                match rx.recv().await {
+                    Ok(bytes) if budget.spend(&account, bytes.len()) => {
+                        Some((Ok::<Bytes, std::io::Error>(bytes), Some(rx)))
+                    }
+                    Ok(_) => Some((Err(used_up()), None)),
+                    // Closed: the upload finished or the session was swept.
+                    //
+                    // Lagged: this listener could not keep up. Ending its stream is the honest
+                    // answer — the bytes it skipped are gone, and audio resumed past a hole is
+                    // noise. It falls back to another tier, and the rest of the jam is unaffected.
+                    Err(_) => None,
+                }
             }
         });
 
@@ -122,9 +142,21 @@ pub async fn receive_relay(
     // Cleanup and bookkeeping happen when the stream *ends*, not on a timer.
     let mut transferred: u64 = 0;
     let mut settled = false;
+    let mut over_budget = false;
     let stream = futures_util::stream::poll_fn(move |cx| {
+        if over_budget {
+            return std::task::Poll::Ready(None);
+        }
         let polled = rx.poll_recv(cx);
         match &polled {
+            std::task::Poll::Ready(Some(Ok(bytes))) if !budget.spend(&account, bytes.len()) => {
+                // Not a holding: what arrived is part of a file. Closing the pipe is what stops
+                // the sender.
+                over_budget = true;
+                rx.close();
+                hub.remove_session(&sid);
+                return std::task::Poll::Ready(Some(Err(used_up())));
+            }
             std::task::Poll::Ready(Some(Ok(bytes))) => transferred += bytes.len() as u64,
             std::task::Poll::Ready(_) if !settled => {
                 settled = true;

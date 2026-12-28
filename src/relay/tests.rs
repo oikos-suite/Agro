@@ -123,4 +123,5 @@ async fn pipes_bytes_between_sender_and_receiver() {
     hub.remove_session(&id);
 }
 
+mod budget;
 mod device_ownership;
