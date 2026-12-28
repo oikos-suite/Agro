@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import NowBar from '../components/NowBar.jsx';
-import { lookOf } from '../friends/look.js';
+import { lookOf, pictureOf } from '../friends/look.js';
 import NowStage from './NowStage.jsx';
 import Progress from './Progress.jsx';
 import { describeSession } from './useNowPlaying.js';
@@ -42,7 +42,7 @@ describe('the stage', () => {
   it('greets the person, with their own animal and no record, while nothing has played', () => {
     const { container } = stage(null);
     expect(screen.getByRole('heading', { name: 'Hi, kolb!' })).toBeTruthy();
-    expect(container.querySelector('.dancer img').getAttribute('src')).toBe(`/friends/dance-${lookOf('kolb').animal}.webp`);
+    expect(container.querySelector('.dancer img').getAttribute('src')).toBe(pictureOf(lookOf('kolb'), 'dance'));
     expect(container.querySelector('.record')).toBeNull();
   });
 

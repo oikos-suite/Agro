@@ -18,7 +18,7 @@ export default function AuthStage({ children }) {
   return (
     <div className="auth-stage">
       <section className="auth-hero">
-        <PlanetStage animal="horse" planet="lavender" playing record />
+        <PlanetStage dancer="/friends/dance-horse.webp" planet="lavender" playing record />
         <h1 className="auth-hero-title">Your music, on every device you own.</h1>
         <p className="auth-hero-sub">
           Start on your desktop, pick up on your phone, listen along with friends, on a server

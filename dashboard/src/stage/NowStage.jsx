@@ -1,5 +1,5 @@
 import { Lock, Smartphone, Terminal } from 'lucide-react';
-import { lookOf } from '../friends/look.js';
+import { lookOf, pictureOf } from '../friends/look.js';
 import NowBarUnlock from '../components/NowBarUnlock.jsx';
 import PlanetStage from './PlanetStage.jsx';
 import Progress from './Progress.jsx';
@@ -7,12 +7,12 @@ import { describeSession } from './useNowPlaying.js';
 
 /** The Social page's own half: who you are, and what you are listening to. */
 export default function NowStage({ username, handoff, nodes, onUnlocked }) {
-  const { animal, planet } = lookOf(username);
+  const look = lookOf(username);
   const session = handoff && describeSession(handoff, nodes);
 
   return (
     <section className="now-stage" aria-label="Now playing">
-      <PlanetStage animal={animal} planet={planet.name} artwork={session?.artwork} playing={!!session?.playing} record={!!session} />
+      <PlanetStage dancer={pictureOf(look, 'dance')} planet={look.planet.name} artwork={session?.artwork} playing={!!session?.playing} record={!!session} />
       {session ? (
         <div className="now-words">
           <h1 className="now-title">{session.title}</h1>

@@ -1,5 +1,5 @@
 import { Clock, Flame, Music2, Radio } from 'lucide-react';
-import { lookOf } from '../../friends/look.js';
+import { lookOf, pictureOf } from '../../friends/look.js';
 import Disc from '../../expressive/Disc.jsx';
 import { formatHours, formatHoursShort, periodDays, splitTitle } from './format.js';
 
@@ -51,7 +51,7 @@ export default function StatsSummary({ stats, period, deviceName, username }) {
         <div className="stats-tile stats-tile-time">
           <span className="stats-tile-value">{formatHoursShort(stats.secsTotal)}</span>
           <span className="stats-tile-label">listened</span>
-          <img src={`/friends/dance-${lookOf(username).animal}.webp`} alt="" />
+          <img src={pictureOf(lookOf(username), 'dance')} alt="" />
         </div>
         <div className="stats-tile">
           <span className="stats-tile-value">{perDay >= 10 ? Math.round(perDay) : perDay.toFixed(1)}</span>

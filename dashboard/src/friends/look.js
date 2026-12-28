@@ -1,9 +1,12 @@
 /**
- * Who a username is drawn as: an animal, and the planet it lives on. The same throws as the
- * kolbxyz account makes, so one name is the same animal in both places.
- * Nothing is stored and nothing is fetched: the name alone decides.
+ * Who a username is drawn as: an animal, its coat, and the planet it lives on. The same throws as
+ * the kolbxyz account makes for someone who has not chosen, so one name is the same animal in both
+ * places. Nothing is stored and nothing is fetched: the name alone decides.
  */
-const ANIMALS = ['fox', 'cat', 'bear', 'bunny', 'frog', 'panda', 'pig', 'penguin', 'raccoon', 'chick'];
+
+/** Each animal and how many coats it has. Coats are numbered from 0, as on the account. */
+export const COATS = { fox: 3, cat: 3, bear: 3, bunny: 3, frog: 3, panda: 2, pig: 2, penguin: 3, raccoon: 2, chick: 3 };
+const ANIMALS = Object.keys(COATS);
 
 /** Each planet's own colour, which is also the page's in the "colour" theme. */
 export const PLANETS = [
@@ -29,8 +32,16 @@ function dice(text) {
 
 export function lookOf(username) {
   const name = (username || '').trim();
+  const own = dice(`${name} lives here`);
+  const animal = ANIMALS[Math.floor(own() * ANIMALS.length)];
   return {
-    animal: ANIMALS[Math.floor(dice(`${name} lives here`)() * ANIMALS.length)],
+    animal,
+    coat: Math.floor(own() * 3) % COATS[animal],
     planet: PLANETS[Math.floor(dice(name)() * PLANETS.length)]
   };
+}
+
+/** Their picture: `face`, `listen` (the face in headphones) or `dance` (all of them, dancing). */
+export function pictureOf({ animal, coat }, pose) {
+  return `/friends/${pose}-${animal}-${coat}.webp`;
 }
