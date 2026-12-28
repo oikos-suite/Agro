@@ -1,9 +1,11 @@
 //! Starting a sign-in or link flow, and the callback.
 
+use super::browser::{carries_mark, marking_cookie};
 use super::*;
 use crate::AppState;
 use axum::{
     extract::{Query, State},
+    http::{header, HeaderMap},
     response::{IntoResponse, Redirect, Response},
 };
 use serde::Deserialize;
@@ -21,7 +23,10 @@ use std::time::Instant;
     ),
 )]
 pub async fn start(State(state): State<AppState>) -> Response {
-    begin_flow(&state, None)
+    match Config::from_env() {
+        Some(config) => begin_flow(&state, &config, None),
+        None => not_configured(),
+    }
 }
 
 /// `GET /api/v1/oidc/link` — the same thing, but bound to the signed-in account.
@@ -42,17 +47,18 @@ pub async fn start_link(
     State(state): State<AppState>,
     user: axum::Extension<crate::auth::AuthedUser>,
 ) -> Response {
-    begin_flow(&state, Some(user.username().to_string()))
+    match Config::from_env() {
+        Some(config) => begin_flow(&state, &config, Some(user.username().to_string())),
+        None => not_configured(),
+    }
 }
 
-pub(super) fn begin_flow(state: &AppState, link_to: Option<String>) -> Response {
-    let Some(config) = Config::from_env() else {
-        return not_configured();
-    };
-
+pub(super) fn begin_flow(state: &AppState, config: &Config, link_to: Option<String>) -> Response {
     let flow_state = random_token();
     let nonce = random_token();
     let verifier = random_token();
+    let browser = random_token();
+    let cookie = marking_cookie(config, &browser);
     let challenge = base64url(Sha256::digest(verifier.as_bytes()).as_slice());
 
     state.oidc_flows.insert(
@@ -62,6 +68,7 @@ pub(super) fn begin_flow(state: &AppState, link_to: Option<String>) -> Response 
             nonce: nonce.clone(),
             pkce_verifier: verifier,
             link_to,
+            browser,
         },
     );
 
@@ -76,7 +83,7 @@ pub(super) fn begin_flow(state: &AppState, link_to: Option<String>) -> Response 
         urlencoding::encode(&nonce),
         urlencoding::encode(&challenge),
     );
-    Redirect::to(&url).into_response()
+    ([(header::SET_COOKIE, cookie)], Redirect::to(&url)).into_response()
 }
 
 #[derive(Deserialize, utoipa::IntoParams)]
@@ -105,11 +112,21 @@ pub struct CallbackQuery {
 )]
 pub async fn callback(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Query(query): Query<CallbackQuery>,
 ) -> Response {
-    let Some(config) = Config::from_env() else {
-        return not_configured();
-    };
+    match Config::from_env() {
+        Some(config) => complete_flow(&state, &config, &headers, query).await,
+        None => not_configured(),
+    }
+}
+
+pub(super) async fn complete_flow(
+    state: &AppState,
+    config: &Config,
+    headers: &HeaderMap,
+    query: CallbackQuery,
+) -> Response {
     if let Some(error) = query.error {
         return fail(&format!("the identity provider refused: {error}"));
     }
@@ -117,12 +134,15 @@ pub async fn callback(
         return fail("that sign-in did not come back with a code");
     };
 
-    // Single-use, and unknown `state` values die here. This is the CSRF defence for the flow.
+    // Single-use, and unknown `state` values die here.
     let Some(flow) = state.oidc_flows.take(&flow_state) else {
         return fail("that sign-in link has expired — please try again");
     };
+    if !carries_mark(config, headers, &flow.browser) {
+        return fail("that sign-in was not started in this browser — please try again here");
+    }
 
-    let claims = match exchange_and_verify(&config, &code, &flow).await {
+    let claims = match exchange_and_verify(config, &code, &flow).await {
         Ok(claims) => claims,
         Err(err) => {
             tracing::warn!("an OIDC sign-in could not be verified: {err}");
@@ -131,7 +151,7 @@ pub async fn callback(
     };
 
     match flow.link_to {
-        Some(username) => finish_link(&state, &config, &username, &claims),
-        None => finish_sign_in(&state, &config, &claims),
+        Some(username) => finish_link(state, config, &username, &claims),
+        None => finish_sign_in(state, config, &claims),
     }
 }
