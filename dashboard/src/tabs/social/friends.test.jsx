@@ -79,11 +79,18 @@ describe('the activity feed', () => {
   it('draws each kind of event, and one it does not know yet', () => {
     const at = '2026-11-01T00:00:00Z';
     const { container } = render(<ActivityFeed loaded items={[
-      { username: 'ada', kind: 'NEW_FAVOURITE', summary: 'loves Night Bus', artist: 'Cassette Weather', at },
+      { username: 'ada', kind: 'NEW_FAVOURITE', summary: 'ada is getting into Cassette Weather — 6 tracks so far', artist: 'Cassette Weather', count: 6, at },
+      { username: 'ada', kind: 'MILESTONE', summary: 'ada reached 1000 plays of Marlow Quay', artist: 'Marlow Quay', count: 1000, at },
+      { username: 'ada', kind: 'ON_REPEAT', summary: 'ada has played Low Water by Marlow Quay 9 times today', artist: 'Marlow Quay', title: 'Low Water', count: 9, at },
       { username: 'ben', kind: 'SOMETHING_NEW', title: 'Slow Tide', at }
     ]} />);
     expect(container.querySelector('.disc-pink')).toBeTruthy();
-    expect(screen.getByText(/loves Night Bus/)).toBeTruthy();
+    const said = [...container.querySelectorAll('.feed-text > span:first-child')].map((line) => line.lastChild.textContent.trim());
+    expect(said.slice(0, 3)).toEqual([
+      'is getting into Cassette Weather: 6 songs so far',
+      'reached 1,000 plays of Marlow Quay',
+      'played Low Water by Marlow Quay 9 times today'
+    ]);
     expect(screen.getByText(/listened to Slow Tide/)).toBeTruthy();
   });
 });

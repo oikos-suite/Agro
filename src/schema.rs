@@ -77,6 +77,7 @@ pub struct Mutation(
     app_passwords::AppPasswordsMutation,
     handoff::HandoffMutation,
     holdings::HoldingsMutation,
+    kolbxyz::KolbxyzMutation,
     library::LibraryMutation,
     links::LinksMutation,
     lyrics::LyricsMutation,

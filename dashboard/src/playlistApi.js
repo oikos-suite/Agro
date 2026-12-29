@@ -1,4 +1,5 @@
 import { gql } from './api.js';
+import { tr } from './language/tr.js';
 
 /**
  * Playlists and albums for the Library tab: the queries, and one place that turns a GraphQL error
@@ -15,7 +16,7 @@ async function run(query, variables) {
   const body = await res.json();
   const error = body?.errors?.[0];
   if (error) {
-    const failure = new Error(error.message);
+    const failure = new Error(tr(error.message));
     failure.code = error.extensions?.code;
     failure.currentRevision = error.extensions?.currentRevision;
     throw failure;

@@ -29,6 +29,8 @@ import StatsTab from './tabs/StatsTab.jsx';
 import LibraryTab from './tabs/LibraryTab.jsx';
 import SettingsTab from './tabs/SettingsTab.jsx';
 import ManagementTab from './tabs/ManagementTab.jsx';
+import { beforeAsking, follow, useLanguage } from './language/language.js';
+import { tr } from './language/tr.js';
 
 /** Who has just come back from signing in elsewhere, by what it left in the address. */
 const ARRIVALS = { kolbxyz: Arrival, sso: SsoArrival };
@@ -55,6 +57,8 @@ const cameBack = consumeKolbxyzFragment();
 const ssoResult = consumeSsoFragment();
 
 export default function App() {
+  // Everything below is drawn again, in the new words, when the language changes.
+  useLanguage();
   const [ssoError, setSsoError] = useState(cameBack?.error || ssoResult?.error || '');
   const [came, setCame] = useState(cameBack?.came ?? ssoResult?.came ?? '');
   const [locked, setLocked] = useState(!getToken());
@@ -123,7 +127,8 @@ export default function App() {
       // field is a *validation* error, so the whole document was rejected before anything ran and
       // `me` never resolved -- which is why the dashboard rendered with no username, no devices
       // and empty settings.
-      const meRes = await gql(`query Me { me { username role } }`);
+      const askedAt = beforeAsking();
+      const meRes = await gql(`query Me { me { username role } kolbxyzSignIn { language } }`);
       if (!meRes || !meRes.ok) return;
       const meData = (await meRes.json())?.data;
       if (!meData?.me) return;
@@ -131,6 +136,7 @@ export default function App() {
       const who = meData.me.username;
       setUsername(who);
       setRole(meData.me.role || 'member');
+      await follow(meData.kolbxyzSignIn?.language, askedAt);
 
       const res = await gql(
         `query AgroState($who: String!) {
@@ -148,7 +154,7 @@ export default function App() {
         // A sealed handoff's plain columns are a placeholder; the real ones are inside.
         const opened = await openPresence(data.playbackHandoff.encryptedPayload);
         setLastHandoff({
-          title: opened?.trackTitle || data.playbackHandoff.trackTitle || 'Idle',
+          title: opened?.trackTitle || data.playbackHandoff.trackTitle || tr('Idle'),
           artist: opened?.artistName || data.playbackHandoff.artistName || '',
           album: opened?.albumName || data.playbackHandoff.albumName || '',
           artworkUrl: opened?.artworkUrl || data.playbackHandoff.artworkUrl || '',
@@ -215,17 +221,17 @@ export default function App() {
 
   return (
     <div className={`app-shell ${lastHandoff && !onStage ? 'has-player' : ''}`}>
-      <Header activeTab={activeTab} onTabSelect={handleTabSelect} username={username} isAdmin={isAdmin} />
+      <Header activeTab={activeTab} onTabSelect={handleTabSelect} username={username} isAdmin={isAdmin} withKolbxyz={!!signIn?.linkedTo} />
 
       <main className={`main-area page-${activeTab}`}>
         {/* The Social page opens on the stage, which carries the page's title itself. */}
         {onStage ? (
           <NowStage username={username} handoff={lastHandoff} nodes={nodes} onUnlocked={poll} />
         ) : (
-          <PageHeader title={currentTabItem?.label ?? 'Agro'}>
+          <PageHeader title={currentTabItem ? tr(currentTabItem.label) : 'Agro'}>
             {activeTab === 'settings' && (
               <button type="button" className="btn btn-secondary" onClick={handleSignOut}>
-                <LogOut size={17} /> Sign out
+                <LogOut size={17} /> {tr('Sign out')}
               </button>
             )}
           </PageHeader>

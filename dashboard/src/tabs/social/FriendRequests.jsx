@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { gql } from '../../api.js';
 import Avatar from '../../Avatar.jsx';
 import { usePerson } from '../../friends/people.js';
+import { tr } from '../../language/tr.js';
 
 const ACCEPT = `mutation Accept($name: String!) { acceptFriendRequest(username: $name) }`;
 // Declining a request and cancelling one you sent are the same operation on the data.
@@ -22,8 +23,8 @@ export default function FriendRequests({ requests, onChanged, onUnauthorized }) 
     try {
       const res = await gql(query, { name });
       const body = await res.json();
-      if (body?.errors?.length) throw new Error(body.errors[0].message);
-      if (Object.values(body?.data ?? {})[0] !== true) throw new Error('That request is no longer open.');
+      if (body?.errors?.length) throw new Error(tr(body.errors[0].message));
+      if (Object.values(body?.data ?? {})[0] !== true) throw new Error(tr('That request is no longer open.'));
       onChanged?.();
     } catch (err) {
       if (err.unauthorized) onUnauthorized?.();
@@ -40,14 +41,14 @@ export default function FriendRequests({ requests, onChanged, onUnauthorized }) 
         {incoming.map((r) => (
           <RequestRow key={r.username} {...r}>
             <span className="friend-request-actions">
-              <button className="btn btn-primary" disabled={busy === r.username} onClick={() => run(ACCEPT, r.username)}>Accept</button>
-              <button className="btn btn-secondary" disabled={busy === r.username} onClick={() => run(REMOVE, r.username)}>Decline</button>
+              <button className="btn btn-primary" disabled={busy === r.username} onClick={() => run(ACCEPT, r.username)}>{tr('Accept')}</button>
+              <button className="btn btn-secondary" disabled={busy === r.username} onClick={() => run(REMOVE, r.username)}>{tr('Decline')}</button>
             </span>
           </RequestRow>
         ))}
         {outgoing.map((r) => (
           <RequestRow key={r.username} {...r}>
-            <button className="btn btn-secondary" disabled={busy === r.username} onClick={() => run(REMOVE, r.username)}>Cancel</button>
+            <button className="btn btn-secondary" disabled={busy === r.username} onClick={() => run(REMOVE, r.username)}>{tr('Cancel')}</button>
           </RequestRow>
         ))}
       </ul>
@@ -63,7 +64,7 @@ function RequestRow({ username, displayName, outgoing, children }) {
       <span className="key-text">
         <span className="key-label">{account ? name : displayName || username}</span>
         {/* Anyone can take any display name on a local account, so the username says who it really is. */}
-        <span className="key-sub">{!account && `@${username} · `}{outgoing ? 'Not answered yet' : 'Wants to be friends'}</span>
+        <span className="key-sub">{!account && `@${username} · `}{outgoing ? tr('Not answered yet') : tr('Wants to be friends')}</span>
       </span>
       {children}
     </li>

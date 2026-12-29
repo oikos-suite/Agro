@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { applyEdits, getPlaylist, playlistRevision, updateDetails } from '../playlistApi.js';
 import { replayEdits } from '../playlistReplay.js';
+import { many, tr } from '../language/tr.js';
 
 /** How often an open playlist checks whether someone else has changed it. */
 const POLL_MS = 6000;
@@ -59,7 +60,7 @@ export default function usePlaylistSync(id, onUnauthorized) {
         if (revision === null) setStatus('revoked');
         else if (revision !== current.current.revision) {
           await load();
-          setBanner('Updated by someone else — refreshed.');
+          setBanner(tr('Updated by someone else — refreshed.'));
         }
       } catch (failure) {
         if (failure.unauthorized) onUnauthorized?.();
@@ -90,13 +91,14 @@ export default function usePlaylistSync(id, onUnauthorized) {
           setStatus('synced');
           setBanner(
             dropped
-              ? `Someone else changed this playlist first; ${dropped} of your changes no longer applied.`
-              : 'Someone else changed this playlist first; your change was applied on top.'
+              ? many(dropped, 'Someone else changed this playlist first; {0} of your changes no longer applied.',
+                'Someone else changed this playlist first; {0} of your changes no longer applied.')
+              : tr('Someone else changed this playlist first; your change was applied on top.')
           );
         } catch (retry) {
           if (isStale(retry)) {
             await load();
-            setBanner('This playlist is changing fast — it has been refreshed; try again.');
+            setBanner(tr('This playlist is changing fast — it has been refreshed; try again.'));
           } else fail(retry);
         }
       } finally {
@@ -118,7 +120,7 @@ export default function usePlaylistSync(id, onUnauthorized) {
           return false;
         }
         await load();
-        setBanner('Someone changed this playlist while you were editing — check it and save again.');
+        setBanner(tr('Someone changed this playlist while you were editing — check it and save again.'));
         return false;
       }
     },

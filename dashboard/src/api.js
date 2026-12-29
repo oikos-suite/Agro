@@ -3,6 +3,7 @@
  */
 
 import { forgetPresence } from './vault.js';
+import { number, tr } from './language/tr.js';
 
 const TOKEN_KEY = 'agro.token';
 
@@ -151,12 +152,12 @@ async function refusalCode(res) {
 }
 
 export function formatBytes(bytes) {
-  if (!bytes) return '0 MB';
+  if (!bytes) return tr('{0} MB', 0);
   const gb = 1024 ** 3;
   const mb = 1024 ** 2;
-  if (bytes >= gb) return `${(bytes / gb).toFixed(1)} GB`;
-  if (bytes < mb) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${Math.round(bytes / mb)} MB`;
+  if (bytes >= gb) return tr('{0} GB', number(bytes / gb, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+  if (bytes < mb) return tr('{0} KB', Math.max(1, Math.round(bytes / 1024)));
+  return tr('{0} MB', number(Math.round(bytes / mb)));
 }
 
 export function formatDuration(seconds) {

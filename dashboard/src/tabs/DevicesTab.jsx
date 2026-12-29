@@ -6,6 +6,7 @@ import DeviceGrid from './devices/DeviceGrid.jsx';
 import SignIns from './devices/SignIns.jsx';
 import BackupsTab from './BackupsTab.jsx';
 import { askText, askYes, tell } from '../dialogs.js';
+import { tr } from '../language/tr.js';
 
 const APP_PASSWORDS_QUERY = `query Devices($user: String!) {
   appPasswords(userId: $user) { id label createdAt lastUsedAt }
@@ -55,12 +56,12 @@ export default function DevicesTab({ username, nodes = [], onChanged, onUnauthor
     try {
       const res = await gql(MINT_MUTATION, { user: username, label });
       const body = await res.json();
-      if (body?.errors?.length) throw new Error(body.errors[0].message);
+      if (body?.errors?.length) throw new Error(tr(body.errors[0].message));
       void load();
       return body?.data?.createAppPassword ?? null;
     } catch (e) {
       if (e.unauthorized) onUnauthorized?.();
-      else void tell('That did not work', { text: e.message });
+      else void tell(tr('That did not work'), { text: e.message });
       return null;
     }
   }
@@ -74,9 +75,9 @@ export default function DevicesTab({ username, nodes = [], onChanged, onUnauthor
     try {
       const res = await gql(query, { user: username, ...variables });
       const body = await res.json();
-      if (body?.errors?.length) throw new Error(body.errors[0].message);
+      if (body?.errors?.length) throw new Error(tr(body.errors[0].message));
       // Both mutations answer `false` when no such device was found.
-      if (Object.values(body?.data ?? {})[0] !== true) throw new Error('That device is no longer paired.');
+      if (Object.values(body?.data ?? {})[0] !== true) throw new Error(tr('That device is no longer paired.'));
       setNotice(done);
       onChanged?.();
     } catch (err) {
@@ -86,30 +87,30 @@ export default function DevicesTab({ username, nodes = [], onChanged, onUnauthor
   }
 
   async function renamePlayer(node) {
-    const typed = await askText('What should this device be called?', { value: node.petname });
+    const typed = await askText(tr('What should this device be called?'), { value: node.petname });
     const name = typed?.trim();
     if (!name || name === node.petname) return;
-    await changePlayer(RENAME_NODE, { device: node.deviceId, name }, `Renamed to “${name}”.`);
+    await changePlayer(RENAME_NODE, { device: node.deviceId, name }, tr('Renamed to “{0}”.', name));
   }
 
   async function removePlayer(node) {
-    const sure = await askYes(`Remove “${node.petname}”?`, {
-      text: 'Its sign-in stays valid, so it can reconnect. Revoke it under Sign-ins to stop that.',
-      action: 'Remove'
+    const sure = await askYes(tr('Remove “{0}”?', node.petname), {
+      text: tr('Its sign-in stays valid, so it can reconnect. Revoke it under Sign-ins to stop that.'),
+      action: tr('Remove')
     });
     if (!sure) return;
-    await changePlayer(REMOVE_NODE, { device: node.deviceId }, `Removed “${node.petname}”.`);
+    await changePlayer(REMOVE_NODE, { device: node.deviceId }, tr('Removed “{0}”.', node.petname));
   }
 
   async function revoke(device) {
-    if (!(await askYes(`Revoke “${device.label}”?`, { text: 'That device is signed out at once.', action: 'Revoke' }))) return;
+    if (!(await askYes(tr('Revoke “{0}”?', device.label), { text: tr('That device is signed out at once.'), action: tr('Revoke') }))) return;
     setBusy(device.id);
     setNotice('');
     try {
       const res = await gql(REVOKE_MUTATION, { user: username, id: device.id });
       const body = await res.json();
-      if (body?.errors?.length) throw new Error(body.errors[0].message);
-      setNotice(`Revoked “${device.label}”.`);
+      if (body?.errors?.length) throw new Error(tr(body.errors[0].message));
+      setNotice(tr('Revoked “{0}”.', device.label));
       await load();
     } catch (err) {
       if (err.unauthorized) onUnauthorized?.();
@@ -122,13 +123,13 @@ export default function DevicesTab({ username, nodes = [], onChanged, onUnauthor
   return (
     <>
       {notice && <div className="inline-notice" role="status">{notice}</div>}
-      <Section id="players" title="Players">
+      <Section id="players" title={tr('Players')}>
         <DeviceGrid nodes={nodes} username={username} onRename={renamePlayer} onDelete={removePlayer} onPair={pair} />
       </Section>
-      <Section id="keys" title="Sign-ins">
+      <Section id="keys" title={tr('Sign-ins')}>
         <SignIns appPasswords={appPasswords} busy={busy} onRevoke={revoke} />
       </Section>
-      <Section id="backups" title="Backups">
+      <Section id="backups" title={tr('Backups')}>
         <BackupsTab onUnauthorized={onUnauthorized} />
       </Section>
     </>

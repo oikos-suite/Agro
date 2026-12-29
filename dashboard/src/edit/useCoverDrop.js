@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tr } from '../language/tr.js';
 
 /** What the server takes as a cover: see `edit::pictures` on the server. */
 export const COVER_TYPES = ['image/jpeg', 'image/png'];
@@ -6,9 +7,9 @@ export const MAX_COVER_BYTES = 8 * 1024 * 1024;
 
 /** A picked image, checked, with a URL to show it by; or a reason it cannot be used. */
 export function coverFrom(file) {
-  if (!COVER_TYPES.includes(file.type)) return { error: 'A cover is a JPEG or a PNG.' };
-  if (file.size > MAX_COVER_BYTES) return { error: 'That image is over 8 MB.' };
-  return { cover: { file, url: URL.createObjectURL(file), name: file.name || 'Pasted image', size: file.size, type: file.type } };
+  if (!COVER_TYPES.includes(file.type)) return { error: tr('A cover is a JPEG or a PNG.') };
+  if (file.size > MAX_COVER_BYTES) return { error: tr('That image is over 8 MB.') };
+  return { cover: { file, url: URL.createObjectURL(file), name: file.name || tr('Pasted image'), size: file.size, type: file.type } };
 }
 
 /**

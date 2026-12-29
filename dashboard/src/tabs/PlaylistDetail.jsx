@@ -14,6 +14,7 @@ import { DetailsForm, SharingSelects } from '../components/library/OwnerControls
 import { copyText } from '../clipboard.js';
 import { VISIBILITY_LABEL, formatTotal, songCount } from '../components/library/format.js';
 import { askYes, tell } from '../dialogs.js';
+import { tr } from '../language/tr.js';
 
 const CAN_ADD = ['OWNER', 'EDITOR', 'CONTRIBUTOR'];
 const CAN_REARRANGE = ['OWNER', 'EDITOR'];
@@ -33,8 +34,8 @@ export default function PlaylistDetail({ id, me, onBack, onUnauthorized }) {
   if (!playlist) {
     return (
       <div>
-        <button type="button" className="pill-btn detail-back" onClick={onBack}><ArrowLeft size={14} /> Library</button>
-        <div className="empty-hint">{status === 'revoked' ? 'This playlist is gone, or no longer shared with you.' : 'Loading…'}</div>
+        <button type="button" className="pill-btn detail-back" onClick={onBack}><ArrowLeft size={14} /> {tr('Library')}</button>
+        <div className="empty-hint">{status === 'revoked' ? tr('This playlist is gone, or no longer shared with you.') : tr('Loading…')}</div>
       </div>
     );
   }
@@ -54,19 +55,19 @@ export default function PlaylistDetail({ id, me, onBack, onUnauthorized }) {
 
   const copyLink = async () => {
     const url = `${window.location.origin}/listen?pl=${playlist.id}`;
-    if (!(await copyText(url, 'Copy this link'))) return;
+    if (!(await copyText(url, tr('Copy this link')))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
 
   const removeOne = async () => {
-    if (!(await askYes(`Delete “${playlist.title}”?`, { text: 'Everyone following it loses it too.', action: 'Delete' }))) return;
+    if (!(await askYes(tr('Delete “{0}”?', playlist.title), { text: tr('Everyone following it loses it too.'), action: tr('Delete') }))) return;
     try {
       await deletePlaylist(playlist.id);
       onBack();
     } catch (failure) {
       if (failure.unauthorized) onUnauthorized?.();
-      else void tell('It could not be deleted', { text: failure.message });
+      else void tell(tr('It could not be deleted'), { text: failure.message });
     }
   };
 
@@ -83,14 +84,14 @@ export default function PlaylistDetail({ id, me, onBack, onUnauthorized }) {
 
   return (
     <div>
-      <button type="button" className="pill-btn detail-back" onClick={onBack}><ArrowLeft size={14} /> Library</button>
+      <button type="button" className="pill-btn detail-back" onClick={onBack}><ArrowLeft size={14} /> {tr('Library')}</button>
 
       <DetailHero
         cover={<PlaylistCover items={items} size={56} />}
         kind={
           <>
-            <span>{VISIBILITY_LABEL[playlist.visibility]}</span>
-            {collaborative && <span><Users size={12} /> Collaborative</span>}
+            <span>{tr(VISIBILITY_LABEL[playlist.visibility])}</span>
+            {collaborative && <span><Users size={12} /> {tr('Collaborative')}</span>}
             <SyncChip state={status} onRetry={sync.reload} />
           </>
         }
@@ -99,7 +100,7 @@ export default function PlaylistDetail({ id, me, onBack, onUnauthorized }) {
         byline={
           <>
             <Avatar username={playlist.userId} size={24} />
-            <strong>{playlist.userId === me ? 'You' : <PersonName username={playlist.userId} />}</strong>
+            <strong>{playlist.userId === me ? tr('You') : <PersonName username={playlist.userId} />}</strong>
             <span>· {songCount(playlist.itemCount)}, {formatTotal(playlist.totalDurationMs)}</span>
           </>
         }
@@ -108,13 +109,13 @@ export default function PlaylistDetail({ id, me, onBack, onUnauthorized }) {
       <div className="detail-actions">
         {CAN_ADD.includes(role) && (
           <button type="button" className="pill-btn primary" disabled={locked} onClick={() => setPanel('add')}>
-            <Plus size={14} /> Add
+            <Plus size={14} /> {tr('Add')}
           </button>
         )}
         {role === 'OWNER' && (
           <>
             <button type="button" className="pill-btn" disabled={locked} onClick={() => setPanel('details')}>
-              <Pencil size={14} /> Name &amp; details
+              <Pencil size={14} /> {tr('Name & details')}
             </button>
             <SharingSelects
               playlist={playlist}
@@ -130,23 +131,23 @@ export default function PlaylistDetail({ id, me, onBack, onUnauthorized }) {
             className="pill-btn"
             onClick={() => sync.change(() => (playlist.isFollowing ? unfollow : follow)(playlist.id))}
           >
-            {playlist.isFollowing ? <><UserMinus size={14} /> Unfollow</> : <><UserPlus size={14} /> Follow</>}
+            {playlist.isFollowing ? <><UserMinus size={14} /> {tr('Unfollow')}</> : <><UserPlus size={14} /> {tr('Follow')}</>}
           </button>
         )}
         {playlist.visibility !== 'PRIVATE' && (
           <button type="button" className="pill-btn" onClick={copyLink}>
-            <Link2 size={14} /> {copied ? 'Copied' : 'Copy link'}
+            <Link2 size={14} /> {copied ? tr('Copied') : tr('Copy link')}
           </button>
         )}
         {role === 'OWNER' && (
-          <button type="button" className="pill-btn danger" onClick={removeOne}><Trash2 size={14} /> Delete</button>
+          <button type="button" className="pill-btn danger" onClick={removeOne}><Trash2 size={14} /> {tr('Delete')}</button>
         )}
       </div>
 
       {banner && (
         <div className="detail-banner" role="status">
           <span>{banner}</span>
-          <button type="button" className="icon-btn" onClick={sync.dismissBanner} aria-label="Dismiss"><X size={14} /></button>
+          <button type="button" className="icon-btn" onClick={sync.dismissBanner} aria-label={tr('Dismiss')}><X size={14} /></button>
         </div>
       )}
 
@@ -169,7 +170,7 @@ export default function PlaylistDetail({ id, me, onBack, onUnauthorized }) {
       )}
 
       {rows.length === 0 ? (
-        <div className="empty-hint">Nothing here yet.</div>
+        <div className="empty-hint">{tr('Nothing here yet.')}</div>
       ) : (
         <TrackTable
           rows={rows}
@@ -179,16 +180,16 @@ export default function PlaylistDetail({ id, me, onBack, onUnauthorized }) {
             <>
               {canRearrange && (
                 <>
-                  <button type="button" className="icon-btn" title="Move up" disabled={locked || index === 0} onClick={() => move(index, index - 1)}>
+                  <button type="button" className="icon-btn" title={tr('Move up')} disabled={locked || index === 0} onClick={() => move(index, index - 1)}>
                     <ArrowUp size={14} />
                   </button>
-                  <button type="button" className="icon-btn" title="Move down" disabled={locked || index === rows.length - 1} onClick={() => move(index, index + 1)}>
+                  <button type="button" className="icon-btn" title={tr('Move down')} disabled={locked || index === rows.length - 1} onClick={() => move(index, index + 1)}>
                     <ArrowDown size={14} />
                   </button>
                 </>
               )}
               {(canRearrange || (role === 'CONTRIBUTOR' && row.addedBy === me)) && (
-                <button type="button" className="icon-btn" title="Remove" disabled={locked} onClick={() => remove(row)}>
+                <button type="button" className="icon-btn" title={tr('Remove')} disabled={locked} onClick={() => remove(row)}>
                   <Trash2 size={14} />
                 </button>
               )}

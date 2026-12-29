@@ -1,6 +1,7 @@
 import React from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Shield, Check, KeyRound } from 'lucide-react';
+import { rich, tr } from '../../language/tr.js';
 
 export default function SecuritySection({
   hasTotp,
@@ -21,13 +22,13 @@ export default function SecuritySection({
     <div className="card">
       <div className="card-header">
         <div>
-          <div className="card-title">Two-factor sign-in</div>
-          <div className="card-subtitle">A code from your authenticator app, on top of your passphrase.</div>
+          <div className="card-title">{tr('Two-factor sign-in')}</div>
+          <div className="card-subtitle">{tr('A code from your authenticator app, on top of your passphrase.')}</div>
         </div>
         {hasTotp ? null : (
           <button className="btn btn-secondary" onClick={onBeginTotp} disabled={!!totpEnrolment}>
             <Shield size={14} />
-            <span>Turn on</span>
+            <span>{tr('Turn on')}</span>
           </button>
         )}
       </div>
@@ -38,12 +39,10 @@ export default function SecuritySection({
         <div style={{ marginTop: '10px', background: 'var(--well)', padding: '16px', borderRadius: 'var(--radius-md)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
             <KeyRound size={14} />
-            <strong style={{ fontSize: '15px' }}>Save your recovery codes</strong>
+            <strong style={{ fontSize: '15px' }}>{tr('Save your recovery codes')}</strong>
           </div>
           <div style={{ fontSize: '15px', color: 'var(--text-muted)', marginBottom: '10px' }}>
-            These are shown <strong>once</strong>. The server keeps only digests of them and cannot
-            show them again. Each one works a single time, and any of them can be used in place of a
-            code if you lose your authenticator — without them, a lost phone means a lost account.
+            {rich('These are shown <b>once</b>. The server keeps only digests of them and cannot show them again. Each one works a single time, and any of them can be used in place of a code if you lose your authenticator — without them, a lost phone means a lost account.')}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '6px' }}>
             {recoveryCodes.map((code) => (
@@ -57,10 +56,10 @@ export default function SecuritySection({
               className="btn btn-secondary"
               onClick={() => navigator.clipboard?.writeText(recoveryCodes.join('\n'))}
             >
-              Copy all
+              {tr('Copy all')}
             </button>
             <button className="btn btn-primary" onClick={onDismissRecoveryCodes}>
-              I have saved them
+              {tr('I have saved them')}
             </button>
           </div>
         </div>
@@ -70,54 +69,52 @@ export default function SecuritySection({
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', padding: '12px 0' }}>
           <div className="badge-chip success" style={{ display: 'flex', alignItems: 'center', gap: '6px', alignSelf: 'flex-start' }}>
             <Check size={13} />
-            <span>Two-factor authentication is on</span>
+            <span>{tr('Two-factor authentication is on')}</span>
           </div>
           <div style={{ fontSize: '15px', color: 'var(--text-muted)' }}>
-            Turning this off, or issuing new recovery codes, needs a current code — a recovery code
-            works here too. Without that check, a stolen session could simply remove the protection
-            it never had to pass.
+            {tr('Turning this off, or issuing new recovery codes, needs a current code — a recovery code works here too. Without that check, a stolen session could simply remove the protection it never had to pass.')}
           </div>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             <input
               type="text"
-              placeholder="Current code"
+              placeholder={tr('Current code')}
               value={disableCode}
               onChange={(e) => onDisableCodeChange(e.target.value)}
               style={{ width: '170px' }}
             />
             <button className="btn btn-secondary" onClick={onRegenerateRecovery}>
-              New recovery codes
+              {tr('New recovery codes')}
             </button>
             <button className="btn btn-secondary" onClick={onDisableTotp}>
-              Turn off 2FA
+              {tr('Turn off 2FA')}
             </button>
           </div>
         </div>
       ) : totpEnrolment ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '10px', background: 'var(--well)', padding: '16px', borderRadius: 'var(--radius-md)' }}>
           <div style={{ fontSize: '15px', color: 'var(--text-main)' }}>
-            Scan the QR code with your authenticator app (Google Authenticator, Aegis, 1Password):
+            {tr('Scan the QR code with your authenticator app (Google Authenticator, Aegis, 1Password):')}
           </div>
           <div style={{ display: 'flex', gap: '20px', alignItems: 'center', flexWrap: 'wrap' }}>
             <div style={{ background: '#fff', padding: '8px', borderRadius: '16px' }}>
               <QRCodeSVG value={totpEnrolment.otpauthUri} size={140} level="M" />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ fontSize: '14px', color: 'var(--text-muted)' }}>Manual entry secret:</div>
+              <div style={{ fontSize: '14px', color: 'var(--text-muted)' }}>{tr('Manual entry secret:')}</div>
               <code style={{ fontSize: '15px', background: 'var(--card)', padding: '6px 8px', borderRadius: 'var(--radius-xs)' }}>
                 {totpEnrolment.secretBase32}
               </code>
               <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
                 <input
                   type="text"
-                  placeholder="6-digit code"
+                  placeholder={tr('6-digit code')}
                   maxLength={6}
                   value={totpCode}
                   onChange={(e) => onTotpCodeChange(e.target.value)}
                   style={{ width: '150px' }}
                 />
                 <button className="btn btn-primary" onClick={onConfirmTotp} disabled={totpCode.length !== 6}>
-                  Verify & Enable
+                  {tr('Verify & Enable')}
                 </button>
               </div>
             </div>
@@ -125,7 +122,7 @@ export default function SecuritySection({
         </div>
       ) : (
         <div style={{ fontSize: '15px', color: 'var(--text-muted)', padding: '8px 0' }}>
-          Add an extra layer of security requiring a 6-digit one-time code when signing in.
+          {tr('Add an extra layer of security requiring a 6-digit one-time code when signing in.')}
         </div>
       )}
     </div>

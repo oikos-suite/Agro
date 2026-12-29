@@ -32,7 +32,7 @@ impl Server {
         self.asks(who, &ask).await
     }
 
-    async fn asks(&self, who: &str, query: &str) -> Value {
+    pub(super) async fn asks(&self, who: &str, query: &str) -> Value {
         let token = self.db.mint_device_token(who, "phone").unwrap();
         let request = client().post(format!("{}/graphql", self.url));
         let request = request.bearer_auth(token).json(&json!({"query": query}));

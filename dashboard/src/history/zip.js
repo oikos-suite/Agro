@@ -7,6 +7,8 @@
  * other compression methods are refused with a message rather than read wrongly.
  */
 
+import { tr } from '../language/tr.js';
+
 const EOCD_SIGNATURE = 0x06054b50;
 const CENTRAL_SIGNATURE = 0x02014b50;
 const LOCAL_SIGNATURE = 0x04034b50;
@@ -20,7 +22,7 @@ function findEndOfDirectory(view) {
   for (let at = view.byteLength - 22; at >= stop; at -= 1) {
     if (view.getUint32(at, true) === EOCD_SIGNATURE) return at;
   }
-  throw new Error('This file is not a ZIP archive.');
+  throw new Error(tr('This file is not a ZIP archive.'));
 }
 
 async function inflate(bytes) {
@@ -39,12 +41,12 @@ export async function readZipTexts(buffer, wanted) {
   const end = findEndOfDirectory(view);
   const count = view.getUint16(end + 10, true);
   let at = view.getUint32(end + 16, true);
-  if (at === 0xffffffff) throw new Error('This archive is too large to read here (ZIP64).');
+  if (at === 0xffffffff) throw new Error(tr('This archive is too large to read here (ZIP64).'));
 
   const decoder = new TextDecoder();
   const out = [];
   for (let i = 0; i < count; i += 1) {
-    if (view.getUint32(at, true) !== CENTRAL_SIGNATURE) throw new Error('This ZIP archive is damaged.');
+    if (view.getUint32(at, true) !== CENTRAL_SIGNATURE) throw new Error(tr('This ZIP archive is damaged.'));
     const method = view.getUint16(at + 10, true);
     const size = view.getUint32(at + 20, true);
     const nameLength = view.getUint16(at + 28, true);
@@ -55,12 +57,12 @@ export async function readZipTexts(buffer, wanted) {
     at += 46 + nameLength + extraLength + commentLength;
 
     if (!wanted(name)) continue;
-    if (view.getUint32(local, true) !== LOCAL_SIGNATURE) throw new Error('This ZIP archive is damaged.');
+    if (view.getUint32(local, true) !== LOCAL_SIGNATURE) throw new Error(tr('This ZIP archive is damaged.'));
     const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
     const bytes = new Uint8Array(buffer, start, size);
     if (method === STORED) out.push({ name, text: decoder.decode(bytes) });
     else if (method === DEFLATED) out.push({ name, text: await inflate(bytes) });
-    else throw new Error(`"${name}" uses a compression this page cannot read.`);
+    else throw new Error(tr('"{0}" uses a compression this page cannot read.', name));
   }
   return out;
 }

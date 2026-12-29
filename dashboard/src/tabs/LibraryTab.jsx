@@ -5,6 +5,7 @@ import LibraryOverview from './LibraryOverview.jsx';
 import LibraryBrowser from './LibraryBrowser.jsx';
 import PlaylistDetail from './PlaylistDetail.jsx';
 import AlbumDetail from './AlbumDetail.jsx';
+import { tr } from '../language/tr.js';
 
 /**
  * The Library tab and its pages, addressed by hash so the back button and a shared URL both work:
@@ -45,7 +46,7 @@ export default function LibraryTab({ username, isAdmin, devices, onUnauthorized 
   if (route.page === 'browse') {
     return (
       <div>
-        <button type="button" className="pill-btn detail-back" onClick={back}><ArrowLeft size={14} /> Library</button>
+        <button type="button" className="pill-btn detail-back" onClick={back}><ArrowLeft size={14} /> {tr('Library')}</button>
         <LibraryBrowser username={username} isAdmin={isAdmin} devices={devices} onUnauthorized={onUnauthorized} />
       </div>
     );

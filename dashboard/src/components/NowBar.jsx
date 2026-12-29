@@ -2,6 +2,7 @@ import { Disc3, Lock, Smartphone, Terminal } from 'lucide-react';
 import Progress from '../stage/Progress.jsx';
 import { describeSession } from '../stage/useNowPlaying.js';
 import NowBarUnlock from './NowBarUnlock.jsx';
+import { tr } from '../language/tr.js';
 
 /** The player, as a pill floating at the foot of every page that does not show the stage. */
 export default function NowBar({ lastHandoff, nodes, onUnlocked }) {
@@ -26,7 +27,7 @@ export default function NowBar({ lastHandoff, nodes, onUnlocked }) {
 
       <div className="now-bar-meta-right">
         {session.locked && <NowBarUnlock onUnlocked={onUnlocked} />}
-        {session.sealed && <span className="now-device" title="End-to-end encrypted"><Lock size={15} />Private</span>}
+        {session.sealed && <span className="now-device" title={tr('End-to-end encrypted')}><Lock size={15} />{tr('Private')}</span>}
         <span className="now-device">
           {session.onPhone ? <Smartphone size={16} /> : <Terminal size={16} />}
           {session.device}

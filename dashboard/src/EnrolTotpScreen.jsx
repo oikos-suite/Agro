@@ -6,6 +6,7 @@ import Field from './components/form/Field.jsx';
 import TextInput from './components/form/TextInput.jsx';
 import AgroLogo from './components/AgroLogo.jsx';
 import { copyText } from './clipboard.js';
+import { many, rich, tr } from './language/tr.js';
 
 const BEGIN = `mutation { beginTotp { otpauthUri secretBase32 } }`;
 const CONFIRM = `mutation Confirm($code: String!) {
@@ -39,7 +40,7 @@ export default function EnrolTotpScreen({ onEnrolled }) {
       try {
         const res = await gql(BEGIN);
         const body = await res.json();
-        if (body?.errors?.length) throw new Error(body.errors[0].message);
+        if (body?.errors?.length) throw new Error(tr(body.errors[0].message));
         setEnrolment(body?.data?.beginTotp);
       } catch (err) {
         setError(err.message);
@@ -54,7 +55,7 @@ export default function EnrolTotpScreen({ onEnrolled }) {
     try {
       const res = await gql(CONFIRM, { code: code.trim() });
       const body = await res.json();
-      if (body?.errors?.length) throw new Error(body.errors[0].message);
+      if (body?.errors?.length) throw new Error(tr(body.errors[0].message));
       setRecoveryCodes(body.data.confirmTotp.recoveryCodes);
       setSignedOut(body.data.confirmTotp.devicesSignedOut);
     } catch (err) {
@@ -68,19 +69,17 @@ export default function EnrolTotpScreen({ onEnrolled }) {
   // there is no second chance to read them.
   if (recoveryCodes) {
     return (
-      <Shell title="Save your recovery codes">
+      <Shell title={tr('Save your recovery codes')}>
         <p className="auth-lede">
-          These are shown <strong>once</strong>. Each works a single time and can be used in place
-          of a code if you lose your authenticator. Without them, a lost phone is a lost account.
+          {rich('These are shown <b>once</b>. Each works a single time and can be used in place of a code if you lose your authenticator. Without them, a lost phone is a lost account.')}
         </p>
         <div className="enrol-codes">
           {recoveryCodes.map((c) => <code key={c}>{c}</code>)}
         </div>
         {signedOut > 0 && (
           <div className="auth-notice">
-            <strong>{signedOut} other {signedOut === 1 ? 'device was' : 'devices were'} signed
-            out.</strong> Enrolling revokes credentials issued before the second factor existed —
-            sign Wanda and Wander in again to reconnect them.
+            <strong>{many(signedOut, '{0} other device was signed out.', '{0} other devices were signed out.')}</strong>{' '}
+            {tr('Enrolling revokes credentials issued before the second factor existed — sign Wanda and Wander in again to reconnect them.')}
           </div>
         )}
         <button
@@ -89,21 +88,20 @@ export default function EnrolTotpScreen({ onEnrolled }) {
           onClick={async () => {
             // Continues either way: a copy the browser refused is shown in a prompt to copy by
             // hand first, and the codes stay on this screen until then.
-            await copyText(recoveryCodes.join('\n'), 'Copy your recovery codes');
+            await copyText(recoveryCodes.join('\n'), tr('Copy your recovery codes'));
             onEnrolled();
           }}
         >
-          <Check size={14} /> Copy and continue
+          <Check size={14} /> {tr('Copy and continue')}
         </button>
       </Shell>
     );
   }
 
   return (
-    <Shell title="Set up two-factor authentication">
+    <Shell title={tr('Set up two-factor authentication')}>
       <p className="auth-lede">
-        This server requires administrators to use a second factor. Scan this with an authenticator
-        app, then enter the code it shows.
+        {tr('This server requires administrators to use a second factor. Scan this with an authenticator app, then enter the code it shows.')}
       </p>
 
       {enrolment ? (
@@ -111,16 +109,16 @@ export default function EnrolTotpScreen({ onEnrolled }) {
           <div className="enrol-qr">
             <QRCodeSVG value={enrolment.otpauthUri} size={168} level="M" />
           </div>
-          <p className="auth-hint">Or enter this secret by hand:</p>
+          <p className="auth-hint">{tr('Or enter this secret by hand:')}</p>
           <code className="enrol-secret">{enrolment.secretBase32}</code>
 
           <form onSubmit={confirm}>
             <Field
               id="enrol-code"
-              label="Code from your app"
+              label={tr('Code from your app')}
               error={
                 touched && code.trim() && code.trim().length !== 6
-                  ? 'The code is six digits.'
+                  ? tr('The code is six digits.')
                   : ''
               }
             >
@@ -141,7 +139,7 @@ export default function EnrolTotpScreen({ onEnrolled }) {
             {error && <p className="auth-error" role="alert">{error}</p>}
             <button type="submit" className="auth-submit" disabled={busy || code.trim().length !== 6}>
               {busy ? <Loader2 size={14} className="auth-spin" /> : <Shield size={14} />}
-              Verify and enable
+              {tr('Verify and enable')}
             </button>
           </form>
         </>
@@ -149,14 +147,11 @@ export default function EnrolTotpScreen({ onEnrolled }) {
         <>
           <p className="auth-error" role="alert">{error}</p>
           <div className="auth-notice">
-            <strong>If this says the server cannot store secrets,</strong> it has no{' '}
-            <code>AGRO_SECRET_KEY</code> set. Two-factor secrets are encrypted at rest, and the
-            server refuses to store them in the clear rather than pretending to protect them.
-            Set one in the service environment and restart.
+            {rich('<b>If this says the server cannot store secrets,</b> it has no <code>AGRO_SECRET_KEY</code> set. Two-factor secrets are encrypted at rest, and the server refuses to store them in the clear rather than pretending to protect them. Set one in the service environment and restart.')}
           </div>
         </>
       ) : (
-        <p className="auth-lede"><Loader2 size={14} className="auth-spin" /> Preparing…</p>
+        <p className="auth-lede"><Loader2 size={14} className="auth-spin" /> {tr('Preparing…')}</p>
       )}
 
       <button
@@ -164,7 +159,7 @@ export default function EnrolTotpScreen({ onEnrolled }) {
         className="auth-secondary"
         onClick={() => { setToken(''); window.location.reload(); }}
       >
-        Sign out instead
+        {tr('Sign out instead')}
       </button>
     </Shell>
   );

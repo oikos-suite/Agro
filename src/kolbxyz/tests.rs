@@ -12,6 +12,7 @@ use std::sync::Arc;
 
 mod fake;
 mod friends;
+mod language;
 mod linking;
 mod newcomers;
 mod proving;

@@ -1,4 +1,5 @@
 import { formatHours, hoursOnLocalClock } from './format.js';
+import { day, tr } from '../../language/tr.js';
 
 /**
  * When the listening happens: eight weeks as a grid of days, and the hours of a day as bars. Two
@@ -8,11 +9,11 @@ export default function StatsCharts({ heatmap, byHour }) {
   return (
     <div className="stats-charts">
       <div className="card">
-        <div className="card-title">Eight weeks</div>
+        <div className="card-title">{tr('Eight weeks')}</div>
         <Heatmap days={heatmap} />
       </div>
       <div className="card">
-        <div className="card-title">Through the day</div>
+        <div className="card-title">{tr('Through the day')}</div>
         <HourBars byHour={byHour} />
       </div>
     </div>
@@ -32,7 +33,7 @@ function Heatmap({ days }) {
           <span
             key={index}
             className={`heat heat-${level(value)} ${index === days.length - 1 ? 'heat-today' : ''}`}
-            title={`${date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${formatHours(value)}`}
+            title={`${day(date, { weekday: 'short', month: 'short', day: 'numeric' })} · ${formatHours(value)}`}
           />
         );
       })}

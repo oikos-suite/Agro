@@ -1,5 +1,7 @@
 /** Calls and helpers for first-run setup. The server side is `login::bootstrap` and `setup_status`. */
 
+import { tr } from './language/tr.js';
+
 /** Whether this server is still waiting for its first administrator. A failed call says no. */
 export async function setupStatus() {
   try {
@@ -36,7 +38,7 @@ export async function bootstrapAdmin(setupToken, username) {
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok || !body.passphrase) {
-    throw new Error(body.error || 'The administrator could not be created');
+    throw new Error(tr(body.error || 'The administrator could not be created'));
   }
   return { username: body.username, passphrase: body.passphrase };
 }

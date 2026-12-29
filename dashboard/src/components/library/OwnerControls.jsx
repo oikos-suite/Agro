@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { said, tr } from '../../language/tr.js';
 
 const VISIBILITY = [
-  { value: 'PRIVATE', label: 'Private' },
-  { value: 'FRIENDS', label: 'Friends' },
-  { value: 'PUBLIC', label: 'Public' }
+  { value: 'PRIVATE', label: said('Private') },
+  { value: 'FRIENDS', label: said('Friends') },
+  { value: 'PUBLIC', label: said('Public') }
 ];
 
 /** Edit access a visibility allows, mirroring `EditAccess::clamped_to` on the server. */
@@ -14,9 +15,9 @@ const ALLOWED = {
 };
 
 const COLLABORATION = [
-  { value: 'OFF', label: 'Only me' },
-  { value: 'FRIENDS', label: 'Friends can edit' },
-  { value: 'PUBLIC', label: 'Friends edit, anyone adds' }
+  { value: 'OFF', label: said('Only me') },
+  { value: 'FRIENDS', label: said('Friends can edit') },
+  { value: 'PUBLIC', label: said('Friends edit, anyone adds') }
 ];
 
 /** Who can open the playlist and who can change it. The owner's alone. */
@@ -25,21 +26,21 @@ export function SharingSelects({ playlist, onVisibility, onEditAccess, disabled 
     <>
       <select
         className="detail-select"
-        aria-label="Who can open it"
+        aria-label={tr('Who can open it')}
         value={playlist.visibility}
         disabled={disabled}
         onChange={(event) => onVisibility(event.target.value)}
       >
         {VISIBILITY.map((option) => (
-          <option key={option.value} value={option.value}>{option.label}</option>
+          <option key={option.value} value={option.value}>{tr(option.label)}</option>
         ))}
       </select>
       <select
         className="detail-select"
-        aria-label="Who can edit it"
+        aria-label={tr('Who can edit it')}
         value={playlist.editAccess}
         disabled={disabled}
-        title={playlist.visibility === 'PRIVATE' ? 'Share it first to let others edit' : undefined}
+        title={playlist.visibility === 'PRIVATE' ? tr('Share it first to let others edit') : undefined}
         onChange={(event) => onEditAccess(event.target.value)}
       >
         {COLLABORATION.map((option) => (
@@ -48,7 +49,7 @@ export function SharingSelects({ playlist, onVisibility, onEditAccess, disabled 
             value={option.value}
             disabled={!ALLOWED[playlist.visibility].includes(option.value)}
           >
-            {option.label}
+            {tr(option.label)}
           </option>
         ))}
       </select>
@@ -69,19 +70,19 @@ export function DetailsForm({ playlist, onSave, onCancel }) {
         if (title.trim()) onSave(title.trim(), description.trim());
       }}
     >
-      <strong>Name &amp; details</strong>
-      <input value={title} maxLength={255} onChange={(event) => setTitle(event.target.value)} aria-label="Name" />
+      <strong>{tr('Name & details')}</strong>
+      <input value={title} maxLength={255} onChange={(event) => setTitle(event.target.value)} aria-label={tr('Name')} />
       <textarea
         rows={3}
         value={description}
         maxLength={1024}
-        placeholder="Add an optional description"
+        placeholder={tr('Add an optional description')}
         onChange={(event) => setDescription(event.target.value)}
-        aria-label="Description"
+        aria-label={tr('Description')}
       />
       <div className="lib-section-actions">
-        <button type="submit" className="pill-btn primary" disabled={!title.trim()}>Save</button>
-        <button type="button" className="pill-btn" onClick={onCancel}>Cancel</button>
+        <button type="submit" className="pill-btn primary" disabled={!title.trim()}>{tr('Save')}</button>
+        <button type="button" className="pill-btn" onClick={onCancel}>{tr('Cancel')}</button>
       </div>
     </form>
   );

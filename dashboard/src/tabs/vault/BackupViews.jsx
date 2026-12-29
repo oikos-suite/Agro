@@ -2,6 +2,7 @@ import { Download, KeyRound, Lock, Smartphone, Trash2 } from 'lucide-react';
 import { formatBytes } from '../../api.js';
 import Disc from '../../expressive/Disc.jsx';
 import { ago, sectionMeta } from './sections.js';
+import { number, tr } from '../../language/tr.js';
 
 /** The newest backup, large: when, from where, and what is inside, as icons with counts. */
 export function BackupHero({ backup, busy, onDownload, onDelete }) {
@@ -12,20 +13,20 @@ export function BackupHero({ backup, busy, onDownload, onDelete }) {
           <Lock size={30} />
         </Disc>
         <div className="backup-hero-text">
-          <span className="stats-overline">Latest backup</span>
+          <span className="stats-overline">{tr('Latest backup')}</span>
           <span className="backup-hero-when">{ago(backup.createdAt)}</span>
           <span className="backup-hero-meta">
             <Smartphone size={14} />
             {backup.deviceName || backup.deviceId}
-            {backup.appVersion && <> · Wanda {backup.appVersion}</>}
+            {backup.appVersion && <> {tr('· Wanda {0}', backup.appVersion)}</>}
             {' · '}{formatBytes(backup.sealedBytes)}
           </span>
         </div>
         <div className="backup-actions">
           <button className="btn btn-primary" disabled={busy} onClick={() => onDownload(backup)}>
-            <Download size={15} />Download
+            <Download size={15} />{tr('Download')}
           </button>
-          <button className="icon-btn danger" disabled={busy} onClick={() => onDelete(backup)} aria-label="Delete">
+          <button className="icon-btn danger" disabled={busy} onClick={() => onDelete(backup)} aria-label={tr('Delete')}>
             <Trash2 size={16} />
           </button>
         </div>
@@ -37,7 +38,7 @@ export function BackupHero({ backup, busy, onDownload, onDelete }) {
           return (
             <div key={section.name} className={`backup-section ${section.name === 'ACCOUNTS' ? 'is-sensitive' : ''}`}>
               <Icon size={20} />
-              <span className="backup-section-count">{section.count.toLocaleString()}</span>
+              <span className="backup-section-count">{number(section.count)}</span>
               <span className="backup-section-label">{label}</span>
             </div>
           );
@@ -46,7 +47,7 @@ export function BackupHero({ backup, busy, onDownload, onDelete }) {
 
       {backup.includesAccounts && (
         <p className="backup-note">
-          <KeyRound size={14} /> Holds sign-ins, sealed like the rest. Your passphrase is what keeps them safe.
+          <KeyRound size={14} /> {tr('Holds sign-ins, sealed like the rest. Your passphrase is what keeps them safe.')}
         </p>
       )}
     </div>
@@ -58,15 +59,15 @@ export function BackupSlots({ used, limits }) {
   const slots = limits?.keepPerAccount ?? used;
   return (
     <div className="card backup-slots">
-      <div className="backup-pips" aria-label={`${used} of ${slots} kept`}>
+      <div className="backup-pips" aria-label={tr('{0} of {1} kept', used, slots)}>
         {Array.from({ length: slots }, (_, index) => (
           <Disc key={index} size={34} className={index < used ? 'pip-on' : 'pip-off'} />
         ))}
       </div>
-      <span className="backup-slots-label">{used} of {slots} kept</span>
+      <span className="backup-slots-label">{tr('{0} of {1} kept', used, slots)}</span>
       <span className="backup-slots-sub">
-        <Lock size={13} /> Sealed on your phone. This server can't open them.
-        {limits && <> Up to {formatBytes(limits.maxSealedBytes)} each.</>}
+        <Lock size={13} /> {tr('Sealed on your phone. This server can’t open them.')}
+        {limits && <> {tr('Up to {0} each.', formatBytes(limits.maxSealedBytes))}</>}
       </span>
     </div>
   );
@@ -87,10 +88,10 @@ export function BackupRow({ backup, busy, onDownload, onDelete }) {
           return <Icon key={section.name} size={15} aria-label={label} />;
         })}
       </span>
-      <button className="icon-btn" disabled={busy} onClick={() => onDownload(backup)} aria-label="Download">
+      <button className="icon-btn" disabled={busy} onClick={() => onDownload(backup)} aria-label={tr('Download')}>
         <Download size={16} />
       </button>
-      <button className="icon-btn danger" disabled={busy} onClick={() => onDelete(backup)} aria-label="Delete">
+      <button className="icon-btn danger" disabled={busy} onClick={() => onDelete(backup)} aria-label={tr('Delete')}>
         <Trash2 size={16} />
       </button>
     </li>

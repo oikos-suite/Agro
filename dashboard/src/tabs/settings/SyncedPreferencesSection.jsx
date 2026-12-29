@@ -1,5 +1,6 @@
 import React from 'react';
 import { Save, Check, Lock } from 'lucide-react';
+import { rich, tr } from '../../language/tr.js';
 
 /**
  * The settings that sync between clients — the ones this server can actually read.
@@ -22,40 +23,44 @@ export default function SyncedPreferencesSection({
     <form onSubmit={onSave} className="card">
       <div className="card-header">
         <div>
-          <div className="card-title">Synced to your apps</div>
-          <div className="card-subtitle">Set once here, picked up by Wanda and Wander.</div>
+          <div className="card-title">{tr('Synced to your apps')}</div>
+          <div className="card-subtitle">{tr('Set once here, picked up by Wanda and Wander.')}</div>
         </div>
         <button type="submit" className="btn btn-primary">
           {saved ? <Check size={13} /> : <Save size={13} />}
-          <span>{saved ? 'Synced' : 'Save'}</span>
+          <span>{saved ? tr('Synced') : tr('Save')}</span>
         </button>
       </div>
 
       <div className="sealed-note">
         <Lock size={13} />
         <div>
-          <strong>Music server, username and lyrics endpoint are sealed{synced.hasServerUrl ? ' and set' : ''}.</strong>{' '}
-          This server can't read them; change them in Wanda or Wander.
+          <strong>
+            {synced.hasServerUrl
+              ? tr('Music server, username and lyrics endpoint are sealed and set.')
+              : tr('Music server, username and lyrics endpoint are sealed.')}
+          </strong>{' '}
+          {tr('This server can’t read them; change them in Wanda or Wander.')}
         </div>
       </div>
 
       <div className="settings-grid">
         <div>
-          <label className="form-label" htmlFor="stream-format">Streaming Audio Quality</label>
+          <label className="form-label" htmlFor="stream-format">{tr('Streaming Audio Quality')}</label>
           <select
             id="stream-format"
             className="form-input"
             value={synced.streamFormat}
             onChange={(e) => onSyncedChange({ ...synced, streamFormat: e.target.value })}
           >
-            <option value="FLAC">FLAC (Lossless Master)</option>
-            <option value="OPUS">Opus (High Efficiency)</option>
-            <option value="MP3">MP3 320k (Universal)</option>
+            <option value="FLAC">{tr('FLAC (Lossless Master)')}</option>
+            <option value="OPUS">{tr('Opus (High Efficiency)')}</option>
+            <option value="MP3">{tr('MP3 320k (Universal)')}</option>
           </select>
         </div>
 
         <div>
-          <label className="form-label" htmlFor="share-domain">Share Link Domain</label>
+          <label className="form-label" htmlFor="share-domain">{tr('Share Link Domain')}</label>
           <input
             id="share-domain"
             type="text"
@@ -68,7 +73,7 @@ export default function SyncedPreferencesSection({
 
         <div className="settings-grid-wide">
           <label className="form-label" htmlFor="share-hosts">
-            Share Forwarding Allowlist
+            {tr('Share Forwarding Allowlist')}
           </label>
           <input
             id="share-hosts"
@@ -79,8 +84,7 @@ export default function SyncedPreferencesSection({
             onChange={(e) => onSyncedChange({ ...synced, shareHosts: e.target.value })}
           />
           <p className="form-hint">
-            The only hosts <code>/listen</code> will forward to. Without an entry here that route
-            would be an open redirect wearing your own domain.
+            {rich('The only hosts <code>/listen</code> will forward to. Without an entry here that route would be an open redirect wearing your own domain.')}
           </p>
         </div>
       </div>
@@ -92,7 +96,7 @@ export default function SyncedPreferencesSection({
             checked={!!synced.shareEnabled}
             onChange={(e) => onSyncedChange({ ...synced, shareEnabled: e.target.checked })}
           />
-          <span>Rewrite share links onto your own domain</span>
+          <span>{tr('Rewrite share links onto your own domain')}</span>
         </label>
         <label className="switch-row">
           <input
@@ -100,7 +104,7 @@ export default function SyncedPreferencesSection({
             checked={!!synced.lyricsFetchOnline}
             onChange={(e) => onSyncedChange({ ...synced, lyricsFetchOnline: e.target.checked })}
           />
-          <span>Fetch synced lyrics online</span>
+          <span>{tr('Fetch synced lyrics online')}</span>
         </label>
       </div>
     </form>

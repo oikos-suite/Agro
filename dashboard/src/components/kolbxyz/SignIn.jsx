@@ -1,6 +1,7 @@
 import { KeyRound } from 'lucide-react';
 import { AuthShell } from '../../AuthScreen.jsx';
 import { startAddress } from '../../kolbxyz.js';
+import { tr } from '../../language/tr.js';
 
 /**
  * The sign-in page of a server that hands signing in over to the kolbxyz account.
@@ -10,15 +11,15 @@ import { startAddress } from '../../kolbxyz.js';
  */
 export default function SignIn({ sso, error }) {
   return (
-    <AuthShell subtitle="Sign in to continue">
+    <AuthShell subtitle={tr('Sign in to continue')}>
       {error && <p className="auth-error" role="alert">{error}</p>}
       <a className="auth-submit auth-sso" href={startAddress()}>
-        <KeyRound size={17} aria-hidden="true" /> Sign in with kolbxyz
+        <KeyRound size={17} aria-hidden="true" /> {tr('Sign in with kolbxyz')}
       </a>
-      <p className="link-aside">No kolbxyz account yet? The same button makes one.</p>
+      <p className="link-aside">{tr('No kolbxyz account yet? The same button makes one.')}</p>
       {sso.enabled && (
         <a className="auth-secondary auth-sso link-other" href="/api/v1/oidc/start">
-          Continue with {sso.displayName}
+          {tr('Continue with {0}', sso.displayName)}
         </a>
       )}
     </AuthShell>

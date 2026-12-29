@@ -143,3 +143,24 @@ pub(super) async fn person(
     let user = world.people[&id].as_user(&id);
     Json(json!({"user": user, "friends": world.between.lists(&id)})).into_response()
 }
+
+/// What the languages of the real one are, as far as Agro is concerned.
+const LANGUAGES: [&str; 2] = ["en", "fr"];
+
+pub(super) async fn speak(
+    State(account): State<FakeAccount>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    Json(body): Json<Value>,
+) -> Response {
+    let refusal = turned_away(&account.world.lock_recover(), &headers, true);
+    if let Some(refusal) = refusal {
+        return refusal;
+    }
+    let language = body["language"].as_str().unwrap();
+    if !LANGUAGES.contains(&language) {
+        return no(StatusCode::BAD_REQUEST, "bad_request");
+    }
+    account.speaks(&id, language);
+    Json(json!({"language": language})).into_response()
+}

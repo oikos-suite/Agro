@@ -3,8 +3,9 @@ import Avatar from '../../Avatar.jsx';
 import { usePerson } from '../../friends/people.js';
 import PersonName from '../../friends/PersonName.jsx';
 import Disc from '../../expressive/Disc.jsx';
-import { periodNoun } from './query.js';
+import { anthemOf } from './query.js';
 import { splitTitle } from '../stats/format.js';
+import { many, tr } from '../../language/tr.js';
 
 /**
  * The circle's period in one page: who is in it, the song it was about, who heard the hits first,
@@ -14,7 +15,7 @@ export default function CircleRecap({ recap, loaded }) {
   // A recap with nothing in it is one line, not three empty cards.
   const empty = !recap || (!recap.anthem && !recap.topTracks.length && !recap.topArtists.length && !recap.matrix.length);
   if (empty) {
-    return <div className="empty-hint">{loaded ? 'Nothing to recap yet.' : 'Loading…'}</div>;
+    return <div className="empty-hint">{loaded ? tr('Nothing to recap yet.') : tr('Loading…')}</div>;
   }
 
   return (
@@ -22,7 +23,7 @@ export default function CircleRecap({ recap, loaded }) {
       <div className="circle-top">
         {recap.anthem && (
           <div className="card circle-anthem">
-            <span className="stats-overline">Anthem of the {periodNoun(recap.period)}</span>
+            <span className="stats-overline">{anthemOf(recap.period)}</span>
             <div className="stats-top-song">
               <Disc size={72}><Music2 size={30} /></Disc>
               <div className="stats-top-song-text">
@@ -35,7 +36,7 @@ export default function CircleRecap({ recap, loaded }) {
               {recap.members.map(member => (
                 <Member key={member} username={member} />
               ))}
-              <span className="circle-count">{recap.members.length} in the circle</span>
+              <span className="circle-count">{many(recap.members.length, '{0} in the circle', '{0} in the circle')}</span>
             </div>
           </div>
         )}
@@ -44,21 +45,21 @@ export default function CircleRecap({ recap, loaded }) {
           <div className="card circle-trend">
             <Avatar username={recap.trendsetter.username} size={76} listening />
             <span className="stats-top-song-text">
-              <span className="stats-overline">Trendsetter</span>
+              <span className="stats-overline">{tr('Trendsetter')}</span>
               <span className="stats-top-title"><PersonName username={recap.trendsetter.username} at /></span>
-              <span className="stats-top-artist">First on {recap.trendsetter.firsts} of the top songs</span>
+              <span className="stats-top-artist">{many(recap.trendsetter.firsts, 'First on {0} of the top songs', 'First on {0} of the top songs')}</span>
             </span>
           </div>
         )}
       </div>
 
       <div className="circle-lists">
-        <RankCard title="Songs" icon={Music2} entries={recap.topTracks} />
-        <RankCard title="Artists" icon={Mic2} entries={recap.topArtists} />
+        <RankCard title={tr('Songs')} icon={Music2} entries={recap.topTracks} />
+        <RankCard title={tr('Artists')} icon={Mic2} entries={recap.topArtists} />
         <div className="card">
-          <div className="card-title"><Users size={18} />Taste match</div>
+          <div className="card-title"><Users size={18} />{tr('Taste match')}</div>
           {recap.matrix.length === 0 ? (
-            <div className="empty-hint">Nobody to compare yet.</div>
+            <div className="empty-hint">{tr('Nobody to compare yet.')}</div>
           ) : (
             <ul className="match-list">
               {recap.matrix.map(entry => (
@@ -94,7 +95,7 @@ function RankCard({ title, icon: Icon, entries }) {
     <div className="card">
       <div className="card-title"><Icon size={18} />{title}</div>
       {entries.length === 0 ? (
-        <div className="empty-hint">Nothing yet.</div>
+        <div className="empty-hint">{tr('Nothing yet.')}</div>
       ) : (
         <ol className="rank-list">
           {entries.slice(0, 5).map((entry, index) => {

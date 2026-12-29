@@ -5,6 +5,7 @@ import SecuritySection from './settings/SecuritySection.jsx';
 import SyncedPreferencesSection from './settings/SyncedPreferencesSection.jsx';
 import DataRetentionSection from './settings/DataRetentionSection.jsx';
 import { askYes, tell } from '../dialogs.js';
+import { many, tr } from '../language/tr.js';
 
 const PROFILE_SETTINGS_QUERY = `query AccountSettings($username: String!) {
   profile(username: $username) {
@@ -114,7 +115,7 @@ export default function AccountSettingsTab({ username, signIn, onUnauthorized })
       setTimeout(() => setProfileSaved(false), 2500);
     } catch (err) {
       if (err.unauthorized) onUnauthorized?.();
-      else void tell('That did not work', { text: err.message });
+      else void tell(tr('That did not work'), { text: err.message });
     }
   };
 
@@ -135,12 +136,12 @@ export default function AccountSettingsTab({ username, signIn, onUnauthorized })
         }
       });
       const body = await res.json();
-      if (body?.errors?.length) throw new Error(body.errors[0].message);
+      if (body?.errors?.length) throw new Error(tr(body.errors[0].message));
       setSyncedSaved(true);
       setTimeout(() => setSyncedSaved(false), 2500);
     } catch (err) {
       if (err.unauthorized) onUnauthorized?.();
-      else void tell('That did not work', { text: err.message });
+      else void tell(tr('That did not work'), { text: err.message });
     }
   };
 
@@ -162,7 +163,7 @@ export default function AccountSettingsTab({ username, signIn, onUnauthorized })
       setTotpNotice('');
       const res = await gql(CONFIRM_TOTP, { code: totpCode.trim() });
       const body = await res.json();
-      if (body?.errors?.length) throw new Error(body.errors[0].message);
+      if (body?.errors?.length) throw new Error(tr(body.errors[0].message));
       const result = body?.data?.confirmTotp;
       setHasTotp(true);
       setTotpEnrolment(null);
@@ -171,8 +172,10 @@ export default function AccountSettingsTab({ username, signIn, onUnauthorized })
       const signedOut = result?.devicesSignedOut ?? 0;
       setTotpNotice(
         signedOut > 0
-          ? `Two-factor authentication is on. ${signedOut} other ${signedOut === 1 ? 'device was' : 'devices were'} signed out — sign them in again to reconnect.`
-          : 'Two-factor authentication is on.'
+          ? many(signedOut,
+            'Two-factor authentication is on. {0} other device was signed out — sign it in again to reconnect.',
+            'Two-factor authentication is on. {0} other devices were signed out — sign them in again to reconnect.')
+          : tr('Two-factor authentication is on.')
       );
     } catch (err) {
       setTotpNotice(err.message);
@@ -181,19 +184,19 @@ export default function AccountSettingsTab({ username, signIn, onUnauthorized })
 
   const handleDisableTotp = async () => {
     if (!disableCode.trim()) {
-      setTotpNotice('Enter a current code (or a recovery code) to turn this off.');
+      setTotpNotice(tr('Enter a current code (or a recovery code) to turn this off.'));
       return;
     }
-    if (!(await askYes('Turn off two-factor sign-in?', { text: 'Your passphrase alone will be enough to sign in.', action: 'Turn it off' }))) return;
+    if (!(await askYes(tr('Turn off two-factor sign-in?'), { text: tr('Your passphrase alone will be enough to sign in.'), action: tr('Turn it off') }))) return;
     try {
       const res = await gql(DISABLE_TOTP, { code: disableCode.trim() });
       const body = await res.json();
-      if (body?.errors?.length) throw new Error(body.errors[0].message);
+      if (body?.errors?.length) throw new Error(tr(body.errors[0].message));
       setHasTotp(false);
       setTotpEnrolment(null);
       setRecoveryCodes(null);
       setDisableCode('');
-      setTotpNotice('Two-factor authentication is off.');
+      setTotpNotice(tr('Two-factor authentication is off.'));
     } catch (err) {
       if (err.unauthorized) onUnauthorized?.();
       else setTotpNotice(err.message);
@@ -202,16 +205,16 @@ export default function AccountSettingsTab({ username, signIn, onUnauthorized })
 
   const handleRegenerateRecovery = async () => {
     if (!disableCode.trim()) {
-      setTotpNotice('Enter a current code to issue a new set.');
+      setTotpNotice(tr('Enter a current code to issue a new set.'));
       return;
     }
     try {
       const res = await gql(REGENERATE_RECOVERY, { code: disableCode.trim() });
       const body = await res.json();
-      if (body?.errors?.length) throw new Error(body.errors[0].message);
+      if (body?.errors?.length) throw new Error(tr(body.errors[0].message));
       setRecoveryCodes(body?.data?.regenerateRecoveryCodes ?? []);
       setDisableCode('');
-      setTotpNotice('New recovery codes issued. The previous set no longer works.');
+      setTotpNotice(tr('New recovery codes issued. The previous set no longer works.'));
     } catch (err) {
       if (err.unauthorized) onUnauthorized?.();
       else setTotpNotice(err.message);
@@ -220,21 +223,20 @@ export default function AccountSettingsTab({ username, signIn, onUnauthorized })
 
   const handlePurgeScrobbles = async () => {
     const yr = purgeYear ? parseInt(purgeYear, 10) : null;
-    const desc = yr ? `year ${yr}` : 'ALL-TIME history';
-    const sure = await askYes('Delete listening history?', {
-      text: `${yr ? `All of ${yr}` : 'Your whole history, every year of it,'} is deleted for good.`,
-      action: 'Delete it'
+    const sure = await askYes(tr('Delete listening history?'), {
+      text: yr ? tr('All of {0} is deleted for good.', yr) : tr('Your whole history, every year of it, is deleted for good.'),
+      action: tr('Delete it')
     });
     if (!sure) return;
     try {
       const res = await gql(PURGE_SCROBBLES, { userId: username, year: yr });
       const body = await res.json();
-      if (body?.errors?.length) throw new Error(body.errors[0].message);
+      if (body?.errors?.length) throw new Error(tr(body.errors[0].message));
       const count = body?.data?.purgeScrobbles?.purgedCount ?? 0;
-      setPurgeNotice(`Successfully purged ${count} scrobbles for ${desc}.`);
+      setPurgeNotice(many(count, '{0} play deleted.', '{0} plays deleted.'));
     } catch (err) {
       if (err.unauthorized) onUnauthorized?.();
-      else void tell('That did not work', { text: err.message });
+      else void tell(tr('That did not work'), { text: err.message });
     }
   };
 

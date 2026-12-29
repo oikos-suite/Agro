@@ -143,9 +143,9 @@ pub(super) fn insert_link(
     let now = chrono::Utc::now();
     conn.execute(
         "INSERT INTO kolbxyz_links
-             (user_id, subject, name, picture, animal, coat, planet, colour,
+             (user_id, subject, name, picture, animal, coat, planet, colour, language,
               linked_at, standing_since, asked_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, 0)",
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 0)",
         params![
             user_id,
             person.id,
@@ -155,6 +155,7 @@ pub(super) fn insert_link(
             person.look.coat,
             person.look.planet,
             person.look.colour,
+            person.language,
             now.to_rfc3339(),
             now.timestamp(),
         ],

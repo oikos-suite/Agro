@@ -3,6 +3,7 @@ import { AlertTriangle } from 'lucide-react';
 import { gql, getToken } from '../api.js';
 import { BackupHero, BackupRow, BackupSlots } from './vault/BackupViews.jsx';
 import { askYes } from '../dialogs.js';
+import { rich, tr } from '../language/tr.js';
 
 /**
  * The account's cloud backups, as far as this server can see them.
@@ -36,8 +37,8 @@ export default function BackupsTab({ onUnauthorized }) {
       if (error) {
         setNotice(
           error.extensions?.code === 'FEATURE_DISABLED'
-            ? 'Cloud backups are switched off on this server.'
-            : error.message
+            ? tr('Cloud backups are switched off on this server.')
+            : tr(error.message)
         );
         setBackups([]);
         return;
@@ -64,7 +65,7 @@ export default function BackupsTab({ onUnauthorized }) {
         headers: { Authorization: `Bearer ${getToken()}` }
       });
       if (res.status === 401) return onUnauthorized?.();
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error(tr('HTTP {0}', res.status));
       const url = URL.createObjectURL(await res.blob());
       const link = document.createElement('a');
       link.href = url;
@@ -72,24 +73,24 @@ export default function BackupsTab({ onUnauthorized }) {
       link.click();
       URL.revokeObjectURL(url);
     } catch {
-      setNotice('Could not download that backup.');
+      setNotice(tr('Could not download that backup.'));
     } finally {
       setBusy(null);
     }
   }
 
   async function remove(backup) {
-    if (!(await askYes('Delete this backup?', { text: 'It cannot be recovered.', action: 'Delete' }))) return;
+    if (!(await askYes(tr('Delete this backup?'), { text: tr('It cannot be recovered.'), action: tr('Delete') }))) return;
     setBusy(backup.id);
     setNotice('');
     try {
       const res = await gql(DELETE_MUTATION, { id: backup.id });
       const body = await res.json();
-      if (body?.errors?.length) setNotice(body.errors[0].message);
+      if (body?.errors?.length) setNotice(tr(body.errors[0].message));
       else setBackups(current => current.filter(item => item.id !== backup.id));
     } catch (error) {
       if (error.unauthorized) onUnauthorized?.();
-      else setNotice('Could not reach the server.');
+      else setNotice(tr('Could not reach the server.'));
     } finally {
       setBusy(null);
     }
@@ -105,7 +106,7 @@ export default function BackupsTab({ onUnauthorized }) {
 
       {backups && !latest && !notice && (
         <div className="empty-hint">
-          No backups yet. In Wanda: <strong>Settings → Backup → Back up to Agro</strong>.
+          {rich('No backups yet. In Wanda: <b>Settings → Backup → Back up to Agro</b>.')}
         </div>
       )}
 
@@ -118,7 +119,7 @@ export default function BackupsTab({ onUnauthorized }) {
 
       {older.length > 0 && (
         <div className="card">
-          <div className="card-title">Earlier</div>
+          <div className="card-title">{tr('Earlier')}</div>
           <ol className="backup-rows">
             {older.map(b => (
               <BackupRow key={b.id} backup={b} busy={busy === b.id} onDownload={download} onDelete={remove} />

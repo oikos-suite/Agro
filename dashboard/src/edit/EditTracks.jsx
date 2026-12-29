@@ -1,11 +1,12 @@
 import { formatClock } from '../components/library/format.js';
+import { said, tr } from '../language/tr.js';
 
-const LABELS = { trackNo: 'track number', title: 'title', artist: 'artist' };
+const LABELS = { trackNo: said('track number'), title: said('title'), artist: said('artist') };
 
 /** "Was …" under an edited row: what the file says now, so an edit never hides what it replaces. */
 function was(rowEdits) {
   return rowEdits
-    .map((e) => (e.before ? `${LABELS[e.field]} “${e.before}”` : `no ${LABELS[e.field]}`))
+    .map((e) => (e.before ? tr('{0} “{1}”', tr(LABELS[e.field]), e.before) : tr('no {0}', tr(LABELS[e.field]))))
     .join(', ');
 }
 
@@ -21,8 +22,8 @@ export default function EditTracks({ listing, draft, edits, onField }) {
       <thead>
         <tr>
           <th className="track-num">#</th>
-          <th>Title</th>
-          <th className="track-duration">Time</th>
+          <th>{tr('Title')}</th>
+          <th className="track-duration">{tr('Time')}</th>
         </tr>
       </thead>
       <tbody>
@@ -32,21 +33,21 @@ export default function EditTracks({ listing, draft, edits, onField }) {
           return (
             <tr key={track.path} className={rowEdits.length ? 'ed-changed' : ''}>
               <td className="track-num">
-                <input className="ed-field ed-num" aria-label="Track number" inputMode="numeric"
+                <input className="ed-field ed-num" aria-label={tr('Track number')} inputMode="numeric"
                   value={track.fields.trackNo} onChange={set('trackNo')} />
               </td>
               <td>
                 <div className="track-title">
-                  <input className="ed-field" aria-label="Title" placeholder="No title" value={track.fields.title}
+                  <input className="ed-field" aria-label={tr('Title')} placeholder={tr('No title')} value={track.fields.title}
                     onChange={set('title')} />
                 </div>
                 <div className="track-artist">
-                  <input className="ed-field" aria-label="Artist" placeholder="No artist" value={track.fields.artist}
+                  <input className="ed-field" aria-label={tr('Artist')} placeholder={tr('No artist')} value={track.fields.artist}
                     onChange={set('artist')} />
                 </div>
                 {rowEdits.length > 0 && (
                   <span className="ed-was">
-                    Was {was(rowEdits)}
+                    {tr('Was {0}', was(rowEdits))}
                   </span>
                 )}
                 <span className="ed-file">{track.path.split('/').pop()}</span>

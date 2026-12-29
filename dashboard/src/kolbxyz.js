@@ -7,6 +7,7 @@
  */
 import { leaveFor, opensWanda } from './leave.js';
 import { changeSession, deviceLabel, TotpRequiredError } from './signIn.js';
+import { language, said, tr } from './language/tr.js';
 
 const API = '/api/v1/kolbxyz';
 /** Where to come back to after proving who one is. */
@@ -17,25 +18,25 @@ const PAGE = /^#\/[\w\-./%~!*'()]{0,512}$/;
 const BRINGING_KEY = 'agro.bringing';
 
 const WORDS = {
-  off: 'This server does not sign in with kolbxyz.',
-  too_many: 'Too many tries. Wait a minute, then try again.',
-  start_again: 'That sign-in took too long or was already used. Start again.',
-  cancelled: 'You stopped before the end, so nothing changed.',
-  suspended: 'Your kolbxyz account is suspended, so it cannot sign you in here.',
-  away: 'The kolbxyz account did not answer. Try again in a moment.',
-  not_active: 'An administrator of this server has to let you in, or back in.',
-  not_proved: 'That needs your passkey, used just now. A recovery code is not enough.',
-  other_person: 'That was another kolbxyz account than the one you use here.',
-  closed: 'This server is not taking anyone new.',
-  already_linked: 'Either you already have your things here, or these belong to another kolbxyz account.',
-  broken: 'Something went wrong on this server. Try again.',
-  LINK_FIRST: 'This server uses kolbxyz accounts now. Sign in below, then bring over what you have here.',
-  NOT_ACTIVE: 'An administrator of this server has to let you in, or back in.'
+  off: said('This server does not sign in with kolbxyz.'),
+  too_many: said('Too many tries. Wait a minute, then try again.'),
+  start_again: said('That sign-in took too long or was already used. Start again.'),
+  cancelled: said('You stopped before the end, so nothing changed.'),
+  suspended: said('Your kolbxyz account is suspended, so it cannot sign you in here.'),
+  away: said('The kolbxyz account did not answer. Try again in a moment.'),
+  not_active: said('An administrator of this server has to let you in, or back in.'),
+  not_proved: said('That needs your passkey, used just now. A recovery code is not enough.'),
+  other_person: said('That was another kolbxyz account than the one you use here.'),
+  closed: said('This server is not taking anyone new.'),
+  already_linked: said('Either you already have your things here, or these belong to another kolbxyz account.'),
+  broken: said('Something went wrong on this server. Try again.'),
+  LINK_FIRST: said('This server uses kolbxyz accounts now. Sign in below, then bring over what you have here.'),
+  NOT_ACTIVE: said('An administrator of this server has to let you in, or back in.')
 };
 
 /** What to tell somebody about a refusal, in this page's own words: codes can come in an address. */
 export function wordsFor(code) {
-  return Object.hasOwn(WORDS, code) ? WORDS[code] : WORDS.broken;
+  return tr(Object.hasOwn(WORDS, code) ? WORDS[code] : WORDS.broken);
 }
 
 export class Refused extends Error {
@@ -59,7 +60,7 @@ export async function kolbxyzConfig() {
 /** `address` when it is a page of this dashboard, and nothing when it is anything else. */
 const pageOnly = (address) => (PAGE.test(address) ? address : '');
 
-export const startAddress = () => `${API}/start?device=${encodeURIComponent(deviceLabel())}`;
+export const startAddress = () => `${API}/start?device=${encodeURIComponent(deviceLabel())}&lang=${language()}`;
 
 /**
  * Reads what a trip to the kolbxyz account left in the address, and clears it.
@@ -113,7 +114,7 @@ async function ask(path, body) {
   if (res.ok) return answer;
   if (answer.totpRequired) throw new TotpRequiredError(answer.error);
   // A wrong passphrase is answered as it is at `/api/v1/login`: in words, without a code.
-  if (answer.error && !Object.hasOwn(WORDS, answer.error)) throw new Error(answer.error);
+  if (answer.error && !Object.hasOwn(WORDS, answer.error)) throw new Error(tr(answer.error));
   throw new Refused(answer.error);
 }
 

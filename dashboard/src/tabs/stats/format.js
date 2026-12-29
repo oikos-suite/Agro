@@ -1,19 +1,22 @@
 /** Helpers shared by the Stats tab's pieces. */
+import { day, number, tr } from '../../language/tr.js';
 
-export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** The twelve months as this language writes them, `short` or `long`. */
+export const monthNames = (month) =>
+  Array.from({ length: 12 }, (_, i) => day(new Date(2000, i, 1), { month }));
 
 export function formatHours(seconds) {
-  if (!seconds) return '0m';
+  if (!seconds) return tr('{0}m', 0);
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.round((seconds % 3600) / 60);
-  return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+  return hours > 0 ? tr('{0}h {1}m', number(hours), minutes) : tr('{0}m', minutes);
 }
 
 /** Hours only, for a figure that has to stay short on a tile. */
 export function formatHoursShort(seconds) {
-  if (!seconds) return '0h';
+  if (!seconds) return tr('{0}h', 0);
   const hours = seconds / 3600;
-  return hours >= 10 ? `${Math.round(hours)}h` : `${hours.toFixed(1).replace(/\.0$/, '')}h`;
+  return tr('{0}h', number(hours, { maximumFractionDigits: hours >= 10 ? 0 : 1 }));
 }
 
 /** The server's names for a top album or track carry the artist as "Title — Artist". */

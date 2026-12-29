@@ -3,6 +3,7 @@ import { pictureOf } from '../../friends/look.js';
 import { usePerson } from '../../friends/people.js';
 import Disc from '../../expressive/Disc.jsx';
 import { formatHours, formatHoursShort, periodDays, splitTitle } from './format.js';
+import { many, number, tr } from '../../language/tr.js';
 
 /** How many hues styles/tokens.css has for a split: they stay apart for colour-blind eyes too. */
 const SERIES = 5;
@@ -22,8 +23,8 @@ export default function StatsSummary({ stats, period, deviceName, username }) {
     <div className="stats-summary">
       <div className="card stats-hero">
         <div className="stats-big">
-          <span className="stats-big-number">{stats.playsTotal.toLocaleString()}</span>
-          <span className="stats-big-label">songs played</span>
+          <span className="stats-big-number">{number(stats.playsTotal)}</span>
+          <span className="stats-big-label">{many(stats.playsTotal, 'song played', 'songs played')}</span>
         </div>
 
         {top && (
@@ -32,7 +33,7 @@ export default function StatsSummary({ stats, period, deviceName, username }) {
               <Music2 size={26} />
             </Disc>
             <div className="stats-top-song-text">
-              <span className="stats-overline">Top song</span>
+              <span className="stats-overline">{tr('Top song')}</span>
               <span className="stats-top-title">{top.title}</span>
               {top.artist && <span className="stats-top-artist">{top.artist}</span>}
             </div>
@@ -41,9 +42,9 @@ export default function StatsSummary({ stats, period, deviceName, username }) {
         )}
 
         <div className="stats-facts">
-          <span className="stats-fact"><Flame size={15} />{stats.streak} day streak</span>
-          <span className="stats-fact"><Clock size={15} />{formatHours(stats.secsToday)} today</span>
-          {stats.topGenres?.[0] && <span className="stats-fact"><Radio size={15} />Mostly {stats.topGenres[0].name}</span>}
+          <span className="stats-fact"><Flame size={15} />{many(stats.streak, '{0} day streak', '{0} day streak')}</span>
+          <span className="stats-fact"><Clock size={15} />{tr('{0} today', formatHours(stats.secsToday))}</span>
+          {stats.topGenres?.[0] && <span className="stats-fact"><Radio size={15} />{tr('Mostly {0}', stats.topGenres[0].name)}</span>}
         </div>
 
         {!deviceName && stats.byDevice.length > 0 && <DeviceSplit devices={stats.byDevice} />}
@@ -52,12 +53,12 @@ export default function StatsSummary({ stats, period, deviceName, username }) {
       <div className="stats-tiles">
         <div className="stats-tile stats-tile-time">
           <span className="stats-tile-value">{formatHoursShort(stats.secsTotal)}</span>
-          <span className="stats-tile-label">listened</span>
+          <span className="stats-tile-label">{tr('listened')}</span>
           {look && <img src={pictureOf(look, 'dance')} alt="" referrerPolicy="no-referrer" />}
         </div>
         <div className="stats-tile">
-          <span className="stats-tile-value">{perDay >= 10 ? Math.round(perDay) : perDay.toFixed(1)}</span>
-          <span className="stats-tile-label">plays a day</span>
+          <span className="stats-tile-value">{number(perDay, perDay >= 10 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
+          <span className="stats-tile-label">{tr('plays a day')}</span>
         </div>
       </div>
     </div>

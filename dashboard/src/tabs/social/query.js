@@ -1,3 +1,5 @@
+import { day, said, tr } from '../../language/tr.js';
+
 /** Everything the Social tab shows, in one round trip. */
 export const SOCIAL_DATA_QUERY = `query SocialData($days: Int, $limit: Int, $period: String) {
   friends {
@@ -22,18 +24,17 @@ export function formatWhen(value) {
   const then = new Date(value);
   if (Number.isNaN(then.getTime())) return value;
   const seconds = Math.max(0, (Date.now() - then.getTime()) / 1000);
-  if (seconds < 60) return 'just now';
-  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
-  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
-  if (seconds < 7 * 86400) return `${Math.floor(seconds / 86400)}d ago`;
-  return then.toLocaleDateString();
+  if (seconds < 60) return tr('just now');
+  if (seconds < 3600) return tr('{0}m ago', Math.floor(seconds / 60));
+  if (seconds < 86400) return tr('{0}h ago', Math.floor(seconds / 3600));
+  if (seconds < 7 * 86400) return tr('{0}d ago', Math.floor(seconds / 86400));
+  return day(then);
 }
 
-export function periodNoun(period) {
-  switch (period) {
-    case 'WEEK': return 'week';
-    case 'YEAR': return 'year';
-    case 'ALL': return 'all time';
-    default: return 'month';
-  }
-}
+const ANTHEMS = {
+  WEEK: said('Anthem of the week'),
+  MONTH: said('Anthem of the month'),
+  YEAR: said('Anthem of the year'),
+  ALL: said('Anthem of all time')
+};
+export const anthemOf = (period) => tr(ANTHEMS[period] ?? ANTHEMS.MONTH);

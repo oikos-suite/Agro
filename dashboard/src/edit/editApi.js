@@ -6,6 +6,7 @@
  * sessionStorage, so it ends with the tab, as the unlock card promises.
  */
 import { getToken } from '../api.js';
+import { tr } from '../language/tr.js';
 
 const GRANT_KEY = 'agro.editGrant';
 
@@ -18,7 +19,7 @@ export const grant = {
 /** A refusal from the editor: `code` is stable (`EDIT_LOCKED`, `EDIT_BUSY`…), `message` is for people. */
 export class EditError extends Error {
   constructor(status, code, message) {
-    super(message || `HTTP ${status}`);
+    super(tr(message || 'HTTP {0}', status));
     this.name = 'EditError';
     this.status = status;
     this.code = code || '';
@@ -80,7 +81,7 @@ const BATCH_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
 
 function batchPath(id) {
   if (typeof id !== 'string' || !BATCH_ID.test(id)) {
-    throw new EditError(0, 'EDIT_BAD_BATCH', 'The server sent a batch id that is not a UUID.');
+    throw new EditError(0, 'EDIT_BAD_BATCH', tr('The server sent a batch id that is not a UUID.'));
   }
   return `/api/v1/edit/batches/${id}`;
 }

@@ -18,6 +18,9 @@ pub struct KolbxyzSignIn {
     pub link_by: Option<String>,
     /// Whether linking asks for the passphrase. Without one, it is done from a device that is in.
     pub has_passphrase: bool,
+    /// The language chosen for that account, such as `fr`: a client speaks it, and hears here when
+    /// it changes. Absent until one is chosen, and the client then goes on in the device's.
+    pub language: Option<String>,
 }
 
 /// An account that belongs to a kolbxyz one, as administrators see it.
@@ -67,6 +70,7 @@ impl KolbxyzQuery {
             linked_to: db.kolbxyz_link(username)?.map(|link| link.name),
             link_by: link_by.map(|at| at.to_rfc3339()),
             has_passphrase: db.has_usable_passphrase(username)?,
+            language: db.kolbxyz_look(username)?.and_then(|p| p.language),
         })
     }
 
@@ -119,5 +123,23 @@ impl KolbxyzQuery {
                 standing,
             })
             .collect())
+    }
+}
+
+#[derive(Default)]
+pub struct KolbxyzMutation;
+
+#[Object]
+impl KolbxyzMutation {
+    /// Tells the caller's kolbxyz account which language they chose here, such as `fr`, so that
+    /// every kolbxyz service follows. `false` when no account took it: the choice is then this
+    /// device's own.
+    async fn choose_language(
+        &self,
+        ctx: &Context<'_>,
+        language: String,
+    ) -> async_graphql::Result<bool> {
+        let by = caller(ctx)?.username().to_string();
+        crate::kolbxyz::choose_language(ctx, &by, &language).await
     }
 }

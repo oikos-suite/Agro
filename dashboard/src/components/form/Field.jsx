@@ -9,6 +9,8 @@
  * The control is a render prop rather than a child element so the wiring — `id`,
  * `aria-describedby`, `aria-invalid` — is computed here and cannot be forgotten at a call site.
  */
+import { tr } from '../../language/tr.js';
+
 export default function Field({ id, label, hint, error, optional, children }) {
   const hintId = hint ? `${id}-hint` : null;
   const errorId = error ? `${id}-error` : null;
@@ -18,7 +20,7 @@ export default function Field({ id, label, hint, error, optional, children }) {
     <div className="field">
       <label className="field-label" htmlFor={id}>
         {label}
-        {optional && <span className="field-optional">optional</span>}
+        {optional && <span className="field-optional">{tr('optional')}</span>}
       </label>
 
       {children({

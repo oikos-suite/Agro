@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { answerWanda } from '../../kolbxyz.js';
 import { leaveFor } from '../../leave.js';
+import { tr } from '../../language/tr.js';
 
 /**
  * Whether to let Wanda in, asked here because this page is the only one that knows it is being
@@ -27,23 +28,22 @@ export default function ConnectWanda({ device }) {
   if (answered) {
     return (
       <>
-        <h2 className="link-title">{answered.allow ? 'Back to Wanda' : 'Nothing was connected'}</h2>
-        <p className="link-lede" role="status">You can close this page. If Wanda did not open by itself, open it here.</p>
-        <a className="auth-submit auth-sso" href={answered.to}>Open Wanda</a>
+        <h2 className="link-title">{answered.allow ? tr('Back to Wanda') : tr('Nothing was connected')}</h2>
+        <p className="link-lede" role="status">{tr('You can close this page. If Wanda did not open by itself, open it here.')}</p>
+        <a className="auth-submit auth-sso" href={answered.to}>{tr('Open Wanda')}</a>
       </>
     );
   }
   return (
     <>
-      <h2 className="link-title">Connect Wanda on this phone?</h2>
+      <h2 className="link-title">{tr('Connect Wanda on this phone?')}</h2>
       <p className="link-lede">
-        Wanda will sync your music, your listening and your backups through this Agro. Your other
-        devices will see it as “{device}”. Only continue if you opened this yourself.
+        {tr('Wanda will sync your music, your listening and your backups through this Agro. Your other devices will see it as “{0}”. Only continue if you opened this yourself.', device)}
       </p>
       {error && <p className="auth-error" role="alert">{error}</p>}
       <div className="link-choices">
-        <button type="button" className="auth-submit" disabled={busy} onClick={() => answer(true)}>Connect Wanda</button>
-        <button type="button" className="auth-secondary" disabled={busy} onClick={() => answer(false)}>Not now</button>
+        <button type="button" className="auth-submit" disabled={busy} onClick={() => answer(true)}>{tr('Connect Wanda')}</button>
+        <button type="button" className="auth-secondary" disabled={busy} onClick={() => answer(false)}>{tr('Not now')}</button>
       </div>
     </>
   );

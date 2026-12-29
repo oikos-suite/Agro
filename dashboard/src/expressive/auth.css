@@ -14,6 +14,9 @@
   padding: 32px var(--gutter) 20px;
 }
 
+.auth-stage { position: relative; }
+.auth-language { position: absolute; z-index: 2; top: 20px; right: var(--gutter); }
+
 .auth-hero { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .auth-hero .planet-stage { --r: clamp(92px, min((100vh - 380px) / 3.72, 11vw), 160px); }
 .auth-hero-title { margin-top: 40px; font-size: clamp(30px, 3.7vw, 46px); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }

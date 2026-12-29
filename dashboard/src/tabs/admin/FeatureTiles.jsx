@@ -2,6 +2,7 @@ import {
   Archive, AudioWaveform, Blend, Disc3, Gift, Headphones, Layers, Link2, Music2, Radio,
   ShieldCheck, Smartphone, Terminal, TrendingUp, Upload, Users
 } from 'lucide-react';
+import { rich, tr } from '../../language/tr.js';
 
 /** What each server feature and connector is drawn with. Unknown ids get a generic icon. */
 const ICONS = {
@@ -36,7 +37,7 @@ export function FeatureTile({ feature, busy, onToggle }) {
         <label className="switch">
           <input
             type="checkbox"
-            aria-label={`${feature.name}: ${feature.isEnabled ? 'on' : 'off'}`}
+            aria-label={feature.isEnabled ? tr('{0}: on', tr(feature.name)) : tr('{0}: off', tr(feature.name))}
             checked={feature.isEnabled}
             disabled={busy}
             onChange={() => onToggle(feature)}
@@ -44,9 +45,9 @@ export function FeatureTile({ feature, busy, onToggle }) {
           <span className="slider" />
         </label>
       </div>
-      <span className="feature-name">{feature.name}</span>
-      <span className="feature-desc">{feature.description}</span>
-      {cost && <span className="feature-cost" title={cost}>{cost}</span>}
+      <span className="feature-name">{tr(feature.name)}</span>
+      <span className="feature-desc">{tr(feature.description)}</span>
+      {cost && <span className="feature-cost" title={tr(cost)}>{tr(cost)}</span>}
     </div>
   );
 }
@@ -58,13 +59,13 @@ export function ConnectorRow({ plugin }) {
     <li className="connector-row">
       <span className={`connector-icon ${plugin.isConnected ? 'is-on' : ''}`}><Icon size={20} /></span>
       <span className="connector-text">
-        <span className="connector-name">{plugin.name}</span>
+        <span className="connector-name">{tr(plugin.name)}</span>
         <span className="connector-meta">
-          {plugin.metadata.map(m => <span key={m.key}>{m.key}: <b>{m.value}</b></span>)}
+          {plugin.metadata.map(m => <span key={m.key}>{rich('{0}: <b>{1}</b>', {}, tr(m.key), tr(m.value))}</span>)}
         </span>
       </span>
       <span className={`connector-state ${plugin.isConnected ? 'is-on' : ''}`}>
-        {plugin.isConnected ? 'Connected' : 'Not connected'}
+        {plugin.isConnected ? tr('Connected') : tr('Not connected')}
       </span>
     </li>
   );

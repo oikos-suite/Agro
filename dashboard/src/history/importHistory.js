@@ -2,6 +2,7 @@ import { gql } from '../api.js';
 import { parseScrobbles } from './lastfm.js';
 import { isListensEntry, parseListens } from './listenbrainz.js';
 import { readZipTexts } from './zip.js';
+import { tr } from '../language/tr.js';
 
 /**
  * Listening history from another service, read in the browser and sent to Agro as ordinary plays.
@@ -21,7 +22,7 @@ const RECORD = `mutation Import($userId: String!, $device: String!, $entries: [S
 
 async function readListenBrainzZip(file) {
   const entries = await readZipTexts(await file.arrayBuffer(), isListensEntry);
-  if (!entries.length) throw new Error('No listens in this archive. Is it a ListenBrainz export?');
+  if (!entries.length) throw new Error(tr('No listens in this archive. Is it a ListenBrainz export?'));
   const plays = [];
   let skipped = 0;
   for (const { text } of entries) {
@@ -54,7 +55,7 @@ export async function readHistoryFile(file) {
     source = 'Last.fm';
     parsed = parseBySource(source, await file.text());
   } else {
-    throw new Error('Choose a ListenBrainz export (.zip or .jsonl) or a Last.fm CSV.');
+    throw new Error(tr('Choose a ListenBrainz export (.zip or .jsonl) or a Last.fm CSV.'));
   }
   parsed.plays.sort((a, b) => a.playedAt.localeCompare(b.playedAt));
   return { source, ...parsed };
@@ -71,7 +72,7 @@ export async function uploadPlays(username, source, plays, onProgress) {
     const entries = plays.slice(at, at + BATCH_SIZE);
     const res = await gql(RECORD, { userId: username, device: source, entries });
     const body = await res.json();
-    if (body?.errors?.length) throw new Error(body.errors[0].message);
+    if (body?.errors?.length) throw new Error(tr(body.errors[0].message));
     added += body.data.recordScrobbles;
     onProgress?.(at + entries.length);
   }

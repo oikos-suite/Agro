@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Music } from 'lucide-react';
 import PersonName from '../../friends/PersonName.jsx';
 import { formatClock, formatDate } from './format.js';
+import { tr } from '../../language/tr.js';
 
 /**
  * The track list of a playlist or album page.
@@ -46,12 +47,12 @@ export default function TrackTable({ rows, columns = {}, onMove, actions }) {
       <thead>
         <tr>
           <th className="track-num">#</th>
-          <th>Title</th>
-          {columns.album && <th className="col-album">Album</th>}
-          {columns.added && <th className="col-added">Date added</th>}
-          {columns.by && <th className="col-by">Added by</th>}
-          <th className="track-duration">Time</th>
-          {actions && <th className="track-row-actions" aria-label="Actions" />}
+          <th>{tr('Title')}</th>
+          {columns.album && <th className="col-album">{tr('Album')}</th>}
+          {columns.added && <th className="col-added">{tr('Date added')}</th>}
+          {columns.by && <th className="col-by">{tr('Added by')}</th>}
+          <th className="track-duration">{tr('Time')}</th>
+          {actions && <th className="track-row-actions" aria-label={tr('Actions')} />}
         </tr>
       </thead>
       <tbody>

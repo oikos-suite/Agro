@@ -6,6 +6,7 @@ import TextInput from './components/form/TextInput.jsx';
 import AgroLogo from './components/AgroLogo.jsx';
 import { unlockPresence } from './vault.js';
 import { copyText } from './clipboard.js';
+import { rich, tr } from './language/tr.js';
 
 /**
  * The whole of the signed-out experience: signing in, and creating an account.
@@ -68,7 +69,7 @@ export default function AuthScreen({ onSignedIn, sso = { enabled: false }, ssoEr
         // second attempt can resend the passphrase without the user retyping it.
         setNeedsCode(true);
         setTotpCode('');
-        setError(needsCode ? 'That code was not accepted. Try the next one.' : '');
+        setError(needsCode ? tr('That code was not accepted. Try the next one.') : '');
       } else {
         setNeedsCode(false);
         setError(err.message);
@@ -93,7 +94,7 @@ export default function AuthScreen({ onSignedIn, sso = { enabled: false }, ssoEr
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok || !body.passphrase) {
-        throw new Error(body.error || 'That account could not be created');
+        throw new Error(tr(body.error || 'That account could not be created'));
       }
       setCreated(body);
     } catch (err) {
@@ -104,7 +105,7 @@ export default function AuthScreen({ onSignedIn, sso = { enabled: false }, ssoEr
   }
 
   async function copyPassphrase() {
-    if (!(await copyText(created.passphrase, 'Copy your passphrase'))) return;
+    if (!(await copyText(created.passphrase, tr('Copy your passphrase')))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 1600);
   }
@@ -113,27 +114,25 @@ export default function AuthScreen({ onSignedIn, sso = { enabled: false }, ssoEr
   if (created) {
     const pending = String(created.state).toLowerCase() === 'pending';
     return (
-      <AuthShell subtitle={`Welcome, ${created.username}`}>
+      <AuthShell subtitle={tr('Welcome, {0}', created.username)}>
         <p className="auth-lede">
-          This is your passphrase. It is shown <strong>once</strong> — the server keeps only a hash
-          of it and genuinely cannot show it again. Save it somewhere before you leave this page.
+          {rich('This is your passphrase. It is shown <b>once</b> — the server keeps only a hash of it and genuinely cannot show it again. Save it somewhere before you leave this page.')}
         </p>
 
         <div className="auth-passphrase">
           <code>{created.passphrase}</code>
-          <button type="button" className="auth-copy" onClick={copyPassphrase} aria-label="Copy passphrase">
+          <button type="button" className="auth-copy" onClick={copyPassphrase} aria-label={tr('Copy passphrase')}>
             {copied ? <Check size={15} /> : <Copy size={15} />}
           </button>
         </div>
 
         {pending ? (
           <div className="auth-notice">
-            <strong>Waiting for approval.</strong> This server reviews new accounts, so signing in
-            will be refused until an administrator lets you in. Nothing is wrong — try again later.
+            {rich('<b>Waiting for approval.</b> This server reviews new accounts, so signing in will be refused until an administrator lets you in. Nothing is wrong — try again later.')}
           </div>
         ) : (
           <div className="auth-notice auth-notice-ok">
-            <strong>Your account is active.</strong> Sign in with the passphrase above.
+            {rich('<b>Your account is active.</b> Sign in with the passphrase above.')}
           </div>
         )}
 
@@ -146,7 +145,7 @@ export default function AuthScreen({ onSignedIn, sso = { enabled: false }, ssoEr
             setPassphrase('');
           }}
         >
-          Continue to sign in
+          {tr('Continue to sign in')}
         </button>
       </AuthShell>
     );
@@ -157,17 +156,17 @@ export default function AuthScreen({ onSignedIn, sso = { enabled: false }, ssoEr
   // Client-side validation says only what the client can actually know: a field is empty, or a
   // code is not the shape a code has. Whether the credential is *right* is the server's answer,
   // and guessing at it here would either leak which usernames exist or contradict the response.
-  const usernameError = touched.username && !username.trim() ? 'Enter your username.' : '';
-  const passphraseError = touched.passphrase && !passphrase ? 'Enter your passphrase.' : '';
+  const usernameError = touched.username && !username.trim() ? tr('Enter your username.') : '';
+  const passphraseError = touched.passphrase && !passphrase ? tr('Enter your passphrase.') : '';
   const totpError =
     touched.totpCode && totpCode && !/^[0-9]{6}$|^[A-Za-z0-9-]{8,}$/.test(totpCode.trim())
-      ? 'Enter the 6-digit code, or one of your recovery codes.'
+      ? tr('Enter the 6-digit code, or one of your recovery codes.')
       : '';
 
   return (
-    <AuthShell subtitle={signingUp ? 'Create an account' : 'Sign in to continue'}>
+    <AuthShell subtitle={signingUp ? tr('Create an account') : tr('Sign in to continue')}>
       <form onSubmit={signingUp ? handleSignUp : handleSignIn}>
-        <Field id="auth-username" label="Username" error={usernameError}>
+        <Field id="auth-username" label={tr('Username')} error={usernameError}>
           {(field) => (
             <TextInput
               {...field}
@@ -177,28 +176,28 @@ export default function AuthScreen({ onSignedIn, sso = { enabled: false }, ssoEr
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               onBlur={(e) => touch(e, 'username')}
-              placeholder="username"
+              placeholder={tr('username')}
             />
           )}
         </Field>
 
         {signingUp ? (
           <>
-            <Field id="auth-invite" label="Invite code" optional>
+            <Field id="auth-invite" label={tr('Invite code')} optional>
               {(field) => (
                 <TextInput
                   {...field}
                   type="text"
                   value={inviteCode}
                   onChange={(e) => setInviteCode(e.target.value)}
-                  placeholder="skips the approval queue"
+                  placeholder={tr('skips the approval queue')}
                 />
               )}
             </Field>
           </>
         ) : (
           <>
-            <Field id="auth-passphrase" label="Passphrase" error={passphraseError}>
+            <Field id="auth-passphrase" label={tr('Passphrase')} error={passphraseError}>
               {(field) => (
                 <TextInput
                   {...field}
@@ -216,8 +215,8 @@ export default function AuthScreen({ onSignedIn, sso = { enabled: false }, ssoEr
               <>
                 <Field
                   id="auth-totp"
-                  label={<><ShieldCheck size={13} /> Authenticator code</>}
-                  hint="Lost your authenticator? Use one of your recovery codes here instead."
+                  label={<><ShieldCheck size={13} /> {tr('Authenticator code')}</>}
+                  hint={tr('Lost your authenticator? Use one of your recovery codes here instead.')}
                   error={totpError}
                 >
                   {(field) => (
@@ -248,15 +247,15 @@ export default function AuthScreen({ onSignedIn, sso = { enabled: false }, ssoEr
 
         <button type="submit" className="auth-submit" disabled={busy}>
           {busy && <Loader2 size={14} className="auth-spin" />}
-          {signingUp ? 'Create account' : 'Log in'}
+          {signingUp ? tr('Create account') : tr('Log in')}
         </button>
       </form>
 
-      <div className="auth-divider"><span>or</span></div>
+      <div className="auth-divider"><span>{tr('or')}</span></div>
 
       {sso.enabled && !signingUp && (
         <a className="auth-secondary auth-sso" href="/api/v1/oidc/start">
-          <KeyRound size={14} /> Continue with {sso.displayName}
+          <KeyRound size={14} /> {tr('Continue with {0}', sso.displayName)}
         </a>
       )}
 
@@ -268,7 +267,7 @@ export default function AuthScreen({ onSignedIn, sso = { enabled: false }, ssoEr
           setError('');
         }}
       >
-        {signingUp ? (<><ArrowLeft size={14} /> Back to sign in</>) : 'Create an account'}
+        {signingUp ? (<><ArrowLeft size={14} /> {tr('Back to sign in')}</>) : tr('Create an account')}
       </button>
     </AuthShell>
   );
@@ -285,7 +284,7 @@ export function AuthShell({ subtitle, children }) {
         <p className="auth-subtitle">{subtitle}</p>
         {children}
       </div>
-      <p className="auth-footnote">Your own instance. Your own music.</p>
+      <p className="auth-footnote">{tr('Your own instance. Your own music.')}</p>
     </div>
   );
 }

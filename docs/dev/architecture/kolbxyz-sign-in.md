@@ -10,7 +10,7 @@ and no screen says that there are two.
 
 | Who decides | What |
 | --- | --- |
-| The kolbxyz account | Who exists, what they are called, their animal and planet, who is suspended everywhere, passkeys and recovery. Who is whose friend, and who blocked whom. |
+| The kolbxyz account | Who exists, what they are called, their animal and planet, their language, who is suspended everywhere, passkeys and recovery. Who is whose friend, and who blocked whom. |
 | This server | Roles, quotas, limits, suspension from here, what friends see, and every device token. |
 
 Being an administrator there gives nothing here, and the reverse.
@@ -78,6 +78,7 @@ service that is down, overloaded or not making sense signs nobody out.
 | Over there | Here |
 | --- | --- |
 | Another name or look | Shown here, on the next page load. |
+| Another language | The dashboard changes by itself, a few seconds after this server hears of it. |
 | Suspended | Every device of theirs is refused, open sockets included. Lifted the same way. |
 | Signed out of Agro | The devices that came from that sign-in, and any added from them, end. |
 | Deleted | Refused at once, erased a month later. An administrator is not erased. |
@@ -102,6 +103,24 @@ They belong to the kolbxyz account, so they are the same in every service. `frie
 
 An older kolbxyz account that keeps no friends does not say `friends: true`, and they all stay here
 until it does. The two can be brought up to date in either order.
+
+## The language
+
+It belongs to the kolbxyz account, so it is the same in every service, and can be changed from any.
+
+- **The account's, as soon as it has one.** `kolbxyzSignIn { language }` gives it: `en`, `fr`, or
+  nothing while the person has never chosen. Then every device goes on in its own language, and
+  nothing is guessed for the others.
+- **Chosen here, it is chosen everywhere.** `chooseLanguage(language)` tells the account first
+  (`src/kolbxyz/language.rs`). When it does not answer, nothing has changed and the person is told so.
+- **Signed out**, it is the one chosen in this browser, or else the browser's own. It goes along to
+  the account's page (`lang` on `/start` and `/wanda`), and becomes that of an account that has none.
+- **A client keeps what it does not know.** The account may learn a language before the client does:
+  it then stays in its own, and says nothing.
+
+`kolbxyz_links.language` is a copy, kept up by the watch. An older kolbxyz account keeps no
+language: a choice made here then stays on the device. The two can be brought up to date in
+either order. The pages of shared links and `/listen` are for guests, and stay in English.
 
 ## Administering
 

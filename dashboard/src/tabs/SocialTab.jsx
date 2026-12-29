@@ -9,18 +9,19 @@ import AddFriend from './social/AddFriend.jsx';
 import FriendRequests from './social/FriendRequests.jsx';
 import ActivityFeed from './social/ActivityFeed.jsx';
 import CircleRecap from './social/CircleRecap.jsx';
+import { many, said, tr } from '../language/tr.js';
 
 const WINDOWS = [
-  { label: 'Last 7 days', days: 7 },
-  { label: 'Last 14 days', days: 14 },
-  { label: 'Last 30 days', days: 30 }
+  { label: said('Last 7 days'), days: 7 },
+  { label: said('Last 14 days'), days: 14 },
+  { label: said('Last 30 days'), days: 30 }
 ];
 
 const PERIODS = [
-  { id: 'WEEK', label: 'This week' },
-  { id: 'MONTH', label: 'This month' },
-  { id: 'YEAR', label: 'This year' },
-  { id: 'ALL', label: 'All time' }
+  { id: 'WEEK', label: said('This week') },
+  { id: 'MONTH', label: said('This month') },
+  { id: 'YEAR', label: said('This year') },
+  { id: 'ALL', label: said('All time') }
 ];
 
 /**
@@ -68,10 +69,10 @@ export default function SocialTab({ username, onUnauthorized }) {
     <>
       <Section
         id="friends"
-        title={listening ? <>Friends <small>{listening} listening</small></> : 'Friends'}
+        title={listening ? <>{tr('Friends')} <small>{many(listening, '{0} listening', '{0} listening')}</small></> : tr('Friends')}
         actions={!adding && (
           <button type="button" className="pill-btn" onClick={() => setAdding(true)}>
-            <UserPlus size={14} /> Add friend
+            <UserPlus size={14} /> {tr('Add friend')}
           </button>
         )}
       >
@@ -81,10 +82,10 @@ export default function SocialTab({ username, onUnauthorized }) {
       </Section>
       <Section
         id="activity"
-        title="Activity"
+        title={tr('Activity')}
         actions={
-          <select className="pill-select" value={days} onChange={e => setDays(Number(e.target.value))} aria-label="Window">
-            {WINDOWS.map(w => <option key={w.days} value={w.days}>{w.label}</option>)}
+          <select className="pill-select" value={days} onChange={e => setDays(Number(e.target.value))} aria-label={tr('Window')}>
+            {WINDOWS.map(w => <option key={w.days} value={w.days}>{tr(w.label)}</option>)}
           </select>
         }
       >
@@ -92,10 +93,10 @@ export default function SocialTab({ username, onUnauthorized }) {
       </Section>
       <Section
         id="circle"
-        title="Circle"
+        title={tr('Circle')}
         actions={
-          <select className="pill-select" value={period} onChange={e => setPeriod(e.target.value)} aria-label="Period">
-            {PERIODS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
+          <select className="pill-select" value={period} onChange={e => setPeriod(e.target.value)} aria-label={tr('Period')}>
+            {PERIODS.map(p => <option key={p.id} value={p.id}>{tr(p.label)}</option>)}
           </select>
         }
       >

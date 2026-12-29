@@ -6,6 +6,7 @@ import TrackTable from '../components/library/TrackTable.jsx';
 import { formatTotal, songCount } from '../components/library/format.js';
 import AlbumEditor from '../edit/AlbumEditor.jsx';
 import { editStatus } from '../edit/editApi.js';
+import { tr } from '../language/tr.js';
 
 /**
  * An album in the library, track by track. With the metadata editor set up, "Edit" opens it in
@@ -44,7 +45,7 @@ export default function AlbumDetail({ id, username, onBack, onOpen, onUnauthoriz
 
   const back = (
     <button type="button" className="pill-btn detail-back" onClick={onBack}>
-      <ArrowLeft size={14} /> Library
+      <ArrowLeft size={14} /> {tr('Library')}
     </button>
   );
 
@@ -53,7 +54,7 @@ export default function AlbumDetail({ id, username, onBack, onOpen, onUnauthoriz
       <div>
         {back}
         <div className="empty-hint">
-          {error || (album === null ? 'This album is no longer in your library.' : 'Loading…')}
+          {error || (album === null ? tr('This album is no longer in your library.') : tr('Loading…'))}
         </div>
       </div>
     );
@@ -100,7 +101,7 @@ export default function AlbumDetail({ id, username, onBack, onOpen, onUnauthoriz
       <div className="detail-actions">
         {editable && (
           <button type="button" className="pill-btn" onClick={() => setEditing(true)}>
-            <PencilLine size={16} /> Edit
+            <PencilLine size={16} /> {tr('Edit')}
           </button>
         )}
       </div>

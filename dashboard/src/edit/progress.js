@@ -5,12 +5,14 @@
  * each change done as it happens, so the steps follow what has really happened on disk; the only
  * thing it cannot see is a rescan, which is "now" between the writes on either side of it.
  */
+import { many, said, tr } from '../language/tr.js';
+
 export const STEPS = [
-  ['Journal', 'What each file looks like now'],
-  ['Move files', 'Renames, before anything else'],
-  ['Rescan', 'Plays and stars follow the moves'],
-  ['Write tags and covers', 'In place, file by file'],
-  ['Rescan', 'Your players see it'],
+  [said('Journal'), said('What each file looks like now')],
+  [said('Move files'), said('Renames, before anything else')],
+  [said('Rescan'), said('Plays and stars follow the moves')],
+  [said('Write tags and covers'), said('In place, file by file')],
+  [said('Rescan'), said('Your players see it')],
 ];
 
 /**
@@ -36,7 +38,7 @@ export function currentStep(runs) {
 /** The batch that stopped, and why, if one did. */
 export function failure(runs) {
   const failed = runs.find((r) => r && r.state === 'failed');
-  return failed ? failed.note || 'The batch stopped.' : '';
+  return failed ? tr(failed.note || 'The batch stopped.') : '';
 }
 
 /** How a counted summary of a preview reads: "6 tag edits · 2 files moved · new cover". */
@@ -44,8 +46,8 @@ export function summary(changes, cover) {
   const tags = changes.filter((c) => c.kind === 'tags').length;
   const moves = changes.filter((c) => c.kind === 'move').length;
   const parts = [];
-  if (tags) parts.push(`${tags} ${tags === 1 ? 'file retagged' : 'files retagged'}`);
-  if (moves) parts.push(`${moves} ${moves === 1 ? 'file moved' : 'files moved'}`);
-  if (cover) parts.push('new cover');
+  if (tags) parts.push(many(tags, '{0} file retagged', '{0} files retagged'));
+  if (moves) parts.push(many(moves, '{0} file moved', '{0} files moved'));
+  if (cover) parts.push(tr('new cover'));
   return parts.join(' · ');
 }

@@ -1,5 +1,7 @@
 import { Globe } from 'lucide-react';
+import LanguageButton from '../components/LanguageButton.jsx';
 import PlanetStage from '../stage/PlanetStage.jsx';
+import { tr } from '../language/tr.js';
 
 /** GitHub's mark. lucide no longer ships brand logos, so it is drawn here. */
 function GitHubMark() {
@@ -17,12 +19,12 @@ function GitHubMark() {
 export default function AuthStage({ children }) {
   return (
     <div className="auth-stage">
+      <div className="auth-language"><LanguageButton /></div>
       <section className="auth-hero">
         <PlanetStage dancer="/friends/dance-horse.webp" dance="/friends/dance-horse.avif" planet="lavender" playing record />
-        <h1 className="auth-hero-title">Your music, on every device you own.</h1>
+        <h1 className="auth-hero-title">{tr('Your music, on every device you own.')}</h1>
         <p className="auth-hero-sub">
-          Start on your desktop, pick up on your phone, listen along with friends, on a server
-          you run, with every social switch off until you turn it on.
+          {tr('Start on your desktop, pick up on your phone, listen along with friends, on a server you run, with every social switch off until you turn it on.')}
         </p>
       </section>
 
@@ -37,7 +39,7 @@ export default function AuthStage({ children }) {
         </a>
         <a className="auth-footer-link" href="https://oikos-suite.github.io/Agro" target="_blank" rel="noreferrer">
           <Globe size={15} />
-          Website
+          {tr('Website')}
         </a>
       </footer>
     </div>

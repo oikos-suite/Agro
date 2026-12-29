@@ -2,6 +2,7 @@
  * Signing in: with a passphrase, with single sign-on, and what every way in ends with.
  */
 import { getToken, revoke, setToken } from './api.js';
+import { tr } from './language/tr.js';
 
 /**
  * Thrown when the passphrase was right but a second factor is still needed.
@@ -12,7 +13,7 @@ import { getToken, revoke, setToken } from './api.js';
  */
 export class TotpRequiredError extends Error {
   constructor(message) {
-    super(message || 'Enter the code from your authenticator');
+    super(tr(message || 'Enter the code from your authenticator'));
     this.name = 'TotpRequiredError';
     this.totpRequired = true;
   }
@@ -45,7 +46,7 @@ export async function login(username, passphrase, totpCode) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (data.totpRequired) throw new TotpRequiredError(data.error);
-    throw new Error(data.error || `Sign-in refused (${res.status})`);
+    throw new Error(tr(data.error || 'Sign-in refused ({0})', res.status));
   }
 
   return keepSession({ username: username.trim(), ...data });
@@ -54,7 +55,7 @@ export async function login(username, passphrase, totpCode) {
 /** Keeps the session a sign-in was answered with, however it was made. */
 export function keepSession(data) {
   const token = data.token || data.device_token || '';
-  if (!token) throw new Error('Server returned no token');
+  if (!token) throw new Error(tr('Server returned no token'));
   setToken(token);
   return {
     token,
@@ -85,7 +86,7 @@ export function deviceLabel() {
     : /Edg\//.test(agent) ? 'Edge'
     : /Chrome/.test(agent) ? 'Chrome'
     : /Safari/.test(agent) ? 'Safari'
-    : 'Browser';
+    : tr('Browser');
   const platform =
     /Android/.test(agent) ? 'Android'
     : /iPhone|iPad/.test(agent) ? 'iOS'
@@ -93,7 +94,7 @@ export function deviceLabel() {
     : /Windows/.test(agent) ? 'Windows'
     : /Linux/.test(agent) ? 'Linux'
     : '';
-  return platform ? `${browser} on ${platform}` : browser;
+  return platform ? tr('{0} on {1}', browser, platform) : browser;
 }
 
 /** Whether this server offers SSO, and what to call the button. */
@@ -117,7 +118,7 @@ export function consumeSsoFragment() {
   const error = params.get('ssoError');
   if (!error && !params.has('sso')) return null;
   window.history.replaceState(null, '', window.location.pathname + window.location.search);
-  return error ? { error: error.slice(0, 256) } : { came: 'sso' };
+  return error ? { error: tr(error.slice(0, 256)) } : { came: 'sso' };
 }
 
 /**
@@ -131,6 +132,6 @@ export async function openSsoSession() {
     body: '{}'
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Sign-in refused (${res.status})`);
+  if (!res.ok) throw new Error(tr(data.error || 'Sign-in refused ({0})', res.status));
   return changeSession(data);
 }

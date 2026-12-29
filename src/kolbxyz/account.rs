@@ -182,6 +182,14 @@ impl Account {
         Ok(theirs.friends)
     }
 
+    /// Takes the language a person chose here for every service.
+    pub(super) async fn speak(&self, id: &str, language: &str) -> Result<(), No> {
+        let url = format!("{}/language", self.person_url(id));
+        let request = self.http.put(url).bearer_auth(&self.key);
+        answer::<Value>(request.json(&json!({ "language": language }))).await?;
+        Ok(())
+    }
+
     /// Whether one sign-in still stands.
     pub(super) async fn sign_in_stands(&self, token: &str) -> Result<(), No> {
         let url = format!("{}/v1/apps/{}/user", self.url, self.app);
