@@ -65,7 +65,7 @@ export const SIGN_IN = {
     'Voici la phrase secrète de <b>{0}</b>. Elle n’est affichée <b>qu’une fois</b> : le serveur n’en garde qu’une empreinte et ne peut pas la montrer à nouveau. Rangez-la tout de suite dans un gestionnaire de mots de passe.',
   'I have saved this passphrase somewhere safe.': 'J’ai rangé cette phrase secrète en lieu sûr.',
   'We recommend adding two-factor sign-in once you are in. The dashboard will walk you through it.':
-    'Nous vous conseillons d’activer la double authentification une fois connecté. Le tableau de bord vous guidera.',
+    'Nous vous conseillons d’activer la double authentification dès votre arrivée. Le tableau de bord vous guidera.',
 
   'Sign in with kolbxyz': 'Se connecter avec kolbxyz',
   'No kolbxyz account yet? The same button makes one.':
@@ -74,7 +74,7 @@ export const SIGN_IN = {
   'An administrator of this server has to let you in first. Nothing is wrong: sign in again later.':
     'Un administrateur de ce serveur doit d’abord vous accepter. Tout va bien : reconnectez-vous plus tard.',
   'An administrator suspended you on this server, and only they can let you back in. The rest of your kolbxyz account is not concerned.':
-    'Un administrateur vous a suspendu sur ce serveur, et lui seul peut vous rouvrir la porte. Le reste de votre compte kolbxyz n’est pas concerné.',
+    'Un administrateur a suspendu votre compte sur ce serveur, et lui seul peut vous rouvrir la porte. Le reste de votre compte kolbxyz n’est pas concerné.',
   'Have you used Agro here before?': 'Avez-vous déjà utilisé Agro ici ?',
   'Your listening, your playlists, your friends and your devices can come with you. This is only asked once.':
     'Vos écoutes, vos playlists, vos amis et vos appareils peuvent vous suivre. La question n’est posée qu’une fois.',
