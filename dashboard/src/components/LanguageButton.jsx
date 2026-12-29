@@ -4,11 +4,8 @@ import { tell } from '../dialogs.js';
 import { choose, useLanguage } from '../language/language.js';
 import { LANGUAGES, tr } from '../language/tr.js';
 
-/**
- * The language everything is said in: a round button, and the short list it opens under itself.
- * `everywhere` is for whoever has a kolbxyz account, whose choice holds in every service.
- */
-export default function LanguageButton({ everywhere = false }) {
+/** The language everything is said in: a round button, and the short list it opens under itself. */
+export default function LanguageButton() {
   const spoken = useLanguage();
   const button = useRef(null);
   const [place, setPlace] = useState({});
@@ -47,7 +44,6 @@ export default function LanguageButton({ everywhere = false }) {
             {name}
           </button>
         ))}
-        {everywhere && <p>{tr('The same in every kolbxyz service.')}</p>}
       </div>
     </>
   );
