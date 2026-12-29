@@ -12,7 +12,7 @@ import { tr } from '../language/tr.js';
  * The top of every page: the brand, the pages in one pill, the language, the theme and who is in. On a
  * phone the pill moves to the bottom of the screen, under the thumb (expressive/phone.css).
  */
-export default function Header({ activeTab, onTabSelect, username, isAdmin, withKolbxyz }) {
+export default function Header({ activeTab, onTabSelect, username, isAdmin }) {
   const { name } = usePerson(username);
   const items = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
   const spoken = useLanguage();
@@ -59,7 +59,7 @@ export default function Header({ activeTab, onTabSelect, username, isAdmin, with
       </nav>
 
       <div className="app-header-end">
-        <LanguageButton everywhere={withKolbxyz} />
+        <LanguageButton />
         <ThemeButton />
         <button type="button" className="who-chip" onClick={() => onTabSelect('settings')} aria-label={tr('Signed in as {0}. Open settings.', name)}>
           <Avatar username={username} size={36} />

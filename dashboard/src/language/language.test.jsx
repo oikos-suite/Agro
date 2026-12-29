@@ -60,7 +60,6 @@ describe('the language of somebody signed in', () => {
     await page('Library');
     pick('Français');
     expect(await page('Musique')).toBeTruthy();
-    expect(screen.getByText('La même dans tous les services kolbxyz.')).toBeTruthy();
     await waitFor(() => expect(chosen(server)).toEqual(['fr']));
   });
 

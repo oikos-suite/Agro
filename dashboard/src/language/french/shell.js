@@ -12,7 +12,6 @@ export const SHELL = {
 
   'Language': 'Langue',
   'Language: {0}': 'Langue : {0}',
-  'The same in every kolbxyz service.': 'La même dans tous les services kolbxyz.',
   'Theme: {0}. Switch to {1}.': 'Thème : {0}. Passer à : {1}.',
   'Cream': 'Crème',
   'Planet colour': 'Couleur de la planète',

@@ -221,7 +221,7 @@ export default function App() {
 
   return (
     <div className={`app-shell ${lastHandoff && !onStage ? 'has-player' : ''}`}>
-      <Header activeTab={activeTab} onTabSelect={handleTabSelect} username={username} isAdmin={isAdmin} withKolbxyz={!!signIn?.linkedTo} />
+      <Header activeTab={activeTab} onTabSelect={handleTabSelect} username={username} isAdmin={isAdmin} />
 
       <main className={`main-area page-${activeTab}`}>
         {/* The Social page opens on the stage, which carries the page's title itself. */}
