@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { THEMES, currentTheme, wearTheme } from '../theme.js';
+import { said, tr } from '../language/tr.js';
 
-const LABELS = { cream: 'Cream', colour: 'Planet colour', night: 'Night' };
+const LABELS = { cream: said('Cream'), colour: said('Planet colour'), night: said('Night') };
 
 const DRAWINGS = {
   cream: (
@@ -34,8 +35,8 @@ export default function ThemeButton() {
       type="button"
       className="theme-button"
       onClick={turn}
-      aria-label={`Theme: ${LABELS[theme]}. Switch to ${LABELS[next]}.`}
-      title={LABELS[theme]}
+      aria-label={tr('Theme: {0}. Switch to {1}.', tr(LABELS[theme]), tr(LABELS[next]))}
+      title={tr(LABELS[theme])}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" key={theme}>{DRAWINGS[theme]}</svg>
     </button>

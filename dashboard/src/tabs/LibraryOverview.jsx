@@ -4,6 +4,7 @@ import { coverUrl, createPlaylist, listAlbums, listFollowed, listPlaylists } fro
 import PlaylistCover from '../components/library/PlaylistCover.jsx';
 import PersonName from '../friends/PersonName.jsx';
 import { askText } from '../dialogs.js';
+import { tr } from '../language/tr.js';
 
 /**
  * The Library tab's front page: playlists first, then albums, each a wall of covers that opens a
@@ -42,7 +43,7 @@ export default function LibraryOverview({ username, onOpenPlaylist, onOpenAlbum,
   }, [username, load]);
 
   const newPlaylist = async () => {
-    const title = (await askText('Name the new playlist', { action: 'Create' }))?.trim();
+    const title = (await askText(tr('Name the new playlist'), { action: tr('Create') }))?.trim();
     if (!title) return;
     try {
       onOpenPlaylist(await createPlaylist(title));
@@ -65,25 +66,25 @@ export default function LibraryOverview({ username, onOpenPlaylist, onOpenAlbum,
 
       <section className="lib-section">
         <div className="lib-section-head">
-          <h2 className="lib-section-title">Playlists</h2>
+          <h2 className="lib-section-title">{tr('Playlists')}</h2>
           <div className="lib-section-actions">
-            <button type="button" className="pill-btn" onClick={newPlaylist}><Plus size={18} strokeWidth={2.8} /> New playlist</button>
+            <button type="button" className="pill-btn" onClick={newPlaylist}><Plus size={18} strokeWidth={2.8} /> {tr('New playlist')}</button>
           </div>
         </div>
         {playlists === null ? (
-          <div className="empty-hint">Loading…</div>
+          <div className="empty-hint">{tr('Loading…')}</div>
         ) : playlists.length === 0 ? (
-          <div className="empty-hint">No playlists yet. Share one from Wanda, or make one here.</div>
+          <div className="empty-hint">{tr('No playlists yet. Share one from Wanda, or make one here.')}</div>
         ) : (
           <div className="cover-grid">
             {playlists.map((p) => (
               <div key={p.id} className="cover-tile clickable" {...open(() => onOpenPlaylist(p.id))}>
                 <div className="cover-art">
                   <PlaylistCover items={p.items} />
-                  {p.editAccess !== 'OFF' && <span className="cover-badge"><Users size={13} strokeWidth={2.6} /> Collab</span>}
+                  {p.editAccess !== 'OFF' && <span className="cover-badge"><Users size={13} strokeWidth={2.6} /> {tr('Collab')}</span>}
                 </div>
                 <div className="cover-title">{p.title}</div>
-                <div className="cover-sub">{p.userId === username ? 'You' : <PersonName username={p.userId} />} · {p.itemCount}</div>
+                <div className="cover-sub">{p.userId === username ? tr('You') : <PersonName username={p.userId} />} · {p.itemCount}</div>
               </div>
             ))}
           </div>
@@ -92,15 +93,15 @@ export default function LibraryOverview({ username, onOpenPlaylist, onOpenAlbum,
 
       <section className="lib-section">
         <div className="lib-section-head">
-          <h2 className="lib-section-title">Albums</h2>
+          <h2 className="lib-section-title">{tr('Albums')}</h2>
           <div className="lib-section-actions">
-            <button type="button" className="pill-btn" onClick={onBrowseAll}>Browse everything</button>
+            <button type="button" className="pill-btn" onClick={onBrowseAll}>{tr('Browse everything')}</button>
           </div>
         </div>
         {albums === null ? (
-          <div className="empty-hint">Loading…</div>
+          <div className="empty-hint">{tr('Loading…')}</div>
         ) : albums.length === 0 ? (
-          <div className="empty-hint">Nothing here yet. Turn on Library Sync in Wanda or Wander.</div>
+          <div className="empty-hint">{tr('Nothing here yet. Turn on Library Sync in Wanda or Wander.')}</div>
         ) : (
           <div className="cover-grid">
             {albums.map((album) => (

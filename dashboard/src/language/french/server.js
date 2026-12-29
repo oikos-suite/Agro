@@ -1,0 +1,76 @@
+/** The administrator's page: who may use this server, and which of its features are on. */
+export const SERVER = {
+  'People': 'Personnes',
+  'Features': 'Fonctions',
+  'Waiting to join': 'En attente',
+  'Signed up {0}': 'Inscription le {0}',
+  'Let in': 'Accepter',
+  'Refuse': 'Refuser',
+  'Invites': 'Invitations',
+  'Single use': 'Une seule fois',
+  '25 people, 7 days': '25 personnes, 7 jours',
+  'A code skips the approval queue. New codes are copied for you.':
+    'Un code évite d’attendre l’approbation. Les nouveaux codes sont copiés pour vous.',
+  'Copy this invite code': 'Copiez ce code d’invitation',
+  'Copy code': 'Copier le code',
+  'Remove this code from the list': 'Retirer ce code de la liste',
+  '{0}/{1} used': '{0} sur {1} utilisés',
+  'revoked': 'révoqué',
+  'until {0}': 'jusqu’au {0}',
+
+  'Admin': 'Admin',
+  'New': 'Nouveau',
+  'Pending': 'En attente',
+  'Suspended': 'Suspendu',
+  'Suspended by kolbxyz': 'Suspendu par kolbxyz',
+  'Deleted at kolbxyz': 'Supprimé chez kolbxyz',
+  'Unknown to kolbxyz': 'Inconnu de kolbxyz',
+  'No kolbxyz account yet': 'Pas encore de compte kolbxyz',
+  'What the server files them under': 'Le nom sous lequel le serveur range ses données',
+  'Suspend': 'Suspendre',
+  'Restore': 'Rétablir',
+  '{0} suspended.': '{0} est suspendu.',
+  '{0} restored.': '{0} est rétabli.',
+  'You cannot suspend yourself': 'Vous ne pouvez pas vous suspendre',
+  'Closed at kolbxyz, which is where to open it again':
+    'Fermé chez kolbxyz : c’est là-bas qu’il se rouvre',
+  'Unlimited': 'Sans limite',
+  'Change quota': 'Changer la limite',
+  'Change the storage quota': 'Changer la limite de stockage',
+  'An administrator is never capped': 'Un administrateur n’a pas de limite',
+  'Storage for {0}, in MB': 'Stockage pour {0}, en Mo',
+  'This caps the spool, where files wait while they pass from one device to another. 0 means unlimited.':
+    'C’est la place des fichiers en attente, le temps qu’ils passent d’un appareil à l’autre. 0 veut dire sans limite.',
+  'That is not a number of megabytes.': 'Ce n’est pas un nombre de mégaoctets.',
+  '{0} now has no quota.': '{0} n’a plus de limite.',
+  '{0} now has a {1} MB quota.': '{0} a maintenant une limite de {1} Mo.',
+  'Lift the limits of {0}': 'Lever les limites de {0}',
+  'Lift the limits of a newcomer: less relayed music, fewer lookups and links':
+    'Lever les limites des nouveaux : moins de musique relayée, de recherches et de liens',
+  '{0} has no limits of a newcomer any more.': '{0} n’a plus les limites des nouveaux.',
+  'Erase': 'Effacer',
+  'Erase from this server': 'Effacer de ce serveur',
+  'You cannot erase yourself': 'Vous ne pouvez pas vous effacer',
+  'Erase {0} from this server?': 'Effacer {0} de ce serveur ?',
+  'This removes their devices, saved session, synced settings and every sign-in. It cannot be undone.':
+    'Ses appareils, sa session, ses paramètres synchronisés et toutes ses connexions sont effacés. On ne peut pas revenir en arrière.',
+  'Their kolbxyz account stays, so they could come back as someone new. To keep them out, suspend them instead.':
+    'Son compte kolbxyz reste : cette personne pourrait revenir comme si elle était nouvelle. Pour lui fermer la porte, suspendez-la plutôt.',
+  'Type {0} to confirm.': 'Tapez {0} pour confirmer.',
+  '{0} is erased from this server.': '{0} est effacé de ce serveur.',
+
+  'A feature that is off is refused for everyone. Turning it back on loses nothing.':
+    'Une fonction désactivée est refusée à tout le monde. La réactiver ne fait rien perdre.',
+  '{0} of {1} on': { one: '{0} active sur {1}', other: '{0} actives sur {1}' },
+  '{0}: on': '{0} : activé',
+  '{0}: off': '{0} : désactivé',
+  '{0}: <b>{1}</b>': '{0} : <b>{1}</b>',
+  'Could not reach the server; nothing was changed.':
+    'Le serveur est injoignable ; rien n’a changé.',
+  'Clients & connectors': 'Applications et connecteurs',
+  'Connected': 'Connecté',
+  'Not connected': 'Non connecté',
+  'Bandwidth': 'Bande passante',
+  'Discovery': 'Découverte',
+  'Sharing': 'Partage'
+};

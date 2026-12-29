@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { coverUrl, searchTracks } from '../../playlistApi.js';
+import { tr } from '../../language/tr.js';
 
 /**
  * Finds tracks in the account's library to add. Each add goes out on its own, so a long session
@@ -33,15 +34,15 @@ export default function AddTracksPanel({ username, onAdd, onClose, onUnauthorize
   return (
     <div className="detail-panel">
       <div className="lib-section-head" style={{ marginBottom: 0 }}>
-        <strong>Add to this playlist</strong>
-        <button type="button" className="pill-btn" onClick={onClose}>Done</button>
+        <strong>{tr('Add to this playlist')}</strong>
+        <button type="button" className="pill-btn" onClick={onClose}>{tr('Done')}</button>
       </div>
       <label className="browse-search">
         <Search size={13} />
         <input
           autoFocus
           value={search}
-          placeholder="Search your library"
+          placeholder={tr('Search your library')}
           onChange={(event) => setSearch(event.target.value)}
         />
       </label>
@@ -61,7 +62,7 @@ export default function AddTracksPanel({ username, onAdd, onClose, onUnauthorize
             <button
               type="button"
               className="icon-btn"
-              title="Add"
+              title={tr('Add')}
               onClick={() => onAdd({ title: track.title, artist: track.subtitle })}
             >
               <Plus size={16} />

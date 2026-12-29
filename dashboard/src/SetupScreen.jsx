@@ -8,8 +8,9 @@ import TextInput from './components/form/TextInput.jsx';
 import { AuthShell } from './AuthScreen.jsx';
 import './setup.css';
 import { copyText } from './clipboard.js';
+import { rich, said, tr } from './language/tr.js';
 
-const STEPS = ['Create admin', 'Save passphrase', 'Sign in'];
+const STEPS = [said('Create admin'), said('Save passphrase'), said('Sign in')];
 const USERNAME_RULE = /^[a-z0-9._-]{1,32}$/;
 
 /**
@@ -42,7 +43,7 @@ export default function SetupScreen({ initialToken, onSignedIn }) {
 
   const cleanName = username.trim().toLowerCase();
   const nameProblem = cleanName && !USERNAME_RULE.test(cleanName)
-    ? 'Use up to 32 letters, numbers, dots, dashes or underscores.'
+    ? tr('Use up to 32 letters, numbers, dots, dashes or underscores.')
     : '';
 
   async function createAdmin(event) {
@@ -78,19 +79,19 @@ export default function SetupScreen({ initialToken, onSignedIn }) {
   }
 
   async function copy() {
-    if (!(await copyText(created.passphrase, 'Copy your passphrase'))) return;
+    if (!(await copyText(created.passphrase, tr('Copy your passphrase')))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 1600);
   }
 
   return (
-    <AuthShell subtitle="Set up your server">
-      <ol className="setup-steps" aria-label="Setup progress">
+    <AuthShell subtitle={tr('Set up your server')}>
+      <ol className="setup-steps" aria-label={tr('Setup progress')}>
         {STEPS.map((label, index) => (
           <li key={label} className={index < step ? 'done' : index === step ? 'current' : ''}
               aria-current={index === step ? 'step' : undefined}>
             <span className="setup-dot">{index < step ? <Check size={12} /> : index + 1}</span>
-            <span className="setup-step-label">{label}</span>
+            <span className="setup-step-label">{tr(label)}</span>
           </li>
         ))}
       </ol>
@@ -98,14 +99,13 @@ export default function SetupScreen({ initialToken, onSignedIn }) {
       {step === 0 && (
         <form onSubmit={createAdmin} className="setup-body">
           <p className="auth-lede">
-            Welcome. This server has no accounts yet, so you are the first. Create the administrator
-            account; it can approve everyone who joins later.
+            {tr('Welcome. This server has no accounts yet, so you are the first. Create the administrator account; it can approve everyone who joins later.')}
           </p>
 
           <Field
             id="setup-token"
-            label={<><TerminalSquare size={13} /> Setup token</>}
-            hint="Printed in the server's log when it started. In Docker: docker logs agro. It works once."
+            label={<><TerminalSquare size={13} /> {tr('Setup token')}</>}
+            hint={tr('Printed in the server\'s log when it started. In Docker: docker logs agro. It works once.')}
           >
             {(field) => (
               <TextInput
@@ -116,15 +116,15 @@ export default function SetupScreen({ initialToken, onSignedIn }) {
                 spellCheck={false}
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                placeholder="paste the token from the log"
+                placeholder={tr('paste the token from the log')}
               />
             )}
           </Field>
           {initialToken && token === initialToken && (
-            <p className="setup-linked"><Check size={13} /> Filled in from the link you opened.</p>
+            <p className="setup-linked"><Check size={13} /> {tr('Filled in from the link you opened.')}</p>
           )}
 
-          <Field id="setup-username" label="Admin username" error={nameProblem}>
+          <Field id="setup-username" label={tr('Admin username')} error={nameProblem}>
             {(field) => (
               <TextInput
                 {...field}
@@ -141,7 +141,7 @@ export default function SetupScreen({ initialToken, onSignedIn }) {
           <button type="submit" className="auth-submit"
                   disabled={busy || !token.trim() || !cleanName || Boolean(nameProblem)}>
             {busy && <Loader2 size={14} className="auth-spin" />}
-            Create administrator
+            {tr('Create administrator')}
           </button>
         </form>
       )}
@@ -149,30 +149,29 @@ export default function SetupScreen({ initialToken, onSignedIn }) {
       {step === 1 && created && (
         <div className="setup-body">
           <p className="auth-lede">
-            This is <strong>{created.username}</strong>'s passphrase. It is shown <strong>once</strong>:
-            the server keeps only a hash and cannot show it again. Store it in a password manager now.
+            {rich('This is the passphrase of <b>{0}</b>. It is shown <b>once</b>: the server keeps only a hash and cannot show it again. Store it in a password manager now.', {}, created.username)}
           </p>
           <div className="auth-passphrase">
             <code>{created.passphrase}</code>
-            <button type="button" className="auth-copy" onClick={copy} aria-label="Copy passphrase">
+            <button type="button" className="auth-copy" onClick={copy} aria-label={tr('Copy passphrase')}>
               {copied ? <Check size={15} /> : <Copy size={15} />}
             </button>
           </div>
 
           <label className="setup-confirm">
             <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} />
-            <span>I have saved this passphrase somewhere safe.</span>
+            <span>{tr('I have saved this passphrase somewhere safe.')}</span>
           </label>
 
           <div className="auth-notice setup-next">
             <ShieldCheck size={15} />
-            <span>We recommend adding two-factor sign-in once you are in. The dashboard will walk you through it.</span>
+            <span>{tr('We recommend adding two-factor sign-in once you are in. The dashboard will walk you through it.')}</span>
           </div>
 
           {error && <p className="auth-error" role="alert">{error}</p>}
           <button type="button" className="auth-submit" disabled={!saved || busy} onClick={finish}>
             {busy ? <Loader2 size={14} className="auth-spin" /> : <KeyRound size={14} />}
-            Continue
+            {tr('Continue')}
           </button>
         </div>
       )}

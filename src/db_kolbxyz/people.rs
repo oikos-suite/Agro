@@ -25,7 +25,7 @@ impl Db {
     pub fn kolbxyz_look(&self, username: &str) -> Result<Option<Person>> {
         self.read()
             .query_row(
-                "SELECT l.subject, l.name, l.picture, l.animal, l.coat, l.planet, l.colour
+                "SELECT l.subject, l.name, l.picture, l.animal, l.coat, l.planet, l.colour, l.language
                    FROM kolbxyz_links l JOIN users u ON u.id = l.user_id
                   WHERE u.username = ?1 COLLATE NOCASE",
                 params![username.trim()],
@@ -40,18 +40,29 @@ impl Db {
                             planet: row.get(5)?,
                             colour: row.get(6)?,
                         },
+                        language: row.get(7)?,
                     })
                 },
             )
             .optional()
     }
 
-    /// Records what a person is called and looks like now.
+    /// Records which language a person has just chosen here, once their account has taken it.
+    pub fn set_kolbxyz_language(&self, subject: &str, language: &str) -> Result<()> {
+        self.conn.lock_recover().execute(
+            "UPDATE kolbxyz_links SET language = ?2 WHERE subject = ?1",
+            params![subject, language],
+        )?;
+        Ok(())
+    }
+
+    /// Records what a person is called, looks like and speaks now.
     pub fn refresh_kolbxyz_person(&self, person: &Person) -> Result<()> {
         let look = &person.look;
         self.conn.lock_recover().execute(
             "UPDATE kolbxyz_links
-                SET name = ?2, picture = ?3, animal = ?4, coat = ?5, planet = ?6, colour = ?7
+                SET name = ?2, picture = ?3, animal = ?4, coat = ?5, planet = ?6, colour = ?7,
+                    language = ?8
               WHERE subject = ?1",
             params![
                 person.id,
@@ -61,6 +72,7 @@ impl Db {
                 look.coat,
                 look.planet,
                 look.colour,
+                person.language,
             ],
         )?;
         Ok(())

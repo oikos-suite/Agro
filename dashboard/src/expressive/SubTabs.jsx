@@ -1,3 +1,5 @@
+import { tr } from '../language/tr.js';
+
 /** A tab's sub-pages as one pill bar: `pages` is `[{ id, label, icon }]`. */
 export default function SubTabs({ pages, active, onOpen, children }) {
   return (
@@ -12,7 +14,7 @@ export default function SubTabs({ pages, active, onOpen, children }) {
             onClick={() => onOpen(id)}
           >
             {Icon && <Icon size={15} />}
-            {label}
+            {tr(label)}
           </button>
         ))}
       </div>

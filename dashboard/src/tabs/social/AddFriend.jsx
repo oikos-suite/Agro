@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import { gql } from '../../api.js';
 import { usePerson } from '../../friends/people.js';
+import { rich, tr } from '../../language/tr.js';
 
 const SEND_REQUEST = `mutation Send($name: String!) { sendFriendRequest(username: $name) }`;
 const REDEEM_CODE = `mutation Redeem($code: String!) { redeemFriendCode(code: $code) }`;
@@ -33,20 +34,20 @@ export default function AddFriend({ username, onClose, onAdded, onUnauthorized }
         ? await gql(REDEEM_CODE, { code: typed })
         : await gql(SEND_REQUEST, { name: typed.toLowerCase() });
       const body = await res.json();
-      if (body?.errors?.length) throw new Error(body.errors[0].message);
+      if (body?.errors?.length) throw new Error(tr(body.errors[0].message));
       if (isCode) {
         const friend = body?.data?.redeemFriendCode;
         // The server answers null for every failure alike, on purpose: see `redeemFriendCode`.
         setNotice(friend
-          ? 'You are friends now.'
-          : 'That code did not work. Codes last a few minutes and work once: ask for a fresh one.');
+          ? tr('You are friends now.')
+          : tr('That code did not work. Codes last a few minutes and work once: ask for a fresh one.'));
         if (friend) setText('');
       } else if (body?.data?.sendFriendRequest) {
-        setNotice(`Request sent to @${typed.toLowerCase()}. They show up here once they accept.`);
+        setNotice(tr('Request sent to @{0}. They show up here once they accept.', typed.toLowerCase()));
         setText('');
       } else {
         // Also deliberately vague on the server's side, so it cannot be used to find accounts.
-        setNotice('No request was sent. The name may be wrong or unlisted, or you are already connected.');
+        setNotice(tr('No request was sent. The name may be wrong or unlisted, or you are already connected.'));
       }
       onAdded?.();
     } catch (err) {
@@ -63,24 +64,26 @@ export default function AddFriend({ username, onClose, onAdded, onUnauthorized }
         <input
           className="form-input add-friend-input"
           autoFocus
-          placeholder="Username or friend code"
-          aria-label="Username or friend code"
+          placeholder={tr('Username or friend code')}
+          aria-label={tr('Username or friend code')}
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
         <button type="submit" className="btn btn-primary" disabled={busy || !text.trim()}>
-          {busy ? 'Adding…' : 'Add'}
+          {busy ? tr('Adding…') : tr('Add')}
         </button>
-        <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
+        <button type="button" className="icon-btn" onClick={onClose} aria-label={tr('Close')}>
           <X size={16} />
         </button>
       </div>
       <p className="add-friend-hint">
-        {notice || 'A friend code comes from the Add friend screen in Wanda or Wander, and lasts a few minutes.'}
+        {notice || tr('A friend code comes from the Add friend screen in Wanda or Wander, and lasts a few minutes.')}
       </p>
       {account && (
         <p className="add-friend-hint">
-          Not here yet? <a href={`${account}/#friends`} target="_blank" rel="noopener noreferrer">Send them a friend link</a> from your kolbxyz account.
+          {rich('Not here yet? <a>Send them a friend link</a> from your kolbxyz account.', {
+            a: (inside) => <a href={`${account}/#friends`} target="_blank" rel="noopener noreferrer">{inside}</a>
+          })}
         </p>
       )}
     </form>

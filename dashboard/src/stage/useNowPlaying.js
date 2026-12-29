@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { formatDuration } from '../api.js';
+import { tr } from '../language/tr.js';
 
 /**
  * What the session shows, ready to draw, for the bar and for the stage alike. A sealed handoff's
@@ -14,7 +15,7 @@ export function describeSession(handoff, nodes) {
     sealed,
     locked,
     playing: handoff.isPlaying,
-    title: locked ? 'Private session' : (handoff.title || 'Nothing playing'),
+    title: locked ? tr('Private session') : (handoff.title || tr('Nothing playing')),
     artist: locked ? '' : handoff.artist,
     album: locked ? '' : handoff.album,
     artwork: locked ? '' : handoff.artworkUrl,

@@ -50,6 +50,10 @@ pub struct Person {
     #[serde(default)]
     pub picture: Option<String>,
     pub look: Look,
+    /// The language they chose for every kolbxyz service, such as `fr`. `None` until they choose
+    /// one, and from an account service that keeps none.
+    #[serde(default)]
+    pub language: Option<String>,
 }
 
 /// How a person has chosen to be drawn. Always complete: what they left open is already decided.
@@ -76,6 +80,7 @@ impl Person {
                 planet: "meadow".into(),
                 colour: "#cdeefa".into(),
             },
+            language: None,
         }
     }
 }

@@ -2,6 +2,7 @@ import { EyeOff, Music2 } from 'lucide-react';
 import Avatar from '../../Avatar.jsx';
 import { usePerson } from '../../friends/people.js';
 import { formatWhen } from './query.js';
+import { tr } from '../../language/tr.js';
 
 /**
  * Each friend as a line: their animal, wearing its headphones and nodding along when they are
@@ -12,7 +13,7 @@ export default function FriendsGrid({ friends, loaded }) {
     return (
       <div className="empty-hint friends-empty">
         <img src="/friends/dance-horse.webp" alt="" />
-        <span>{loaded ? 'No friends yet. Use Add friend, or add them from Wanda or Wander.' : 'Loading…'}</span>
+        <span>{loaded ? tr('No friends yet. Use Add friend, or add them from Wanda or Wander.') : tr('Loading…')}</span>
       </div>
     );
   }
@@ -45,8 +46,8 @@ function FriendRow({ profile, nowPlaying, playing }) {
         ) : (
           <span className="friend-idle">
             {profile.showNowPlaying
-              ? (nowPlaying?.updatedAt ? `Last heard ${formatWhen(nowPlaying.updatedAt)}` : 'Not playing')
-              : <><EyeOff size={15} />Keeps it private</>}
+              ? (nowPlaying?.updatedAt ? tr('Last heard {0}', formatWhen(nowPlaying.updatedAt)) : tr('Not playing'))
+              : <><EyeOff size={15} />{tr('Keeps it private')}</>}
           </span>
         )}
         {profile.bio && <span className="friend-bio">{profile.bio}</span>}

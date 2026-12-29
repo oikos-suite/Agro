@@ -3,6 +3,7 @@ import { useSectionLink } from '../expressive/useSectionLink.js';
 import AccountSettingsTab from './AccountSettingsTab.jsx';
 import LinksTab from './LinksTab.jsx';
 import ImportHistorySection from './settings/ImportHistorySection.jsx';
+import { tr } from '../language/tr.js';
 
 /**
  * The account's own settings, and the share links it has made, on one page. Links had a tab of
@@ -15,10 +16,10 @@ export default function SettingsTab({ username, signIn, onUnauthorized }) {
   return (
     <>
       <AccountSettingsTab username={username} signIn={signIn} onUnauthorized={onUnauthorized} />
-      <Section id="import" title="Import history">
+      <Section id="import" title={tr('Import history')}>
         <ImportHistorySection username={username} onUnauthorized={onUnauthorized} />
       </Section>
-      <Section id="links" title="Share links">
+      <Section id="links" title={tr('Share links')}>
         <LinksTab username={username} onUnauthorized={onUnauthorized} />
       </Section>
     </>

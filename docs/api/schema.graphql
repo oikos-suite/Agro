@@ -896,6 +896,11 @@ type KolbxyzSignIn {
 	Whether linking asks for the passphrase. Without one, it is done from a device that is in.
 	"""
 	hasPassphrase: Boolean!
+	"""
+	The language chosen for that account, such as `fr`: a client speaks it, and hears here when
+	it changes. Absent until one is chosen, and the client then goes on in the device's.
+	"""
+	language: String
 }
 
 type LibraryAlbumPayload {
@@ -1116,6 +1121,12 @@ type Mutation {
 	removed. The index entry survives: another device may still hold it.
 	"""
 	forgetHoldings(userId: String!, deviceId: String!, hashes: [String!]!): Int!
+	"""
+	Tells the caller's kolbxyz account which language they chose here, such as `fr`, so that
+	every kolbxyz service follows. `false` when no account took it: the choice is then this
+	device's own.
+	"""
+	chooseLanguage(language: String!): Boolean!
 	"""
 	Removes a track from the library entirely. It will disappear from all views.
 	"""

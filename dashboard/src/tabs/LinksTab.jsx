@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link2, Share2, Trash2, ExternalLink, Copy, AlertTriangle } from 'lucide-react';
 import { gql } from '../api.js';
 import Disc from '../expressive/Disc.jsx';
+import { day, many, moment, number, tr } from '../language/tr.js';
 
 /**
  * Every link this account has minted, with its hit count and a way to remove it.
@@ -57,20 +58,18 @@ export default function LinksTab({ username, onUnauthorized }) {
       });
       const body = await res.json();
       if (body?.errors?.length) {
-        setNotice(body.errors[0].message);
+        setNotice(tr(body.errors[0].message));
       } else {
         if (body?.data?.deleteLink?.navidromeCleanupRequired) {
           setNotice(
-            'Removed from Agro. The underlying share still exists on your music server — Agro never ' +
-              'holds its password, so it cannot revoke it for you. Delete it from ' +
-              'the server to stop the audio being served.'
+            tr('Removed from Agro. The underlying share still exists on your music server — Agro never holds its password, so it cannot revoke it for you. Delete it from the server to stop the audio being served.')
           );
         }
         setLinks(current => current.filter(item => item.id !== link.id));
       }
     } catch (error) {
       if (error.unauthorized) onUnauthorized?.();
-      else setNotice('Could not reach the server.');
+      else setNotice(tr('Could not reach the server.'));
     } finally {
       setBusy(null);
     }
@@ -81,7 +80,7 @@ export default function LinksTab({ username, onUnauthorized }) {
       {notice && <div className="empty-hint backup-notice"><AlertTriangle size={16} />{notice}</div>}
 
       {links.length === 0 ? (
-        <div className="empty-hint">No links yet. Share a track from Wanda or Wander.</div>
+        <div className="empty-hint">{tr('No links yet. Share a track from Wanda or Wander.')}</div>
       ) : (
         <div className="card">
           <ul className="link-rows">
@@ -99,17 +98,17 @@ export default function LinksTab({ username, onUnauthorized }) {
                   <span className={`link-expiry ${link.expiresAt && link.expiresAt * 1000 < Date.now() ? 'is-expired' : ''}`}>
                     {formatExpiry(link.expiresAt)}
                   </span>
-                  <span className="link-clicks" title={link.lastClickedAt ? `Last opened ${formatWhen(link.lastClickedAt)}` : 'Never opened'}>
-                    <b>{link.clickCount}</b>clicks
+                  <span className="link-clicks" title={link.lastClickedAt ? tr('Last opened {0}', formatWhen(link.lastClickedAt)) : tr('Never opened')}>
+                    <b>{number(link.clickCount)}</b>{many(link.clickCount, 'click', 'clicks')}
                   </span>
                   <span className="link-actions">
-                    <button className="icon-btn" aria-label="Copy link" onClick={() => navigator.clipboard?.writeText(link.url)}>
+                    <button className="icon-btn" aria-label={tr('Copy link')} onClick={() => navigator.clipboard?.writeText(link.url)}>
                       <Copy size={15} />
                     </button>
-                    <a className="icon-btn" aria-label="Open link" href={link.url} target="_blank" rel="noreferrer noopener">
+                    <a className="icon-btn" aria-label={tr('Open link')} href={link.url} target="_blank" rel="noreferrer noopener">
                       <ExternalLink size={15} />
                     </a>
-                    <button className="icon-btn danger" aria-label="Delete link" disabled={busy === link.id} onClick={() => remove(link)}>
+                    <button className="icon-btn danger" aria-label={tr('Delete link')} disabled={busy === link.id} onClick={() => remove(link)}>
                       <Trash2 size={15} />
                     </button>
                   </span>
@@ -125,11 +124,11 @@ export default function LinksTab({ username, onUnauthorized }) {
 
 function formatWhen(unixSeconds) {
   if (!unixSeconds) return '—';
-  return new Date(unixSeconds * 1000).toLocaleString();
+  return moment(unixSeconds * 1000);
 }
 
 function formatExpiry(unixSeconds) {
-  if (!unixSeconds) return 'Never expires';
-  if (unixSeconds * 1000 < Date.now()) return 'Expired';
-  return `Until ${new Date(unixSeconds * 1000).toLocaleDateString()}`;
+  if (!unixSeconds) return tr('Never expires');
+  if (unixSeconds * 1000 < Date.now()) return tr('Expired');
+  return tr('Until {0}', day(unixSeconds * 1000));
 }

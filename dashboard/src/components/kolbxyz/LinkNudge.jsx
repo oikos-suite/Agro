@@ -1,8 +1,8 @@
 import { Link2 } from 'lucide-react';
 import { leaveToLink } from '../../kolbxyz.js';
+import { day, tr } from '../../language/tr.js';
 
-const longDate = (iso) =>
-  new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+const LONG = { day: 'numeric', month: 'long', year: 'numeric' };
 
 /**
  * Asks somebody who was here before to go on with their kolbxyz account, while they are still in.
@@ -14,12 +14,12 @@ export default function LinkNudge({ username, signIn }) {
     <div className="nudge" role="note">
       <Link2 size={20} className="nudge-icon" aria-hidden="true" />
       <div className="nudge-text">
-        <strong>Agro now uses your kolbxyz account.</strong>{' '}
-        Everything you have here comes with you. It takes a minute, once.
-        {signIn.linkBy && ` From ${longDate(signIn.linkBy)}, your devices stop syncing until it is done.`}
+        <strong>{tr('Agro now uses your kolbxyz account.')}</strong>{' '}
+        {tr('Everything you have here comes with you. It takes a minute, once.')}
+        {signIn.linkBy && <> {tr('From {0}, your devices stop syncing until it is done.', day(signIn.linkBy, LONG))}</>}
       </div>
       <button type="button" className="btn btn-primary nudge-action" onClick={() => leaveToLink(username, signIn)}>
-        Use my kolbxyz account
+        {tr('Use my kolbxyz account')}
       </button>
     </div>
   );

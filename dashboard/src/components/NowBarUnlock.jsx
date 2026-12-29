@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Lock, Loader2 } from 'lucide-react';
 import { gql } from '../api.js';
 import { unlockPresence } from '../vault.js';
+import { tr } from '../language/tr.js';
 
 /**
  * Opens a private session in a tab that has no key yet — one signed in before this existed, or
@@ -21,14 +22,14 @@ export default function NowBarUnlock({ onUnlocked }) {
     try {
       const res = await gql(`query { vaultKeyEnvelope { vaultSalt vaultKeyWrapped } }`);
       const envelope = (await res.json())?.data?.vaultKeyEnvelope;
-      if (!envelope) throw new Error('No device has set up a vault key yet');
+      if (!envelope) throw new Error(tr('No device has set up a vault key yet'));
       await unlockPresence(passphrase, envelope.vaultSalt, envelope.vaultKeyWrapped);
       setPassphrase('');
       setOpen(false);
       onUnlocked?.();
     } catch (err) {
       // A wrong passphrase fails inside AES-GCM with an opaque error; say what it almost always is.
-      setError(err instanceof DOMException ? 'That passphrase does not open your vault' : err.message);
+      setError(err instanceof DOMException ? tr('That passphrase does not open your vault') : err.message);
     } finally {
       setBusy(false);
     }
@@ -38,7 +39,7 @@ export default function NowBarUnlock({ onUnlocked }) {
     return (
       <button className="btn btn-secondary" style={{ padding: '4px 10px' }} onClick={() => setOpen(true)}>
         <Lock size={12} />
-        <span>Unlock</span>
+        <span>{tr('Unlock')}</span>
       </button>
     );
   }
@@ -49,13 +50,13 @@ export default function NowBarUnlock({ onUnlocked }) {
         type="password"
         autoFocus
         autoComplete="current-password"
-        placeholder="Passphrase or vault code"
+        placeholder={tr('Passphrase or vault code')}
         value={passphrase}
         onChange={(e) => setPassphrase(e.target.value)}
         style={{ width: '190px' }}
       />
       <button className="btn btn-secondary" style={{ padding: '4px 10px' }} disabled={busy || !passphrase.trim()}>
-        {busy ? <Loader2 size={12} className="auth-spin" /> : 'Open'}
+        {busy ? <Loader2 size={12} className="auth-spin" /> : tr('Open')}
       </button>
       {error && <span style={{ color: 'var(--status-error, #ef4444)', fontSize: '11px' }}>{error}</span>}
     </form>

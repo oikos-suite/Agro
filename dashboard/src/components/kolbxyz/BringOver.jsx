@@ -4,6 +4,7 @@ import Field from '../form/Field.jsx';
 import TextInput from '../form/TextInput.jsx';
 import { bringOver } from '../../kolbxyz.js';
 import { TotpRequiredError } from '../../signIn.js';
+import { tr } from '../../language/tr.js';
 
 /** Claims what somebody had here before, with its passphrase, for the last time it signs anyone in. */
 export default function BringOver({ username: suggested, onDone, onBack }) {
@@ -23,7 +24,7 @@ export default function BringOver({ username: suggested, onDone, onBack }) {
       await onDone(await bringOver(username, passphrase, code), passphrase);
     } catch (err) {
       if (err instanceof TotpRequiredError) {
-        setError(needsCode ? 'That code was not accepted. Try the next one.' : '');
+        setError(needsCode ? tr('That code was not accepted. Try the next one.') : '');
         setNeedsCode(true);
         setCode('');
       } else {
@@ -35,7 +36,7 @@ export default function BringOver({ username: suggested, onDone, onBack }) {
 
   return (
     <form onSubmit={claim}>
-      <Field id="link-username" label="Your username here">
+      <Field id="link-username" label={tr('Your username here')}>
         {(field) => (
           <TextInput
             {...field}
@@ -50,8 +51,8 @@ export default function BringOver({ username: suggested, onDone, onBack }) {
       </Field>
       <Field
         id="link-passphrase"
-        label="Passphrase"
-        hint="Keep it somewhere safe: it still opens your encrypted backups."
+        label={tr('Passphrase')}
+        hint={tr('Keep it somewhere safe: it still opens your encrypted backups.')}
       >
         {(field) => (
           <TextInput
@@ -68,8 +69,8 @@ export default function BringOver({ username: suggested, onDone, onBack }) {
       {needsCode && (
         <Field
           id="link-code"
-          label={<><ShieldCheck size={13} /> Authenticator code</>}
-          hint="Lost your authenticator? Use one of your recovery codes here instead."
+          label={<><ShieldCheck size={13} /> {tr('Authenticator code')}</>}
+          hint={tr('Lost your authenticator? Use one of your recovery codes here instead.')}
         >
           {(field) => (
             <TextInput
@@ -87,10 +88,10 @@ export default function BringOver({ username: suggested, onDone, onBack }) {
       {error && <p className="auth-error" role="alert">{error}</p>}
       <div className="link-choices">
         <button type="submit" className="auth-submit" disabled={busy || !username.trim() || !passphrase.trim()}>
-          {busy && <Loader2 size={14} className="auth-spin" />} Bring my things over
+          {busy && <Loader2 size={14} className="auth-spin" />} {tr('Bring my things over')}
         </button>
         <button type="button" className="link-back" onClick={onBack}>
-          <ArrowLeft size={14} aria-hidden="true" /> Back
+          <ArrowLeft size={14} aria-hidden="true" /> {tr('Back')}
         </button>
       </div>
     </form>

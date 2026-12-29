@@ -24,6 +24,7 @@ Detailed developer guides and architectural specifications in `docs/dev/`:
 | Topic | Pointer / Specification |
 | --- | --- |
 | **Coding Style & Conventions** | [`docs/dev/process/coding-style.md`](docs/dev/process/coding-style.md) |
+| **The Dashboard's Languages** | [`docs/dev/process/dashboard-languages.md`](docs/dev/process/dashboard-languages.md) |
 | **Mandatory Research Workflow** | [`docs/dev/process/research-workflow.md`](docs/dev/process/research-workflow.md) |
 | **Git & Authorship Policy** | [`docs/dev/process/git-and-authorship.md`](docs/dev/process/git-and-authorship.md) |
 | **Architecture & Subsystems** | [`docs/dev/architecture/overview.md`](docs/dev/architecture/overview.md) |

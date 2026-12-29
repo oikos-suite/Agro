@@ -1,25 +1,27 @@
 import { History, KeyRound, Library, Merge, Podcast, Settings, Package } from 'lucide-react';
+import { many, said, tr } from '../../language/tr.js';
 
 /** What each section the app sends is called and drawn as. An unknown one keeps its own name. */
 const SECTIONS = {
-  SETTINGS: { label: 'Settings', icon: Settings },
-  ACCOUNTS: { label: 'Sign-ins', icon: KeyRound },
-  HISTORY: { label: 'History', icon: History },
-  LIBRARY: { label: 'Library', icon: Library },
-  MERGES: { label: 'Merges', icon: Merge },
-  EPISODES: { label: 'Podcasts', icon: Podcast }
+  SETTINGS: { label: said('Settings'), icon: Settings },
+  ACCOUNTS: { label: said('Sign-ins'), icon: KeyRound },
+  HISTORY: { label: said('History'), icon: History },
+  LIBRARY: { label: said('Library'), icon: Library },
+  MERGES: { label: said('Merges'), icon: Merge },
+  EPISODES: { label: said('Podcasts'), icon: Podcast }
 };
 
 export function sectionMeta(name) {
-  return SECTIONS[name] ?? { label: name.charAt(0) + name.slice(1).toLowerCase(), icon: Package };
+  const known = SECTIONS[name];
+  return known
+    ? { ...known, label: tr(known.label) }
+    : { label: name.charAt(0) + name.slice(1).toLowerCase(), icon: Package };
 }
 
 export function ago(iso) {
   const seconds = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  const units = [['day', 86400], ['hour', 3600], ['minute', 60]];
-  for (const [unit, size] of units) {
-    const n = Math.floor(seconds / size);
-    if (n >= 1) return `${n} ${unit}${n === 1 ? '' : 's'} ago`;
-  }
-  return 'just now';
+  if (seconds >= 86400) return many(Math.floor(seconds / 86400), '{0} day ago', '{0} days ago');
+  if (seconds >= 3600) return many(Math.floor(seconds / 3600), '{0} hour ago', '{0} hours ago');
+  if (seconds >= 60) return many(Math.floor(seconds / 60), '{0} minute ago', '{0} minutes ago');
+  return tr('just now');
 }

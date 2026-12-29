@@ -190,4 +190,9 @@ pub(super) const ENTRIES: &[&str] = &[
     // service is `asked_elsewhere`: whoever made it is not shown it here.
     "ALTER TABLE friendships ADD COLUMN at_kolbxyz INTEGER NOT NULL DEFAULT 0;
      ALTER TABLE friendships ADD COLUMN asked_elsewhere INTEGER NOT NULL DEFAULT 0;",
+    // 59 — the language somebody chose for every kolbxyz service, as last heard. Null until they
+    // choose one. Everybody is asked about again, because it may have been chosen before this
+    // server knew to listen for it.
+    "ALTER TABLE kolbxyz_links ADD COLUMN language TEXT;
+     UPDATE kolbxyz_links SET asked_at = 0;",
 ];

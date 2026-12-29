@@ -125,6 +125,8 @@ const SHIPPED: &[&str] = &[
     "72443b94a1caeb81",
     // Friends that are the kolbxyz account's.
     "a1f1b41eae097071",
+    // The language chosen for every kolbxyz service.
+    "99fd9bc8277f2cd5",
 ];
 
 fn digest(migration: &str) -> String {

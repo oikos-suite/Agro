@@ -7,10 +7,11 @@ import BringOver from './BringOver.jsx';
 import ConnectWanda from './ConnectWanda.jsx';
 import FirstTime from './FirstTime.jsx';
 import WhoIsHere from './WhoIsHere.jsx';
+import { said, tr } from '../../language/tr.js';
 
 const BLOCKED = {
-  pending: 'An administrator of this server has to let you in first. Nothing is wrong: sign in again later.',
-  suspended: 'An administrator suspended you on this server, and only they can let you back in. The rest of your kolbxyz account is not concerned.'
+  pending: said('An administrator of this server has to let you in first. Nothing is wrong: sign in again later.'),
+  suspended: said('An administrator suspended you on this server, and only they can let you back in. The rest of your kolbxyz account is not concerned.')
 };
 
 /**
@@ -58,7 +59,7 @@ export default function Arrival({ onSignedIn, onGiveUp }) {
   if (step.step === 'blocked') {
     return (
       <AuthShell subtitle={who}>
-        <div className="auth-notice" role="status">{BLOCKED[step.reason] ?? BLOCKED.suspended}</div>
+        <div className="auth-notice" role="status">{tr(BLOCKED[step.reason] ?? BLOCKED.suspended)}</div>
       </AuthShell>
     );
   }
@@ -68,7 +69,7 @@ export default function Arrival({ onSignedIn, onGiveUp }) {
 
   if (bringing !== null && step.canLink) {
     return (
-      <AuthShell subtitle="With the passphrase you used here, one last time">
+      <AuthShell subtitle={tr('With the passphrase you used here, one last time')}>
         <BringOver username={bringing} onDone={goTo} onBack={() => setBringing(null)} />
       </AuthShell>
     );

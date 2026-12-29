@@ -1,0 +1,107 @@
+/** The library: albums, playlists, sharing them, and links. */
+export const LIBRARY = {
+  'Albums': 'Albums',
+  'Artists': 'Artistes',
+  'Tracks': 'Titres',
+  'Songs': 'Titres',
+  'Title': 'Titre',
+  'Album': 'Album',
+  'Artist': 'Artiste',
+  'Time': 'Durée',
+  'Actions': 'Actions',
+  'Date added': 'Ajouté le',
+  'Added by': 'Ajouté par',
+  '{0} song': '{0} titre',
+  '{0} songs': '{0} titres',
+  'Nothing here yet.': 'Rien ici pour l’instant.',
+  'Move up': 'Monter',
+  'Move down': 'Descendre',
+
+  'Playlists': 'Playlists',
+  'New playlist': 'Nouvelle playlist',
+  'Name the new playlist': 'Nommez la nouvelle playlist',
+  'Create': 'Créer',
+  'No playlists yet. Share one from Wanda, or make one here.':
+    'Aucune playlist pour l’instant. Partagez-en une depuis Wanda, ou créez-en une ici.',
+  'Collaborative': 'À plusieurs',
+  'Collab': 'À plusieurs',
+  'Browse everything': 'Tout parcourir',
+  'Private playlist': 'Playlist privée',
+  'Friends-only playlist': 'Playlist réservée aux amis',
+  'Public playlist': 'Playlist publique',
+  'Add to this playlist': 'Ajouter à cette playlist',
+  'Search your library': 'Chercher dans votre bibliothèque',
+  'This playlist is gone, or no longer shared with you.':
+    'Cette playlist n’existe plus, ou n’est plus partagée avec vous.',
+  'This album is no longer in your library.': 'Cet album n’est plus dans votre bibliothèque.',
+  'Follow': 'Suivre',
+  'Unfollow': 'Ne plus suivre',
+  'Copy this link': 'Copiez ce lien',
+  'Delete “{0}”?': 'Supprimer « {0} » ?',
+  'Everyone following it loses it too.': 'Tous ceux qui la suivent la perdent aussi.',
+  'It could not be deleted': 'La suppression n’a pas fonctionné',
+
+  'Public': 'Public',
+  'Only me': 'Moi seulement',
+  'Friends can edit': 'Les amis peuvent la modifier',
+  'Friends edit, anyone adds': 'Les amis modifient, tout le monde ajoute',
+  'Who can open it': 'Qui peut l’ouvrir',
+  'Who can edit it': 'Qui peut la modifier',
+  'Share it first to let others edit': 'Partagez-la d’abord pour que d’autres la modifient',
+  'Name & details': 'Nom et description',
+  'Description': 'Description',
+  'Add an optional description': 'Ajoutez une description, si vous voulez',
+
+  'Synced': 'Synchronisé',
+  'Out of sync — refreshing': 'Pas à jour, actualisation…',
+  'Out of sync': 'Pas à jour',
+  'No longer shared': 'N’est plus partagée',
+  'Updated by someone else — refreshed.': 'Modifiée par quelqu’un d’autre : elle est à jour.',
+  'Someone else changed this playlist first; {0} of your changes no longer applied.': {
+    one: 'Quelqu’un a modifié cette playlist avant vous : {0} de vos changements ne s’applique plus.',
+    other: 'Quelqu’un a modifié cette playlist avant vous : {0} de vos changements ne s’appliquent plus.'
+  },
+  'Someone else changed this playlist first; your change was applied on top.':
+    'Quelqu’un a modifié cette playlist avant vous : votre changement est venu s’y ajouter.',
+  'This playlist is changing fast — it has been refreshed; try again.':
+    'Cette playlist change vite. Elle est de nouveau à jour : réessayez.',
+  'Someone changed this playlist while you were editing — check it and save again.':
+    'Quelqu’un a modifié cette playlist pendant ce temps. Vérifiez-la, puis enregistrez à nouveau.',
+
+  'Browse': 'Parcourir',
+  'Device': 'Appareil',
+  'All devices': 'Tous les appareils',
+  'Pick a device to see what it is missing':
+    'Choisissez un appareil pour voir ce qui lui manque',
+  '{0} of the {1} shown is missing from this device': '{0} sur {1} manque à cet appareil',
+  '{0} of the {1} shown are missing from this device': '{0} sur {1} manquent à cet appareil',
+  'Offer missing': 'Proposer ce qui manque',
+  'Search artist, album or title': 'Chercher un artiste, un album ou un titre',
+  'Nothing here yet. Turn on Library Sync in Wanda or Wander.':
+    'Rien ici pour l’instant. Activez la synchronisation de la bibliothèque dans Wanda ou Wander.',
+  '{0} — not on this device': '{0} — pas sur cet appareil',
+  'Not here': 'Pas ici',
+  '0 sources': 'Aucune source',
+  'Remove from Server': 'Retirer du serveur',
+  'Remove this from the server?': 'Retirer ceci du serveur ?',
+  'It leaves the server’s index completely.': 'Le serveur ne le connaîtra plus du tout.',
+  'Previous': 'Précédent',
+  'Page {0}': 'Page {0}',
+  'Next': 'Suivant',
+
+  'Share links': 'Liens de partage',
+  'No links yet. Share a track from Wanda or Wander.':
+    'Aucun lien pour l’instant. Partagez un titre depuis Wanda ou Wander.',
+  'Removed from Agro. The underlying share still exists on your music server — Agro never holds its password, so it cannot revoke it for you. Delete it from the server to stop the audio being served.':
+    'Retiré d’Agro. Le partage existe encore sur votre serveur de musique : Agro n’en a jamais le mot de passe et ne peut pas l’annuler pour vous. Supprimez-le sur ce serveur pour que la musique ne soit plus accessible.',
+  'Last opened {0}': 'Ouvert pour la dernière fois le {0}',
+  'Never opened': 'Jamais ouvert',
+  'click': 'clic',
+  'clicks': 'clics',
+  'Copy link': 'Copier le lien',
+  'Open link': 'Ouvrir le lien',
+  'Delete link': 'Supprimer le lien',
+  'Never expires': 'Sans date de fin',
+  'Expired': 'Expiré',
+  'Until {0}': 'Jusqu’au {0}'
+};

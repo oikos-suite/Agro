@@ -39,6 +39,8 @@ pub(super) struct Flow {
 pub struct StartQuery {
     /// What to call this device in the lists, such as `Firefox on Linux`.
     device: Option<String>,
+    /// The language the dashboard is in, such as `fr`, for the page where people sign in.
+    lang: Option<String>,
 }
 
 /// `GET /api/v1/kolbxyz/start` — sends the browser to the kolbxyz account to sign in.
@@ -61,6 +63,7 @@ pub async fn start(
             kolbxyz,
             Errand::SignIn,
             device_name(query.device, "Browser"),
+            query.lang,
         ),
         Err(refused) => refused.to_page(),
     }
@@ -89,6 +92,7 @@ pub async fn start_wanda(
             kolbxyz,
             Errand::Wanda(asked),
             device_name(query.device, "Wanda"),
+            query.lang,
         ),
         Err(refused) => refused.to_page(),
     }
@@ -117,6 +121,7 @@ pub async fn confirm(
                 token_hash: user.token_hash,
             },
             user.device_label,
+            None,
         ),
         Err(refused) => refused.to_page(),
     }
@@ -142,12 +147,18 @@ pub async fn start_link(
     let started =
         delegated(&state).and_then(|kolbxyz| match state.db.has_usable_passphrase(&username)? {
             true => Err(Refused::NotProved),
-            false => Ok(leave(kolbxyz, Errand::Link { username }, user.device_label)),
+            false => Ok(leave(
+                kolbxyz,
+                Errand::Link { username },
+                user.device_label,
+                None,
+            )),
         });
     started.unwrap_or_else(Refused::to_page)
 }
 
-fn leave(kolbxyz: &Kolbxyz, errand: Errand, device: String) -> Response {
+/// `lang` is for somebody the account does not know yet: it speaks its own language to the others.
+fn leave(kolbxyz: &Kolbxyz, errand: Errand, device: String, lang: Option<String>) -> Response {
     let state = random_token();
     let verifier = random_token();
     let browser = random_token();
@@ -157,8 +168,12 @@ fn leave(kolbxyz: &Kolbxyz, errand: Errand, device: String) -> Response {
         Errand::Confirm { .. } | Errand::Link { .. } => "&fresh=1",
         Errand::SignIn | Errand::Wanda(_) => "",
     };
+    let lang = lang
+        .filter(|it| it.len() == 2 && it.bytes().all(|b| b.is_ascii_lowercase()))
+        .map(|it| format!("&lang={it}"))
+        .unwrap_or_default();
     let address = format!(
-        "{}/connect?app={}&challenge={}&redirect={}&state={state}{fresh}",
+        "{}/connect?app={}&challenge={}&redirect={}&state={state}{fresh}{lang}",
         config.account,
         urlencoding::encode(&config.app),
         base64url(&Sha256::digest(&verifier)),

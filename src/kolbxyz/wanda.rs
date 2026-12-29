@@ -30,6 +30,8 @@ pub struct WandaQuery {
     state: String,
     /// What to call this phone in the lists.
     pub(super) device: Option<String>,
+    /// The language Wanda is in, such as `fr`, for the page where people sign in.
+    pub(super) lang: Option<String>,
 }
 
 /// What Wanda asked for, once it looks right.

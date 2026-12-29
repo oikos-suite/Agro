@@ -94,7 +94,7 @@ describe('the account', () => {
     expect(server.asked('purgeScrobbles')).toBe(false);
     press(/history|purge|delete/i);
     await answerDialog('Delete it');
-    expect(await screen.findByText(/purged 12 scrobbles/)).toBeTruthy();
+    expect(await screen.findByText(/12 plays deleted/)).toBeTruthy();
     expect(sent(server, 'purgeScrobbles')).toEqual({ userId: 'me', year: null });
   });
 

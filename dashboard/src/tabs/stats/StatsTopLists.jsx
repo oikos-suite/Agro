@@ -1,10 +1,11 @@
 import { Disc3, Mic2, Music2 } from 'lucide-react';
 import { splitTitle } from './format.js';
+import { said, tr } from '../../language/tr.js';
 
 const LISTS = [
-  { key: 'topArtists', title: 'Artists', icon: Mic2 },
-  { key: 'topAlbums', title: 'Albums', icon: Disc3 },
-  { key: 'topTracks', title: 'Songs', icon: Music2 }
+  { key: 'topArtists', title: said('Artists'), icon: Mic2 },
+  { key: 'topAlbums', title: said('Albums'), icon: Disc3 },
+  { key: 'topTracks', title: said('Songs'), icon: Music2 }
 ];
 
 /** The top five of each, side by side, each row's bar its share of the leader. */
@@ -16,9 +17,9 @@ export default function StatsTopLists({ stats }) {
         const peak = entries[0]?.value || 1;
         return (
           <div key={key} className="card">
-            <div className="card-title"><Icon size={18} />{title}</div>
+            <div className="card-title"><Icon size={18} />{tr(title)}</div>
             {entries.length === 0 ? (
-              <div className="empty-hint">Nothing yet.</div>
+              <div className="empty-hint">{tr('Nothing yet.')}</div>
             ) : (
               <ol className="rank-list">
                 {entries.map((entry, index) => {

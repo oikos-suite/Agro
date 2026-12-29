@@ -6,9 +6,10 @@ import StatsCharts from './stats/StatsCharts.jsx';
 import StatsTopLists from './stats/StatsTopLists.jsx';
 import PopularTab from './PopularTab.jsx';
 import YearInReview from './stats/YearInReview.jsx';
-import { MONTHS } from './stats/format.js';
+import { monthNames } from './stats/format.js';
 import SubTabs from '../expressive/SubTabs.jsx';
 import { useSubPage } from '../expressive/useSubPage.js';
+import { said, tr } from '../language/tr.js';
 
 /**
  * What the whole fleet has been listening to, and — one switch over — what everyone on the server
@@ -33,16 +34,16 @@ const STATS_QUERY = `query Stats($user: String!, $period: String, $device: Strin
 }`;
 
 const PERIODS = [
-  { id: 'WEEK', label: 'This week' },
-  { id: 'MONTH', label: 'This month' },
-  { id: 'YEAR', label: 'This year' },
-  { id: 'ALL', label: 'All time' }
+  { id: 'WEEK', label: said('This week') },
+  { id: 'MONTH', label: said('This month') },
+  { id: 'YEAR', label: said('This year') },
+  { id: 'ALL', label: said('All time') }
 ];
 
 const SCOPES = [
-  { id: 'me', label: 'You', icon: User },
-  { id: 'year', label: 'Year in review', icon: CalendarDays },
-  { id: 'everyone', label: 'Everyone', icon: Users }
+  { id: 'me', label: said('You'), icon: User },
+  { id: 'year', label: said('Year in review'), icon: CalendarDays },
+  { id: 'everyone', label: said('Everyone'), icon: Users }
 ];
 
 const THIS_YEAR = new Date().getFullYear();
@@ -117,23 +118,23 @@ export default function StatsTab({ username, nodes = [], onUnauthorized }) {
       <SubTabs pages={SCOPES} active={scope} onOpen={setScope}>
         {scope === 'me' && (
           <div className="stats-filters">
-            <select className="pill-select" value={period} onChange={e => setPeriod(e.target.value)} aria-label="Period">
-              {PERIODS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
+            <select className="pill-select" value={period} onChange={e => setPeriod(e.target.value)} aria-label={tr('Period')}>
+              {PERIODS.map(p => <option key={p.id} value={p.id}>{tr(p.label)}</option>)}
             </select>
-            <select className="pill-select" value={device} onChange={e => setDevice(e.target.value)} aria-label="Device">
-              <option value="">All devices</option>
+            <select className="pill-select" value={device} onChange={e => setDevice(e.target.value)} aria-label={tr('Device')}>
+              <option value="">{tr('All devices')}</option>
               {devices.map(name => <option key={name} value={name}>{name}</option>)}
             </select>
           </div>
         )}
         {scope === 'year' && (
           <div className="stats-filters">
-            <select className="pill-select" value={year} onChange={e => setYear(Number(e.target.value))} aria-label="Year">
+            <select className="pill-select" value={year} onChange={e => setYear(Number(e.target.value))} aria-label={tr('Year')}>
               {years.map(y => <option key={y} value={y}>{y}</option>)}
             </select>
-            <select className="pill-select" value={month} onChange={e => setMonth(Number(e.target.value))} aria-label="Month">
-              <option value={0}>Whole year</option>
-              {MONTHS.map((name, i) => <option key={name} value={i + 1}>{name}</option>)}
+            <select className="pill-select" value={month} onChange={e => setMonth(Number(e.target.value))} aria-label={tr('Month')}>
+              <option value={0}>{tr('Whole year')}</option>
+              {monthNames('long').map((name, i) => <option key={name} value={i + 1}>{name}</option>)}
             </select>
           </div>
         )}
@@ -143,7 +144,7 @@ export default function StatsTab({ username, nodes = [], onUnauthorized }) {
 
       {scope === 'everyone' && <PopularTab />}
 
-      {scope === 'me' && !shown && <div className="empty-hint">Nothing played yet. Play something in Wanda or Wander.</div>}
+      {scope === 'me' && !shown && <div className="empty-hint">{tr('Nothing played yet. Play something in Wanda or Wander.')}</div>}
 
       {scope === 'me' && shown && (
         <>

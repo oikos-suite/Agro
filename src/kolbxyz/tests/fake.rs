@@ -1,8 +1,8 @@
 //! A stand-in for the kolbxyz account, that answers what the real one is agreed to answer.
 
 use crate::lock::LockExt;
-use answers::{changes, finish, person, sign_out, user};
-use axum::routing::{get, post};
+use answers::{changes, finish, person, sign_out, speak, user};
+use axum::routing::{get, post, put};
 use axum::Router;
 use friends::{between, Between};
 use serde_json::{json, Value};
@@ -44,6 +44,7 @@ struct Code {
 struct Someone {
     name: String,
     animal: String,
+    language: Option<String>,
     stands: Stands,
 }
 
@@ -57,6 +58,7 @@ impl Someone {
                 "animal": self.animal, "coat": 1, "scarf": 4, "hat": "crown",
                 "planet": "lavender", "colour": "#e7defc",
             },
+            "language": self.language,
         })
     }
 }
@@ -93,6 +95,7 @@ impl FakeAccount {
             .route("/v1/apps/agro/changes", get(changes))
             .route("/v1/apps/agro/people/{id}", get(person))
             .route("/v1/apps/agro/people/{id}/friends", post(between))
+            .route("/v1/apps/agro/people/{id}/language", put(speak))
             .with_state(account.clone());
         tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
         account
@@ -105,6 +108,7 @@ impl FakeAccount {
         let someone = Someone {
             name: name.into(),
             animal: "fox".into(),
+            language: None,
             stands: Stands::Fine,
         };
         world.people.insert(id.clone(), someone);
@@ -135,6 +139,17 @@ impl FakeAccount {
         let mut world = self.world.lock_recover();
         world.people.get_mut(id).unwrap().animal = animal.into();
         world.changes.push(id.into());
+    }
+
+    /// The person chooses a language, on their account's page or in another service.
+    pub(super) fn speaks(&self, id: &str, language: &str) {
+        let mut world = self.world.lock_recover();
+        world.people.get_mut(id).unwrap().language = Some(language.into());
+        world.changes.push(id.into());
+    }
+
+    pub(super) fn language_of(&self, id: &str) -> Option<String> {
+        self.world.lock_recover().people[id].language.clone()
     }
 
     /// The person signs every app out, from their own security page.

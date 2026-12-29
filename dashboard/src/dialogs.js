@@ -5,6 +5,8 @@
  * not only a component. Everything is set as text, never as markup: names in here are other
  * people's words.
  */
+import { tr } from './language/tr.js';
+
 function make(tag, className, text = '') {
   const element = document.createElement(tag);
   element.className = className;
@@ -12,7 +14,7 @@ function make(tag, className, text = '') {
   return element;
 }
 
-function open({ title, text, field, action, danger = false, cancel = 'Cancel' }) {
+function open({ title, text, field, action, danger = false, cancel = tr('Cancel') }) {
   return new Promise((resolve) => {
     const dialog = make('dialog', 'ask');
     const form = make('form', 'ask-form');
@@ -58,7 +60,7 @@ function open({ title, text, field, action, danger = false, cancel = 'Cancel' })
 }
 
 /** Resolves what was typed, or null when the question was closed without an answer. */
-export const askText = (title, { text, value, action = 'Save', danger } = {}) =>
+export const askText = (title, { text, value, action = tr('Save'), danger } = {}) =>
   open({ title, text, field: { value }, action, danger });
 
 /** Resolves true only when the action's own button was pressed. */
@@ -66,4 +68,4 @@ export const askYes = (title, { text, action, danger = true }) => open({ title, 
 
 /** Something to read, or a text to copy by hand when `copy` is given. */
 export const tell = (title, { text, copy } = {}) =>
-  open({ title, text, field: copy === undefined ? null : { value: copy, readOnly: true }, action: 'Done', cancel: '' });
+  open({ title, text, field: copy === undefined ? null : { value: copy, readOnly: true }, action: tr('Done'), cancel: '' });

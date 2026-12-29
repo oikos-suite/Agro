@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { gql } from '../api.js';
 import { ConnectorRow, FeatureTile } from './admin/FeatureTiles.jsx';
+import { many, number, said, tr } from '../language/tr.js';
 
 /**
  * What this server does, and the switches for the parts that cost something.
@@ -20,7 +21,7 @@ const TOGGLE = `mutation Toggle($id: String!, $on: Boolean!) {
 }`;
 
 /** Order the groups by what an operator on a small box is likeliest to want to cut first. */
-const CATEGORY_ORDER = ['Bandwidth', 'Social', 'Discovery', 'Sharing'];
+const CATEGORY_ORDER = [said('Bandwidth'), said('Social'), said('Discovery'), said('Sharing')];
 
 function groupByCategory(features) {
   const groups = new Map();
@@ -44,13 +45,13 @@ export default function AdminPluginsTab({ onUnauthorized }) {
     try {
       const body = await (await gql(PLUGINS_QUERY)).json();
       if (body?.errors?.length) {
-        setError(body.errors[0].message);
+        setError(tr(body.errors[0].message));
         return;
       }
       setPlugins(body?.data?.plugins ?? []);
     } catch (e) {
       if (e.unauthorized) onUnauthorized?.();
-      else setError('Could not reach the server.');
+      else setError(tr('Could not reach the server.'));
     }
   }, [onUnauthorized]);
 
@@ -67,20 +68,20 @@ export default function AdminPluginsTab({ onUnauthorized }) {
     try {
       const body = await (await gql(TOGGLE, { id: plugin.id, on: next })).json();
       if (body?.errors?.length) {
-        setError(body.errors[0].message);
+        setError(tr(body.errors[0].message));
         return;
       }
       setPlugins((prev) => prev.map((p) => (p.id === plugin.id ? { ...p, isEnabled: next } : p)));
     } catch (e) {
       if (e.unauthorized) onUnauthorized?.();
-      else setError('Could not reach the server; nothing was changed.');
+      else setError(tr('Could not reach the server; nothing was changed.'));
     } finally {
       setBusy(null);
     }
   }
 
   if (plugins === null) {
-    return <div className="empty-hint">{error || 'Loading…'}</div>;
+    return <div className="empty-hint">{error || tr('Loading…')}</div>;
   }
 
   const features = plugins.filter((p) => p.toggleable);
@@ -93,13 +94,13 @@ export default function AdminPluginsTab({ onUnauthorized }) {
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">Features</div>
-          <span className="feature-count">{on} of {features.length} on</span>
+          <div className="card-title">{tr('Features')}</div>
+          <span className="feature-count">{many(on, '{0} of {1} on', '{0} of {1} on', number(features.length))}</span>
         </div>
-        <p className="card-subtitle">A feature that is off is refused for everyone. Turning it back on loses nothing.</p>
+        <p className="card-subtitle">{tr('A feature that is off is refused for everyone. Turning it back on loses nothing.')}</p>
         {groupByCategory(features).map(([category, group]) => (
           <section key={category} className="feature-group">
-            <span className="stats-overline">{category}</span>
+            <span className="stats-overline">{tr(category)}</span>
             <div className="feature-grid">
               {group.map((feature) => (
                 <FeatureTile key={feature.id} feature={feature} busy={busy === feature.id} onToggle={toggle} />
@@ -110,7 +111,7 @@ export default function AdminPluginsTab({ onUnauthorized }) {
       </div>
 
       <div className="card">
-        <div className="card-title">Clients & connectors</div>
+        <div className="card-title">{tr('Clients & connectors')}</div>
         <ul className="connector-rows">
           {connectors.map((plugin) => <ConnectorRow key={plugin.id} plugin={plugin} />)}
         </ul>

@@ -1,5 +1,7 @@
 import { useRef } from 'react';
 import { ImageIcon, Upload } from 'lucide-react';
+import { formatBytes } from '../api.js';
+import { tr } from '../language/tr.js';
 
 /**
  * Where the new cover comes from: the one already in the files, or an image of your own (browse,
@@ -10,16 +12,16 @@ export default function CoverCard({ currentSrc, picked, onPick, onKeep }) {
   const options = [
     {
       key: 'files',
-      label: 'In the files',
-      meta: currentSrc ? 'What the album shows now' : 'No cover yet',
+      label: tr('In the files'),
+      meta: currentSrc ? tr('What the album shows now') : tr('No cover yet'),
       src: currentSrc,
       on: !picked,
       act: onKeep,
     },
     {
       key: 'mine',
-      label: picked ? picked.name : 'Your image',
-      meta: picked ? `${Math.round(picked.size / 1024)} KB · ${picked.type === 'image/png' ? 'PNG' : 'JPEG'}` : 'Drop, paste or browse',
+      label: picked ? picked.name : tr('Your image'),
+      meta: picked ? `${formatBytes(picked.size)} · ${picked.type === 'image/png' ? 'PNG' : 'JPEG'}` : tr('Drop, paste or browse'),
       src: picked?.url,
       on: Boolean(picked),
       act: () => input.current?.click(),
@@ -29,8 +31,8 @@ export default function CoverCard({ currentSrc, picked, onPick, onKeep }) {
     <div className="card ed-pop ed-cover-card">
       <div className="card-header">
         <div>
-          <div className="card-title"><ImageIcon size={18} /> Cover</div>
-          <div className="card-subtitle">Pick one, or drop a JPEG or PNG anywhere on the page.</div>
+          <div className="card-title"><ImageIcon size={18} /> {tr('Cover')}</div>
+          <div className="card-subtitle">{tr('Pick one, or drop a JPEG or PNG anywhere on the page.')}</div>
         </div>
       </div>
       <div className="ed-covers">

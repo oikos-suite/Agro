@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { TrendingUp } from 'lucide-react';
 import { PopularPodium, PopularRow } from './popular/PopularRows.jsx';
+import { said, tr } from '../language/tr.js';
 
 /**
  * What the fleet has been playing, blinded: the same chart the promo site's Charts page shows,
@@ -9,9 +10,9 @@ import { PopularPodium, PopularRow } from './popular/PopularRows.jsx';
  * absent — see `/api/v1/popular` on the server.
  */
 const WINDOWS = [
-  { label: 'Today', days: 2 },
-  { label: '7 days', days: 7 },
-  { label: '30 days', days: 30 }
+  { label: said('Today'), days: 2 },
+  { label: said('7 days'), days: 7 },
+  { label: said('30 days'), days: 30 }
 ];
 
 export default function PopularTab() {
@@ -22,7 +23,7 @@ export default function PopularTab() {
   const load = useCallback(async () => {
     try {
       const res = await fetch(`/api/v1/popular?days=${days}&limit=20`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error(tr('HTTP {0}', res.status));
       setChart(await res.json());
       setFailed(false);
     } catch {
@@ -48,16 +49,16 @@ export default function PopularTab() {
             className={`segmented-btn ${days === option.days ? 'active' : ''}`}
             onClick={() => setDays(option.days)}
           >
-            {option.label}
+            {tr(option.label)}
           </button>
         ))}
       </div>
 
-      {failed && <div className="empty-hint">Could not load the chart.</div>}
-      {chart && !chart.enabled && <div className="empty-hint">An admin has turned the chart off.</div>}
+      {failed && <div className="empty-hint">{tr('Could not load the chart.')}</div>}
+      {chart && !chart.enabled && <div className="empty-hint">{tr('An admin has turned the chart off.')}</div>}
       {chart?.enabled && tracks.length === 0 && (
         <div className="empty-hint">
-          <TrendingUp size={16} /> Nothing has been played enough to chart yet.
+          <TrendingUp size={16} /> {tr('Nothing has been played enough to chart yet.')}
         </div>
       )}
 

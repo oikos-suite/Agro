@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Disc3, Search, Download, Trash2 } from 'lucide-react';
 import { gql } from '../api.js';
 import { askYes } from '../dialogs.js';
+import { many, number, said, tr } from '../language/tr.js';
 
 /**
  * The library as a wall of covers, with a device picker that greys out what that device is missing.
@@ -29,9 +30,9 @@ const OFFER_MUTATION = `mutation Offer($user: String!, $device: String!) {
 }`;
 
 const KINDS = [
-  { value: 'ALBUM', label: 'Albums' },
-  { value: 'ARTIST', label: 'Artists' },
-  { value: 'TRACK', label: 'Tracks' }
+  { value: 'ALBUM', label: said('Albums') },
+  { value: 'ARTIST', label: said('Artists') },
+  { value: 'TRACK', label: said('Tracks') }
 ];
 
 const PAGE_SIZE = 120;
@@ -76,7 +77,7 @@ export default function LibraryBrowser({ username, isAdmin = false, devices, onU
   const missing = items.filter(item => !item.presentOnDevice).length;
 
   async function deleteItem(id) {
-    if (!(await askYes('Remove this from the server?', { text: 'It leaves the server’s index completely.', action: 'Remove' }))) return;
+    if (!(await askYes(tr('Remove this from the server?'), { text: tr('It leaves the server’s index completely.'), action: tr('Remove') }))) return;
     try {
       await gql(DELETE_ITEM_MUTATION, { user: username, kind, id });
       void load();
@@ -98,17 +99,17 @@ export default function LibraryBrowser({ username, isAdmin = false, devices, onU
     <div className="card">
       <div className="card-header">
         <div>
-          <div className="card-title">Browse</div>
+          <div className="card-title">{tr('Browse')}</div>
           <div className="card-subtitle">
             {device
-              ? `${missing} of ${items.length} shown are missing from this device`
-              : 'Pick a device to see what it is missing'}
+              ? many(missing, '{0} of the {1} shown is missing from this device', '{0} of the {1} shown are missing from this device', number(items.length))
+              : tr('Pick a device to see what it is missing')}
           </div>
         </div>
         {device && missing > 0 && (
           <button className="pill-btn" onClick={offerMissing}>
             <Download size={13} />
-            <span>Offer missing</span>
+            <span>{tr('Offer missing')}</span>
           </button>
         )}
       </div>
@@ -121,13 +122,13 @@ export default function LibraryBrowser({ username, isAdmin = false, devices, onU
               className={`segmented-btn ${kind === option.value ? 'active' : ''}`}
               onClick={() => setKind(option.value)}
             >
-              {option.label}
+              {tr(option.label)}
             </button>
           ))}
         </div>
 
-        <select value={device} onChange={event => setDevice(event.target.value)} aria-label="Device">
-          <option value="">All devices</option>
+        <select value={device} onChange={event => setDevice(event.target.value)} aria-label={tr('Device')}>
+          <option value="">{tr('All devices')}</option>
           {devices.map(node => (
             <option key={node.deviceId} value={node.deviceId}>
               {node.petname}
@@ -139,7 +140,7 @@ export default function LibraryBrowser({ username, isAdmin = false, devices, onU
           <Search size={13} />
           <input
             value={search}
-            placeholder="Search artist, album or title"
+            placeholder={tr('Search artist, album or title')}
             onChange={event => setSearch(event.target.value)}
           />
         </label>
@@ -147,7 +148,7 @@ export default function LibraryBrowser({ username, isAdmin = false, devices, onU
 
       {items.length === 0 ? (
         <div className="empty-hint">
-          {loading ? 'Loading…' : 'Nothing here yet. Turn on Library Sync in Wanda or Wander.'}
+          {loading ? tr('Loading…') : tr('Nothing here yet. Turn on Library Sync in Wanda or Wander.')}
         </div>
       ) : (
         <div className="cover-grid">
@@ -158,7 +159,7 @@ export default function LibraryBrowser({ username, isAdmin = false, devices, onU
               title={
                 item.presentOnDevice
                   ? `${item.title} — ${item.subtitle}`
-                  : `${item.title} — not on this device`
+                  : tr('{0} — not on this device', item.title)
               }
             >
               <div className="cover-art">
@@ -168,16 +169,16 @@ export default function LibraryBrowser({ username, isAdmin = false, devices, onU
                   <Disc3 size={28} />
                 )}
                 {item.sourceCount === 0 ? (
-                  <span className="cover-badge" style={{background: 'var(--danger)'}}>0 sources</span>
+                  <span className="cover-badge" style={{background: 'var(--danger)'}}>{tr('0 sources')}</span>
                 ) : !item.presentOnDevice ? (
-                  <span className="cover-badge">Not here</span>
+                  <span className="cover-badge">{tr('Not here')}</span>
                 ) : null}
                 {/* The index is the server's: removing from it is the administrator's to do, and the
                     server refuses anyone else (`deleteLibraryItem` requires an admin). */}
                 {isAdmin && (
                   <button 
                     className="cover-delete-btn" 
-                    title="Remove from Server"
+                    title={tr('Remove from Server')}
                     onClick={(e) => { e.stopPropagation(); void deleteItem(item.id); }}
                   >
                     <Trash2 size={14} />
@@ -198,15 +199,15 @@ export default function LibraryBrowser({ username, isAdmin = false, devices, onU
       {(page > 0 || items.length === PAGE_SIZE) && (
         <div className="browse-pager">
           <button className="pill-btn" disabled={page === 0} onClick={() => setPage(p => p - 1)}>
-            Previous
+            {tr('Previous')}
           </button>
-          <span>Page {page + 1}</span>
+          <span>{tr('Page {0}', page + 1)}</span>
           <button
             className="pill-btn"
             disabled={items.length < PAGE_SIZE}
             onClick={() => setPage(p => p + 1)}
           >
-            Next
+            {tr('Next')}
           </button>
         </div>
       )}

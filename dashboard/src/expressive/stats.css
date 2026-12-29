@@ -2,7 +2,7 @@
    One huge figure, two tiles beside it, eight weeks as a grid of days next to the hours of a day,
    and short ranked lists. */
 
-.stats-filters { display: flex; gap: 8px; }
+.stats-filters { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .pill-select {
   appearance: none;

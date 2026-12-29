@@ -105,6 +105,37 @@
 :is(.theme-button, .who-chip):hover { scale: 1.05; }
 :is(.theme-button, .who-chip):active { scale: 0.95; }
 
+/* The list a language is chosen from, which LanguageButton.jsx places under its button. */
+.languages {
+  position: fixed;
+  inset: auto;
+  width: 228px;
+  margin: 0;
+  padding: 8px;
+  border: none;
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 10px 34px light-dark(rgb(90 70 30 / 0.2), rgb(6 7 20 / 0.55));
+}
+.languages button {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.languages button:hover { background: var(--well); }
+.languages [aria-pressed='true'], .languages [aria-pressed='true']:hover { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.languages p { padding: 8px 16px; font-size: 14px; line-height: 1.4; }
+
 @keyframes theme-turn { from { rotate: -70deg; scale: 0.5; } }
 
 /* ── A page ────────────────────────────────────────────────────────────────────────────────── */

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ShieldCheck, X } from 'lucide-react';
 import { gql } from './api.js';
+import { rich, tr } from './language/tr.js';
 
 const STATUS = `query { totpStatus { isEnabled isAvailable } }`;
 const QUIET_KEY = 'agro_2fa_nudge_until';
@@ -52,21 +53,21 @@ export default function SecurityNudge({ isAdmin, onOpenSettings }) {
     <div className="nudge" role="note">
       <ShieldCheck size={20} className="nudge-icon" />
       <div className="nudge-text">
-        <strong>Turn on two-factor sign-in.</strong>
+        <strong>{tr('Turn on two-factor sign-in.')}</strong>
         {status.isAvailable ? (
-          <span className="nudge-why"> A leaked passphrase alone won't be enough.</span>
+          <span className="nudge-why"> {tr('A leaked passphrase alone won\'t be enough.')}</span>
         ) : isAdmin ? (
-          <span> The server could not create its key file. Check that its data folder is writable, or set <code>AGRO_SECRET_KEY</code> yourself.</span>
+          <span> {rich('The server could not create its key file. Check that its data folder is writable, or set <code>AGRO_SECRET_KEY</code> yourself.')}</span>
         ) : (
-          <span> This server is not set up for it yet. Ask its administrator.</span>
+          <span> {tr('This server is not set up for it yet. Ask its administrator.')}</span>
         )}
       </div>
       {status.isAvailable && (
         <button type="button" className="pill-btn nudge-action" onClick={onOpenSettings}>
-          Set it up
+          {tr('Set it up')}
         </button>
       )}
-      <button type="button" className="nudge-close" onClick={dismiss} aria-label="Not now">
+      <button type="button" className="nudge-close" onClick={dismiss} aria-label={tr('Not now')}>
         <X size={16} />
       </button>
     </div>
