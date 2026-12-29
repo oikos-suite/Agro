@@ -3,6 +3,7 @@
    footer pointing at the project. */
 
 .auth-stage {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
   grid-template-rows: 1fr auto;
@@ -14,7 +15,6 @@
   padding: 32px var(--gutter) 20px;
 }
 
-.auth-stage { position: relative; }
 .auth-language { position: absolute; z-index: 2; top: 20px; right: var(--gutter); }
 
 .auth-hero { display: flex; flex-direction: column; align-items: center; text-align: center; }
