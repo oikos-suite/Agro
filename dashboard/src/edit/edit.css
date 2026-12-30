@@ -171,7 +171,7 @@
 .ed-diff-table { width: 100%; border-collapse: collapse; font-size: 15px; }
 .ed-diff-table td { padding: 3px 6px 3px 0; vertical-align: top; }
 .ed-diff-table .ed-diff-path { padding-top: 10px; color: var(--quiet); }
-.ed-diff-field { width: 100px; color: var(--quiet); font-weight: 800; }
+.ed-diff-field { width: 116px; color: var(--quiet); font-weight: 800; }
 .ed-diff-table s, .ed-move s, .ed-diff-arrow { color: var(--quiet); }
 .ed-diff-arrow { width: 22px; }
 .ed-move { line-height: 1.7; }

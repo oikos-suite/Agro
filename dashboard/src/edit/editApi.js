@@ -28,7 +28,7 @@ export class EditError extends Error {
   }
 }
 
-async function call(path, { method = 'GET', json, body, contentType } = {}) {
+export async function call(path, { method = 'GET', json, body, contentType } = {}) {
   const headers = { Authorization: `Bearer ${getToken()}` };
   const held = grant.get();
   if (held) headers['x-agro-edit-grant'] = held;
@@ -55,7 +55,7 @@ async function call(path, { method = 'GET', json, body, contentType } = {}) {
   return parsed;
 }
 
-const query = (params) => new URLSearchParams(params).toString();
+export const query = (params) => new URLSearchParams(params).toString();
 
 export const editStatus = () => call('/api/v1/edit/status');
 

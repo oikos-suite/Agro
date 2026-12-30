@@ -1,19 +1,33 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Disc3, Plus, Users } from 'lucide-react';
+import { Disc3, Plus, Sparkles, Users } from 'lucide-react';
 import { coverUrl, createPlaylist, listAlbums, listFollowed, listPlaylists } from '../playlistApi.js';
 import PlaylistCover from '../components/library/PlaylistCover.jsx';
 import PersonName from '../friends/PersonName.jsx';
 import { askText } from '../dialogs.js';
+import { editStatus } from '../edit/editApi.js';
 import { tr } from '../language/tr.js';
 
 /**
  * The Library tab's front page: playlists first, then albums, each a wall of covers that opens a
  * full page. Playlists are the caller's own, those they follow, and those shared with them.
  */
-export default function LibraryOverview({ username, onOpenPlaylist, onOpenAlbum, onBrowseAll, onUnauthorized }) {
+export default function LibraryOverview({ username, isAdmin, onOpenPlaylist, onOpenAlbum, onBrowseAll, onTidyUp, onUnauthorized }) {
   const [playlists, setPlaylists] = useState(null);
   const [albums, setAlbums] = useState(null);
   const [error, setError] = useState('');
+  const [editable, setEditable] = useState(false);
+
+  // Whether the music folder can be edited here. An administrator is let in without: the page then
+  // says what is missing.
+  useEffect(() => {
+    let live = true;
+    editStatus()
+      .then((status) => live && setEditable(status.available))
+      .catch(() => live && setEditable(false));
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -95,6 +109,9 @@ export default function LibraryOverview({ username, onOpenPlaylist, onOpenAlbum,
         <div className="lib-section-head">
           <h2 className="lib-section-title">{tr('Albums')}</h2>
           <div className="lib-section-actions">
+            {(editable || isAdmin) && (
+              <button type="button" className="pill-btn" onClick={onTidyUp}><Sparkles size={17} /> {tr('Tidy up')}</button>
+            )}
             <button type="button" className="pill-btn" onClick={onBrowseAll}>{tr('Browse everything')}</button>
           </div>
         </div>

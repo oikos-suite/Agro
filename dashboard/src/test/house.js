@@ -96,7 +96,23 @@ export const HOUSE_REST = {
   '/api/v1/setup-status': { body: { needsSetup: false } },
   '/api/v1/kolbxyz/config': { body: { enabled: false } },
   '/api/v1/oidc/config': { body: { enabled: false } },
-  '/api/v1/edit/status': { body: { available: true, server: 'Navidrome', unlocked: false, serverUser: null } },
+  '/api/v1/edit/status': { body: { available: true, server: 'Navidrome', unlocked: true, serverUser: 'kolb' } },
+  '/api/v1/edit/tidy': {
+    body: {
+      phase: 'idle', done: 0, total: 0, folder: '', cancelled: false, error: null,
+      last: { finishedAt: Math.floor(Date.parse(ago(2)) / 1000), files: 1412, writable: true },
+      kinds: [{ kind: 'splitAlbum', count: 2, fixable: 2 }, { kind: 'unreadable', count: 1, fixable: 0 }]
+    }
+  },
+  '/api/v1/edit/tidy/findings': {
+    body: {
+      findings: ['Tidewater', 'Tidal'].map((album) => ({
+        id: album, kind: 'splitAlbum', folder: `Marlow Quay/${album}`, title: '', album, albumArtist: 'Marlow Quay', files: 3, songs: 12,
+        examples: [], copies: [], coverPx: null, error: null, coverKey: null, fix: { albumArtist: 'Marlow Quay', album },
+        spellings: [{ albumArtist: 'Marlow Quay', album, songs: 9 }, { albumArtist: 'marlow quay', album, songs: 1 }]
+      }))
+    }
+  },
   '/api/v1/popular': {
     body: { enabled: true, compared: true, tracks: [['Low Water', 1], ['Ebb', 4], ['Slack', null], ['Flood', 4]].map(([title, previous_rank], i) => ({ title, artist: 'Marlow Quay', album: 'Tidal', cover_url: null, count: 90 - i, previous_rank })) }
   }

@@ -3,7 +3,7 @@
    pointer. A playlist or an album opens on its cover, its record slid halfway out. */
 
 .lib-section + .lib-section { margin-top: 38px; }
-.lib-section-head { align-items: center; }
+.lib-section-head { flex-wrap: wrap; align-items: center; }
 .lib-section-title { font-size: 21px; font-weight: 800; letter-spacing: -0.01em; }
 
 .cover-grid { grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 24px 18px; }

@@ -114,5 +114,6 @@ export const TOLD = {
     'Le serveur de musique a refusé ce nom ou ce mot de passe',
   'that account does not administer the music server':
     'Ce compte n’administre pas le serveur de musique',
-  'nothing in the batch changes anything': 'Aucun de ces changements ne modifie quoi que ce soit'
+  'nothing in the batch changes anything': 'Aucun de ces changements ne modifie quoi que ce soit',
+  'the library is already being checked': 'La bibliothèque est déjà en cours de vérification'
 };

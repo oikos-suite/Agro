@@ -15,9 +15,10 @@ import { number, rich, tr } from '../language/tr.js';
 /**
  * The album page in edit mode: unlock with the music server, then edit the album's folder in place
  * (fields where the text was, a cover picker, file names tidied on request), review what the
- * server says will change, and apply it.
+ * server says will change, and apply it. The album is named by `albumId`, or by the `folder` it is in
+ * for one the library index does not know.
  */
-export default function AlbumEditor({ albumId, coverSrc, back, onClose, onApplied }) {
+export default function AlbumEditor({ albumId, folder: only, coverSrc, back, doneLabel, onClose, onApplied }) {
   const [stage, setStage] = useState('loading');
   const [status, setStatus] = useState(null);
   const [folders, setFolders] = useState([]);
@@ -58,6 +59,7 @@ export default function AlbumEditor({ albumId, coverSrc, back, onClose, onApplie
       setStatus(found);
       if (!found.available) return setStage('off');
       if (!found.unlocked) return setStage('locked');
+      if (only !== undefined) return loadFolder(only);
       const located = await locateAlbum(albumId);
       setFolders(located.folders);
       if (located.folders.length === 0) return setStage('nowhere');
@@ -65,7 +67,7 @@ export default function AlbumEditor({ albumId, coverSrc, back, onClose, onApplie
     } catch (failure) {
       return fail(failure);
     }
-  }, [albumId, loadFolder, fail]);
+  }, [albumId, only, loadFolder, fail]);
 
   useEffect(() => {
     open();
@@ -102,8 +104,8 @@ export default function AlbumEditor({ albumId, coverSrc, back, onClose, onApplie
 
   if (stage === 'review') {
     return (
-      <ReviewApply title={draft.album.album || tr('Album')} folder={folder} listing={listing} request={review}
-        cover={cover} serverUser={status?.serverUser}
+      <ReviewApply title={draft.album.album || tr('Album')} heading={draft.album.album || tr('Album')} folder={folder} listing={listing}
+        requests={review} cover={cover} serverUser={status?.serverUser} doneLabel={doneLabel || tr('Back to the album')}
         onBack={(ran) => (ran ? loadFolder(folder) : setStage('edit'))} onApplied={() => onApplied(albumIdAfter(draft))} />
     );
   }
@@ -129,7 +131,8 @@ export default function AlbumEditor({ albumId, coverSrc, back, onClose, onApplie
     const bad = invalid(draft);
     if (bad.length) return setError(tr('Numbers only, above zero: check the {0}.', bad.map((f) => (f === 'year' ? tr('year') : tr('track numbers'))).join(tr(' and '))));
     setError('');
-    setReview(request(listing, draft, { organize, label: tr('Edit {0}', draft.album.album || tr('album')) }));
+    const asked = request(listing, draft, { organize, label: tr('Edit {0}', draft.album.album || tr('album')) });
+    setReview(asked.files.length > 0 ? [asked] : []);
     return setStage('review');
   };
 

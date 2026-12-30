@@ -1,57 +1,43 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Check, FolderInput, ListChecks, Play, Tags, Undo2 } from 'lucide-react';
+import { ArrowLeft, Check, ListChecks, Play, Undo2 } from 'lucide-react';
 import { applyBatch, previewBatch, putCover } from './editApi.js';
 import { folderAfter } from './draft.js';
 import { STEPS, currentStep, failure, summary } from './progress.js';
+import ReviewChanges from './ReviewChanges.jsx';
 import { useBatches } from './useBatches.js';
-import { many, said, tr } from '../language/tr.js';
+import { many, tr } from '../language/tr.js';
 
-const FIELD_NAMES = {
-  title: said('Title'), artist: said('Artist'), album: said('Album'), albumArtist: said('Album artist'),
-  trackNo: said('Track'), discNo: said('Disc'), year: said('Year'), genre: said('Genre'),
-};
-const shown = (value) => (value === null || value === undefined || value === '' ? tr('none') : String(value));
-
-function TagDiff({ change }) {
-  const fields = Object.keys(FIELD_NAMES).filter((f) => shown(change.before[f]) !== shown(change.after[f]));
-  return (
-    <>
-      <tr><td colSpan={4} className="ed-mono ed-diff-path">{change.path}</td></tr>
-      {fields.map((f) => (
-        <tr key={f}>
-          <td className="ed-diff-field">{tr(FIELD_NAMES[f])}</td>
-          <td><s>{shown(change.before[f])}</s></td>
-          <td className="ed-diff-arrow">→</td>
-          <td><b>{shown(change.after[f])}</b></td>
-        </tr>
-      ))}
-    </>
-  );
+/** What every request would change, asked one after the other: each makes the server read its files. */
+async function previewAll(requests) {
+  const changes = [];
+  for (const request of requests) changes.push(...(await previewBatch(request)).changes);
+  return changes;
 }
 
 /**
  * What applying will do, then doing it: the server's own preview of every tag change and move,
  * and the five steps as the journal reports them, with the batch's undo once it is done.
+ *
+ * `requests` run one after the other. `heading` names what they all belong to; without one, each
+ * folder's changes are named after it. `note` is something to know before applying.
  */
-export default function ReviewApply({ title, folder, listing, request, cover, serverUser, onBack, onApplied }) {
+export default function ReviewApply({
+  title, heading, folder, listing, requests, cover, serverUser, note, doneLabel,
+  undoneLabel = tr('Back to editing'), onBack, onApplied
+}) {
   const [changes, setChanges] = useState(null);
   const [error, setError] = useState('');
   const batches = useBatches();
-  const hasTags = request.files.length > 0;
 
   useEffect(() => {
     let live = true;
-    if (!hasTags) {
-      setChanges([]);
-      return undefined;
-    }
-    previewBatch(request)
-      .then((planned) => live && setChanges(planned.changes))
+    previewAll(requests)
+      .then((planned) => live && setChanges(planned))
       .catch((failed) => live && setError(failed.message));
     return () => {
       live = false;
     };
-  }, [request, hasTags]);
+  }, [requests]);
 
   if (error) {
     return (
@@ -69,8 +55,7 @@ export default function ReviewApply({ title, folder, listing, request, cover, se
   const total = retags.length + moves.length + (cover ? 1 : 0);
 
   function apply() {
-    const steps = [];
-    if (retags.length || moves.length) steps.push(() => applyBatch(request));
+    const steps = retags.length || moves.length ? requests.map((request) => () => applyBatch(request)) : [];
     if (cover) {
       const target = folderAfter(folder, changes, listing.tracks.map((t) => t.path));
       steps.push(() => putCover(target, cover.file));
@@ -94,30 +79,8 @@ export default function ReviewApply({ title, folder, listing, request, cover, se
             <div className="card-subtitle">{tr('{0} · signed as {1}', summary(changes, cover), serverUser)}</div>
           </div>
         </div>
-        <div className="ed-review-grid">
-          {cover && (
-            <div className="ed-diff ed-diff-cover">
-              <img src={cover.url} alt="" className="ed-review-cover" />
-              <div><b>{tr('New cover')}</b><div className="card-subtitle">{tr('Written beside the tracks and into each file.')}</div></div>
-            </div>
-          )}
-          {retags.length > 0 && (
-            <div className="ed-diff">
-              <div className="ed-row"><Tags size={18} className="quiet-icon" /><b>{title}</b></div>
-              <table className="ed-diff-table">
-                <tbody>{retags.map((c) => <TagDiff key={c.path} change={c} />)}</tbody>
-              </table>
-            </div>
-          )}
-          {moves.length > 0 && (
-            <div className="ed-diff">
-              <div className="ed-row"><FolderInput size={18} className="quiet-icon" /><b>{tr('Files that move')}</b></div>
-              {moves.map((m) => (
-                <div key={m.from} className="ed-mono ed-move"><s>{m.from}</s><br />{m.to}</div>
-              ))}
-            </div>
-          )}
-        </div>
+        {note}
+        <ReviewChanges heading={heading} cover={cover} retags={retags} moves={moves} />
       </div>
       <div className="card">
         <div className="card-header">
@@ -146,7 +109,7 @@ export default function ReviewApply({ title, folder, listing, request, cover, se
         {stopped && <div className="ed-error" role="alert">{stopped}</div>}
         <div className="ed-row">
           {batches.phase === 'applied' ? (
-            <button type="button" className="btn btn-primary" onClick={onApplied}><Check size={18} /> {tr('Back to the album')}</button>
+            <button type="button" className="btn btn-primary" onClick={onApplied}><Check size={18} /> {doneLabel}</button>
           ) : (
             <button type="button" className="btn btn-primary" onClick={apply} disabled={batches.phase !== 'idle'}><Play size={18} /> {cta}</button>
           )}
@@ -154,7 +117,7 @@ export default function ReviewApply({ title, folder, listing, request, cover, se
             <button type="button" className="btn btn-secondary" onClick={batches.undo}><Undo2 size={18} /> {tr('Undo this batch')}</button>
           )}
           {batches.phase === 'undone' && (
-            <button type="button" className="btn btn-secondary" onClick={() => onBack(true)}><ArrowLeft size={18} /> {tr('Back to editing')}</button>
+            <button type="button" className="btn btn-secondary" onClick={() => onBack(true)}><ArrowLeft size={18} /> {undoneLabel}</button>
           )}
         </div>
       </div>

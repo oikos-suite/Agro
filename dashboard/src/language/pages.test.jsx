@@ -52,6 +52,7 @@ const PAGES = [
   ['social', 'L’hymne du mois'],
   ['library', 'List mine'],
   ['library/browse', 'Ebb'],
+  ['library/tidy', 'Tidewater'],
   ['library/playlist/mine', 'Low Water'],
   ['library/album/al1', 'Low Water'],
   ['stats', '812'],
