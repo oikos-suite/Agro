@@ -242,7 +242,7 @@ The listener always binds `0.0.0.0`. The database path is **relative** (`agro_da
 ```ini
 Environment=AGRO_ARCHIVE_HOOK=docker exec -u www-data nextcloud php occ files:scan --path="alpha/files/Music"
 ```
-The metadata editor writes tags, covers and file names in `AGRO_LIBRARY_ROOT` (mounted read-write), then runs the hook so the server rescans. For renames and tag changes in one batch the hook must wait for the scan to finish; see [the editor's notes](docs/dev/architecture/metadata-editor.md#the-rescan-hook).
+The metadata editor writes tags, covers and file names in `AGRO_LIBRARY_ROOT` (mounted read-write), then runs the hook so the server rescans. **Tidy up**, in the dashboard's library, checks that folder when asked and suggests fixes for albums in pieces, missing tags and covers; it never deletes a file. For renames and tag changes in one batch the hook must wait for the scan to finish; see [the editor's notes](docs/dev/architecture/metadata-editor.md#the-rescan-hook).
 
 Archived files are created `0664`, so a setgid library shared with another service stays writable by both.
 
