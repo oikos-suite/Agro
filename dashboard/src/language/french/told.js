@@ -56,6 +56,11 @@ export const TOLD = {
     'Garde les trois dernières sauvegardes de chaque compte, scellées sur l’appareil avec une clé que ce serveur n’a jamais.',
   'Disk: up to three backups of at most 8 MiB per account':
     'Disque : jusqu’à trois sauvegardes de 8 Mio au plus par compte',
+  'Daily database copies': 'Copies de la base',
+  'Copies this server\'s own database once a day, to go back to if the file is damaged. The copy made before an update does not depend on this switch.':
+    'Copie chaque jour la base de données de ce serveur, pour y revenir si le fichier est abîmé. La copie faite avant une mise à jour ne dépend pas de ce réglage.',
+  'Disk: the size of the database, for each of the last seven days unless set otherwise':
+    'Disque : la taille de la base, pour chacun des sept derniers jours sauf autre réglage',
   'Storage': 'Stockage',
 
   'Wander TUI Connector': 'Wander, sur ordinateur',
