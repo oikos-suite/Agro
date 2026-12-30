@@ -1,4 +1,4 @@
-//! Migrations 50 onwards. **Append only** — see the module comment in `migrations.rs`.
+//! Migrations 50 to 59. **Append only** — see the module comment in `migrations.rs`.
 
 pub(super) const ENTRIES: &[&str] = &[
     // 50 — a shared playlist stays in sync, and its owner can let others edit it.

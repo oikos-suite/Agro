@@ -40,6 +40,7 @@ mod db_replay;
 mod db_short_link_preview;
 mod db_short_links;
 mod db_social;
+mod db_tidy;
 mod db_vault;
 mod edit;
 mod embedded_dashboard;

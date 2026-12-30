@@ -2,16 +2,16 @@
 
 use super::change::{parent_of, Change};
 use super::files::{self, Claims};
-use super::{tags, TagPatch};
+use super::{tags, TagPatch, TagValues};
 use crate::storage::{self, Filing};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::Path;
 
 /// More than any album or box set; a batch larger than this is a mistake, or a whole library.
 pub const MAX_FILES: usize = 2000;
 
-#[derive(Deserialize, utoipa::ToSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct EditRequest {
     /// Shown in the history, such as "Fix album title".
@@ -22,13 +22,17 @@ pub struct EditRequest {
     pub organize: bool,
 }
 
-#[derive(Deserialize, utoipa::ToSchema)]
+#[derive(Clone, Debug, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct FileEdit {
     /// Relative to the library root, as the folder listing gives it.
     pub path: String,
     #[serde(default)]
     pub tags: TagPatch,
+    /// The tags the file had when this edit was thought of. When given, a file that has others
+    /// now refuses the batch instead of being fixed for a problem it may no longer have.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seen: Option<TagValues>,
 }
 
 /// The changes `request` makes, moves first. Blocking: it reads every file's tags.
@@ -51,6 +55,9 @@ pub fn plan(root: &Path, request: &EditRequest) -> Result<Vec<Change>, String> {
         let before = tags::read(&absolute)
             .map_err(|e| format!("{relative}: {e}"))?
             .values;
+        if edit.seen.as_ref().is_some_and(|seen| *seen != before) {
+            return Err(format!("{relative} was changed by something else since"));
+        }
         let after = edit.tags.apply_to(&before);
         let mut path = relative.clone();
         if request.organize {
@@ -81,7 +88,7 @@ pub fn plan(root: &Path, request: &EditRequest) -> Result<Vec<Change>, String> {
 }
 
 /// Where a file with these tags belongs. Refuses rather than filing under "Unknown Artist".
-fn shelf_for(values: &tags::TagValues, absolute: &Path) -> Result<String, String> {
+fn shelf_for(values: &TagValues, absolute: &Path) -> Result<String, String> {
     let artist = values
         .album_artist
         .as_deref()

@@ -129,7 +129,7 @@ pub fn variants_of(title: &str) -> String {
 /// Punctuation removal is what lets "(Live)", "- Live" and "[live]" all reduce to the same token.
 /// Decomposing to NFD and dropping the combining marks is what makes "Beyoncé" and "Beyonce" the
 /// same artist.
-fn fold(value: &str) -> String {
+pub fn fold(value: &str) -> String {
     let decomposed: String = value
         .to_lowercase()
         .nfd()

@@ -19,6 +19,14 @@ use std::path::Path;
 const FOLDER_COVER_STEMS: &[&str] = &["cover", "folder", "front", "album"];
 const IMAGE_EXTENSIONS: &[&str] = &["jpg", "jpeg", "png", "webp", "gif", "bmp"];
 
+/// Whether a file beside the tracks is one servers show as the album's cover.
+pub fn is_beside(name: &str) -> bool {
+    let lower = name.to_lowercase();
+    lower.rsplit_once('.').is_some_and(|(stem, ext)| {
+        FOLDER_COVER_STEMS.contains(&stem) && IMAGE_EXTENSIONS.contains(&ext)
+    })
+}
+
 #[derive(Deserialize, utoipa::IntoParams)]
 pub struct CoverQuery {
     /// The album's folder, relative to the library root.
@@ -91,11 +99,7 @@ fn plan(root: &Path, folder: &str, image: &[u8]) -> Result<Vec<Change>, String> 
     }
     let mut set_aside = Vec::new();
     for name in &listing.others {
-        let lower = name.to_lowercase();
-        let is_cover = lower.rsplit_once('.').is_some_and(|(stem, ext)| {
-            FOLDER_COVER_STEMS.contains(&stem) && IMAGE_EXTENSIONS.contains(&ext)
-        });
-        if is_cover {
+        if is_beside(name) {
             let bytes = std::fs::read(absolute.join(name))
                 .map_err(|e| format!("could not read {name}: {e}"))?;
             set_aside.push(SetAside {
