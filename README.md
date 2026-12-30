@@ -57,7 +57,7 @@ Agro is the optional server behind [Wanda](https://github.com/oikos-suite/Wanda)
 | **0 telemetry** | Nothing phones home, ever. |
 | **0 social switches on** | Now playing, stats and discoverability all default to off. |
 | **171 boundary tests** | Five suites prove that no account can read what it should not. 205 tests in total. |
-| **12 features** | Each one can be switched off server-wide from the dashboard, with its cost shown. |
+| **13 features** | Each one can be switched off server-wide from the dashboard, with its cost shown. |
 
 ---
 
@@ -237,6 +237,9 @@ The listener always binds `0.0.0.0`. The database path is **relative** (`agro_da
 | `AGRO_SUBSONIC_NAME` | The name the dashboard shows for that server. Default: its host name. |
 | `AGRO_SCROBBLE_RETENTION_DAYS` | Delete listening history older than this. Default: kept forever. |
 | `AGRO_AUDIT_RETENTION_DAYS` | Delete security events older than this. Default `180`. |
+| `AGRO_SNAPSHOT_DIR` | Where the server keeps [copies of its database](#backups-and-going-back). Default: `snapshots`, beside the database. Not inside `AGRO_LIBRARY_ROOT`. |
+| `AGRO_SNAPSHOT_KEEP` | How many daily copies to keep, and for how many days. Default `7`, `0` = none. |
+| `AGRO_SKIP_UPDATE_COPY` | `1` lets an update change the database without copying it first. For one start, when there is no room for a copy. |
 
 **Archive hook example** (Nextcloud):
 ```ini
@@ -286,9 +289,9 @@ There, `AGRO_SIGNUP` unset lets newcomers straight in; `approval` makes them wai
 
 ### Turning features off
 
-**Server → Features** in the dashboard lists every server feature that costs CPU, disk or bandwidth, with what each one costs, and lets an admin switch it off for the whole server: audio relay, library uploads & transfers, the privacy proxy, share links, friends' now playing, listen along, jams, acoustic search, Agro Wrapped, the popular chart, blends and cloud backups.
+**Server → Features** in the dashboard lists every server feature that costs CPU, disk or bandwidth, with what each one costs, and lets an admin switch it off for the whole server: audio relay, library uploads & transfers, the privacy proxy, share links, friends' now playing, listen along, jams, acoustic search, Agro Wrapped, the popular chart, blends, cloud backups and the daily copies of the database.
 
-A feature that is off is refused: `403` with `"code": "FEATURE_DISABLED"` over HTTP, a GraphQL error with the same code. Clients read the current state from `serverFeatures`. Everything is on until switched off, and switching a feature back on loses nothing.
+A feature that is off is refused: `403` with `"code": "FEATURE_DISABLED"` over HTTP, a GraphQL error with the same code. Clients read the current state from `serverFeatures`. Everything is on until switched off, and switching a feature back on loses nothing. Only the daily copies run out while they are off, as they would have anyway.
 
 ---
 
@@ -424,6 +427,52 @@ Agro has no cap on players, devices per account or people in a jam. The ceiling 
 | **Group recaps** | Up to 25 friends per circle. |
 | **Login, signup, bootstrap** | 10 attempts per 5 minutes per IP. |
 | **Song drops** | 20 per hour per account. |
+
+### Backups and going back
+
+An update can change the database, and an older Agro does not understand the result. So the server keeps copies, in `snapshots/` beside `agro_data.db` (`/opt/agro/data/snapshots` in Docker, on the data volume):
+
+| Copy | When | Kept |
+|---|---|---|
+| `agro-before-update-v58-….db` | Before an update changes the database. If it cannot be made, the server says why and does not start. | The last 2, for 14 days |
+| `agro-daily-v59-….db` | Once a day, if anything changed. | The last 7, for 7 days |
+
+The number after `v` is the version of the database, and the date is in UTC. Each copy takes about as much disk as the database. A copy you rename is yours: it is never removed.
+
+**These are not a backup.** They are on the same disk as the database, and are lost with it. Copy one of them somewhere else now and then, together with `agro_secret.key`, which is never copied for you (or your `AGRO_SECRET_KEY`): without that key, two-factor codes stop working.
+
+**To go back**, stop the server, put the copy in place of the database, remove the two files SQLite left beside the old one, and start the version of Agro that goes with the copy:
+
+```bash
+# Docker
+docker compose stop agro
+docker compose run --rm --entrypoint sh agro
+  ls snapshots
+  mv agro_data.db agro_data.old.db
+  rm -f agro_data.db-wal agro_data.db-shm
+  cp snapshots/<the copy> agro_data.db
+  exit
+# After a bad update, set the version you ran before in docker-compose.yml:
+#   image: ghcr.io/oikos-suite/agro:<version>
+docker compose up -d
+```
+
+```bash
+# systemd
+systemctl stop agro && cd /opt/agro
+mv agro_data.db agro_data.old.db
+rm -f agro_data.db-wal agro_data.db-shm
+install -o agro -g agro -m 600 snapshots/<the copy> agro_data.db
+# After a bad update, put the binary you ran before back in place as well.
+systemctl start agro
+```
+
+- After a bad update, take the newest `before-update` copy, with the version you ran until that day. A newer Agro would only update it again.
+- For a damaged file, take the newest `daily` copy and keep your version.
+- `agro_secret.key` stays where it is.
+- Everything since the copy is lost, deletions included. Delete again the accounts deleted since, and sign out again the devices that were. Then remove `agro_data.old.db`.
+
+The daily copies can be [switched off](#turning-features-off); the copy before an update stays. What copies mean for deleted data is in [SECURITY.md](SECURITY.md#copies-of-the-database).
 
 ### Deploying from a workstation
 
