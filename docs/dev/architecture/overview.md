@@ -12,6 +12,7 @@ src/
   ws/           WebSocket live push (/ws/sync): handoff, presence, jams, notifications
   norm.rs       Track deduplication & title normalization (mirrors Wanda's TrackDeduplicator)
   plugins.rs    Server capability plugins
+  snapshots/    Copies of the database: before a migration, and once a day
 dashboard/      React + Vite administrative and web dashboard, embedded via rust-embed
 ```
 

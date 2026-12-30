@@ -57,6 +57,11 @@ jsonwebtoken = { version = "11.0.0", features = ["aws_lc_rs"] }
 utoipa = { version = "6", features = ["axum_extras", "chrono"] }
 utoipa-swagger-ui = { version = "10", features = ["axum"] }
 
+[target.'cfg(unix)'.dependencies]
+# Only `statvfs`, which the standard library lacks: how much room a disk has before the database is
+# copied onto it. Already compiled for `async-graphql`, with this feature.
+rustix = { version = "1.1", default-features = false, features = ["std", "fs"] }
+
 [lints.clippy]
 # A panic in a request handler is a dropped request at best. Tests are exempt via clippy.toml.
 unwrap_used = "deny"

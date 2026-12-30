@@ -97,6 +97,7 @@ mod secret_key_file;
 mod security_headers;
 mod setup_status;
 mod share;
+mod snapshots;
 mod social_boundary_tests;
 mod stats;
 mod stats_wrapped;
@@ -186,9 +187,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
-    let db = Db::new("agro_data.db")?;
-    let ws_hub = Arc::new(WsHub::new());
     let store = storage::Storage::from_env();
+    let database = std::path::Path::new("agro_data.db");
+    let copies = snapshots::Config::from_env(database, store.library_root.as_deref())?;
+    let db = snapshots::open_database(database, &copies)?;
+    let ws_hub = Arc::new(WsHub::new());
     tokio::fs::create_dir_all(&store.spool_root).await?;
     match &store.library_root {
         Some(root) => println!("📁 Library root: {}", root.display()),
@@ -254,6 +257,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let schema = app_schema::build(&state, setup_token);
 
     sweeper::spawn(&state);
+    snapshots::spawn(db, database.to_path_buf(), copies);
     kolbxyz::spawn(&state);
 
     let app = routes::build(state, schema);
