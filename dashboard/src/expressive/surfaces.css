@@ -1,5 +1,5 @@
 /* ── Surfaces ──────────────────────────────────────────────────────────────────────────────────
-   Soft cards on the flat page, wells inside them, pills for everything that is pressed. No
+   Soft cards on the flat page, wells inside them, pills for what is pressed, words for what is chosen. No
    outlines and no shadows. A press swells and settles. */
 
 .card { padding: 24px; border: none; border-radius: var(--radius-lg); background: var(--card); box-shadow: none; }
@@ -8,40 +8,30 @@
 .card-title svg { color: var(--quiet); }
 .card-subtitle { margin-top: 4px; font-size: 15px; color: var(--quiet); }
 
-/* A card holding only a tab bar is a wrapper, not a surface: the bar carries itself. */
-.card:has(> .segmented:only-child) { padding: 0 !important; background: none; }
-
-/* ── A drawing on a soft disc (Disc.jsx) ─────────────────────────────────────────────────── */
-
-.disc {
-  flex-shrink: 0;
-  display: inline-grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--md-sys-color-primary-container);
-  color: var(--ink);
-}
+/* The drawing that opens a line or a tile: what it is about, at a glance. */
+.quiet-icon { flex-shrink: 0; color: var(--quiet); }
 
 /* ── Tabs & pills ────────────────────────────────────────────────────────────────────────── */
 
 /* A tab's sub-pages (SubTabs.jsx), with that page's own controls pushed to the right. */
 .subtabs-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 
-.segmented {
-  display: inline-flex;
-  align-self: flex-start;
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 4px;
+/* Names in a row, the open one underlined. */
+.segmented { display: inline-flex; align-self: flex-start; flex-wrap: wrap; gap: 0 22px; }
+
+.segmented-btn {
+  height: 42px;
+  padding: 0;
   border: none;
-  border-radius: 26px;
-  background: var(--pale);
-  overflow: visible;
+  background: none;
+  color: var(--quiet);
+  font: 500 16px / 1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
 }
+.segmented-btn:hover { color: var(--ink); }
+.segmented-btn.active { color: var(--ink); font-weight: 800; box-shadow: inset 0 -3px 0 var(--ink); }
 
-.card .segmented { background: var(--well); }
-
-.segmented-btn,
 .pill-btn {
   display: inline-flex;
   align-items: center;
@@ -53,24 +43,19 @@
   border-radius: var(--radius-pill);
   color: var(--ink);
   font-family: inherit;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.2s ease, scale 0.35s var(--m3-spring-fast);
 }
 
-.segmented-btn { height: 42px; background: transparent; }
-.segmented-btn:hover { background: var(--well); color: var(--ink); }
-.segmented-btn.active,
-.segmented-btn.active:hover { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-weight: 800; }
-
 /* A page's small action (Add friend, Browse everything): quiet, white on the page. */
 .pill-btn { background: var(--pale); }
 :is(.card, .nudge) .pill-btn { background: var(--well); }
 .pill-btn:hover:not(:disabled) { background: var(--pale); color: var(--ink); scale: 1.04; }
 :is(.card, .nudge) .pill-btn:hover:not(:disabled) { background: var(--well); }
-:is(.segmented-btn, .pill-btn):active:not(:disabled) { scale: 0.95; }
+.pill-btn:active:not(:disabled) { scale: 0.95; }
 
 /* ── Fields, empties, banners ────────────────────────────────────────────────────────────── */
 

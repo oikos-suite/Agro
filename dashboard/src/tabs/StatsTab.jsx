@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarDays, User, Users } from 'lucide-react';
 import { gql } from '../api.js';
 import StatsSummary from './stats/StatsSummary.jsx';
 import StatsCharts from './stats/StatsCharts.jsx';
@@ -41,9 +40,9 @@ const PERIODS = [
 ];
 
 const SCOPES = [
-  { id: 'me', label: said('You'), icon: User },
-  { id: 'year', label: said('Year in review'), icon: CalendarDays },
-  { id: 'everyone', label: said('Everyone'), icon: Users }
+  { id: 'me', label: said('You') },
+  { id: 'year', label: said('Year in review') },
+  { id: 'everyone', label: said('Everyone') }
 ];
 
 const THIS_YEAR = new Date().getFullYear();

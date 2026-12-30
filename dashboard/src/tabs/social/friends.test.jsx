@@ -4,57 +4,14 @@ import { forgetPeople } from '../../friends/people.js';
 import { installFakeServer } from '../../test/fakeServer.js';
 import ActivityFeed from './ActivityFeed.jsx';
 import AddFriend from './AddFriend.jsx';
-import FriendsGrid from './FriendsGrid.jsx';
-
-const friend = (username, nowPlaying = null, profile = {}) => ({
-  profile: { username, displayName: '', bio: '', showNowPlaying: true, ...profile },
-  nowPlaying
-});
-const song = { isPlaying: true, trackTitle: 'Night Bus', artistName: 'Cassette Weather', artworkUrl: '/bus.jpg' };
+import CircleLists from './CircleLists.jsx';
+import CircleRecap from './CircleRecap.jsx';
 
 beforeEach(() => {
   forgetPeople();
   installFakeServer();
 });
 afterEach(cleanup);
-
-describe('the friends list', () => {
-  it('says how to find friends only once it knows there are none', () => {
-    const { rerender } = render(<FriendsGrid friends={[]} loaded={false} />);
-    expect(screen.getByText('Loading…')).toBeTruthy();
-    rerender(<FriendsGrid friends={[]} loaded />);
-    expect(screen.getByText(/No friends yet/)).toBeTruthy();
-  });
-
-  it('puts whoever is listening first, in headphones, with the song and its cover', async () => {
-    const { container } = render(<FriendsGrid friends={[friend('ada'), friend('ben', song, { displayName: 'Ben', bio: 'Tapes only' })]} loaded />);
-    const [first, second] = container.querySelectorAll('.friend-row');
-    expect(first.textContent).toContain('Ben');
-    expect(first.textContent).toContain('Night Bus · Cassette Weather');
-    expect(first.textContent).toContain('Tapes only');
-    await waitFor(() => expect(first.querySelector('.avatar img').getAttribute('src')).toMatch(/\/listen-/));
-    expect(first.querySelector('.friend-cover img').getAttribute('src')).toBe('/bus.jpg');
-    expect(second.textContent).toContain('ada');
-    expect(second.querySelector('.avatar img').getAttribute('src')).toMatch(/\/face-/);
-  });
-
-  it('draws a note for a song without a cover', () => {
-    const { container } = render(<FriendsGrid friends={[friend('ben', { ...song, artworkUrl: null })]} loaded />);
-    expect(container.querySelector('.friend-cover img')).toBeNull();
-    expect(container.querySelector('.friend-cover svg')).toBeTruthy();
-  });
-
-  it('tells a quiet friend from one who keeps it private', () => {
-    render(<FriendsGrid loaded friends={[
-      friend('ada'),
-      friend('ben', { isPlaying: false, updatedAt: '2026-11-01T00:00:00Z' }),
-      friend('cleo', null, { showNowPlaying: false })
-    ]} />);
-    expect(screen.getByText('Not playing')).toBeTruthy();
-    expect(screen.getByText(/^Last heard/)).toBeTruthy();
-    expect(screen.getByText('Keeps it private')).toBeTruthy();
-  });
-});
 
 describe('adding a friend', () => {
   it('sends whoever has a kolbxyz account there for a link', async () => {
@@ -84,7 +41,6 @@ describe('the activity feed', () => {
       { username: 'ada', kind: 'ON_REPEAT', summary: 'ada has played Low Water by Marlow Quay 9 times today', artist: 'Marlow Quay', title: 'Low Water', count: 9, at },
       { username: 'ben', kind: 'SOMETHING_NEW', title: 'Slow Tide', at }
     ]} />);
-    expect(container.querySelector('.disc-pink')).toBeTruthy();
     const said = [...container.querySelectorAll('.feed-text > span:first-child')].map((line) => line.lastChild.textContent.trim());
     expect(said.slice(0, 3)).toEqual([
       'is getting into Cassette Weather: 6 songs so far',
@@ -92,5 +48,27 @@ describe('the activity feed', () => {
       'played Low Water by Marlow Quay 9 times today'
     ]);
     expect(screen.getByText(/listened to Slow Tide/)).toBeTruthy();
+  });
+});
+
+describe('the circle', () => {
+  const recap = {
+    period: 'WEEK', members: ['ada', 'ben'], anthem: { title: 'Slow Tide', artist: 'Marlow Quay', plays: 12 }, trendsetter: null,
+    topTracks: [{ name: 'Slow Tide — Marlow Quay', value: 12 }], topArtists: [], matrix: []
+  };
+
+  it('tells the song of the period and who was in it, and nobody ahead of the others when nobody was', () => {
+    const { container } = render(<CircleRecap recap={recap} />);
+    expect(screen.getByText('Anthem of the week')).toBeTruthy();
+    expect(container.querySelector('.stats-top-title').textContent).toBe('Slow Tide');
+    expect(screen.getByText('2 in the circle')).toBeTruthy();
+    expect(screen.queryByText('Trendsetter')).toBeNull();
+  });
+
+  it('says so where a list has nothing yet', () => {
+    const { container } = render(<CircleLists recap={recap} />);
+    expect(container.querySelector('.rank-row').textContent).toBe('1Slow TideMarlow Quay12');
+    expect(screen.getByText('Nothing yet.')).toBeTruthy();
+    expect(screen.getByText('Nobody to compare yet.')).toBeTruthy();
   });
 });

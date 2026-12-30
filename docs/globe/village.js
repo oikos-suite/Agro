@@ -1,5 +1,5 @@
 // Who stands where: groves, houses and flowers on dry land, the same every time for one planet.
-import { step } from './shapes.js';
+import { mix, step } from './shapes.js';
 import { toy } from './toys.js';
 
 const { PI, sin, cos, sqrt, hypot, floor } = Math;
@@ -54,6 +54,35 @@ export function village(world, { coast }) {
   return placed;
 }
 
+/** `side` degrees round from the top, and `far` degrees behind it. */
+const behind = (side, far) => {
+  const a = (side * PI) / 180, d = (far * PI) / 180;
+  return [sin(a), cos(a) * cos(d), -cos(a) * sin(d)];
+};
+
+/** What whoever stands on the top of a planet sees behind them: groves and a house along the horizon. */
+export function skyline(world) {
+  const far = ([kind, ...colours]) => [kind, ...colours.map((c) => mix(c, '#ffffff', 0.22))]; // the air in between
+  const rnd = dice(world.seed + 40), places = [];
+  const pick = (list) => list[floor(rnd() * list.length)];
+  function put([kind, ...colours], side, far, size) {
+    const up = behind(side, far), l = hypot(up[0], up[2]) || 1;
+    // its front looks at us, wherever on the ground it stands
+    const down = [(up[0] / l) * up[1], -l, (up[2] / l) * up[1]], aside = [up[2] / l, 0, -up[0] / l], dot = (a, b) => a[2] - up[2] * (up[0] * b[0] + up[1] * b[1] + up[2] * b[2]);
+    const turn = Math.atan2(dot(aside, aside), dot(down, down)) + (rnd() - 0.5) * 0.5;
+    places.push({ kind, colours, up, size, room: ROOM[kind][0] * size, turn });
+  }
+  // two groves and a house on each side; the middle stays open, somebody stands there
+  world.homes.slice(0, 2).forEach((home, i) => put(home, [-25, 27][i], 11, 0.4));
+  for (const [from, to] of [[-39, -29], [-20, -9], [10, 22], [32, 41]]) {
+    for (let side = from; side <= to; side += 3 + rnd() * 1.6) put(far(pick(world.trees)), side, 13 + rnd() * 5, 0.3 + rnd() * 0.12);
+    put(far(pick(world.low)), from + rnd() * (to - from), 9, 0.42);
+  }
+  for (const side of [-31, -14, 16, 33]) put(pick(world.small), side, 8, 0.3);
+  for (const side of [-35, -21, -11, 12, 20, 24, 37]) put(pick(world.flowers), side + rnd() * 2, 5 + rnd() * 3, 0.44);
+  return places;
+}
+
 /** A toy's corners on the globe, 9 numbers each: place, way up, colour. */
 export function standing(places) {
   const corners = [], ids = [];
@@ -65,7 +94,7 @@ export function standing(places) {
     const place = (x, y, z) => [0, 1, 2].map((k) => side[k] * (x * c + z * s) + up[k] * y + down[k] * (z * c - x * s));
     for (let i = 0; i < at.length; i += 3) {
       const p = place(at[i] * size, at[i + 1] * size, at[i + 2] * size), w = place(ways[i], ways[i + 1], ways[i + 2]);
-      const light = kind === 'cloud' ? 1 : 0.72 + 0.28 * step(-0.01, 0.07, at[i + 1]); // darker where it meets the ground
+      const light = kind === 'cloud' || hue[i] > 5 ? 1 : 0.72 + 0.28 * step(-0.01, 0.07, at[i + 1]); // darker where it meets the ground
       corners.push(p[0] + up[0] * foot, p[1] + up[1] * foot, p[2] + up[2] * foot, w[0], w[1], w[2], hue[i] * light, hue[i + 1] * light, hue[i + 2] * light);
     }
     for (const i of own) ids.push(first + i);

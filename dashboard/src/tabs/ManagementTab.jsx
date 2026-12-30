@@ -1,4 +1,3 @@
-import { Users, Layers } from 'lucide-react';
 import SubTabs from '../expressive/SubTabs.jsx';
 import { useSubPage } from '../expressive/useSubPage.js';
 import PeopleTab from './PeopleTab.jsx';
@@ -6,8 +5,8 @@ import AdminPluginsTab from './AdminPluginsTab.jsx';
 import { said } from '../language/tr.js';
 
 const PAGES = [
-  { id: 'people', label: said('People'), icon: Users },
-  { id: 'features', label: said('Features'), icon: Layers }
+  { id: 'people', label: said('People') },
+  { id: 'features', label: said('Features') }
 ];
 
 /** The administrator's page: who may use this server, and which of its features are on. */

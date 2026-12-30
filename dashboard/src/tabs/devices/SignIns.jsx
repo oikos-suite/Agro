@@ -20,7 +20,7 @@ export default function SignIns({ appPasswords, busy, onRevoke }) {
         <ul className="key-rows">
           {appPasswords.map(device => (
             <li key={device.id} className="key-row">
-              <span className="key-icon"><KeyRound size={18} /></span>
+              <KeyRound size={18} className="quiet-icon" />
               <span className="key-text">
                 <span className="key-label">{device.label}</span>
                 <span className="key-sub">

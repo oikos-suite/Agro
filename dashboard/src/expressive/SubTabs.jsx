@@ -1,11 +1,11 @@
 import { tr } from '../language/tr.js';
 
-/** A tab's sub-pages as one pill bar: `pages` is `[{ id, label, icon }]`. */
+/** A tab's sub-pages as one line of names: `pages` is `[{ id, label }]`. */
 export default function SubTabs({ pages, active, onOpen, children }) {
   return (
     <div className="subtabs-row">
       <div className="segmented" role="tablist">
-        {pages.map(({ id, label, icon: Icon }) => (
+        {pages.map(({ id, label }) => (
           <button
             key={id}
             role="tab"
@@ -13,7 +13,6 @@ export default function SubTabs({ pages, active, onOpen, children }) {
             className={`segmented-btn ${active === id ? 'active' : ''}`}
             onClick={() => onOpen(id)}
           >
-            {Icon && <Icon size={15} />}
             {tr(label)}
           </button>
         ))}

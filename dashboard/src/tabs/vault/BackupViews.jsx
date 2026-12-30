@@ -1,6 +1,5 @@
 import { Download, KeyRound, Lock, Smartphone, Trash2 } from 'lucide-react';
 import { formatBytes } from '../../api.js';
-import Disc from '../../expressive/Disc.jsx';
 import { ago, sectionMeta } from './sections.js';
 import { number, tr } from '../../language/tr.js';
 
@@ -9,9 +8,7 @@ export function BackupHero({ backup, busy, onDownload, onDelete }) {
   return (
     <div className="card backup-hero">
       <div className="backup-hero-head">
-        <Disc size={76} className="backup-hero-shape">
-          <Lock size={30} />
-        </Disc>
+        <Lock size={30} className="quiet-icon" />
         <div className="backup-hero-text">
           <span className="stats-overline">{tr('Latest backup')}</span>
           <span className="backup-hero-when">{ago(backup.createdAt)}</span>
@@ -54,16 +51,11 @@ export function BackupHero({ backup, busy, onDownload, onDelete }) {
   );
 }
 
-/** How many of the kept slots are used, as pips, and the one thing to know about all of them. */
+/** How many of the kept slots are used, and the one thing to know about all of them. */
 export function BackupSlots({ used, limits }) {
   const slots = limits?.keepPerAccount ?? used;
   return (
     <div className="card backup-slots">
-      <div className="backup-pips" aria-label={tr('{0} of {1} kept', used, slots)}>
-        {Array.from({ length: slots }, (_, index) => (
-          <Disc key={index} size={34} className={index < used ? 'pip-on' : 'pip-off'} />
-        ))}
-      </div>
       <span className="backup-slots-label">{tr('{0} of {1} kept', used, slots)}</span>
       <span className="backup-slots-sub">
         <Lock size={13} /> {tr('Sealed on your phone. This server can’t open them.')}

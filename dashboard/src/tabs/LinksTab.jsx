@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link2, Share2, Trash2, ExternalLink, Copy, AlertTriangle } from 'lucide-react';
 import { gql } from '../api.js';
-import Disc from '../expressive/Disc.jsx';
 import { day, many, moment, number, tr } from '../language/tr.js';
 
 /**
@@ -88,9 +87,7 @@ export default function LinksTab({ username, onUnauthorized }) {
               const forwarding = link.kind === 'SHORT';
               return (
                 <li key={`${link.kind}:${link.id}`} className="link-row">
-                  <Disc size={48} className="link-shape">
-                    {forwarding ? <Link2 size={20} /> : <Share2 size={20} />}
-                  </Disc>
+                  {forwarding ? <Link2 size={20} className="quiet-icon" /> : <Share2 size={20} className="quiet-icon" />}
                   <span className="link-text">
                     <span className="link-label">{link.label || link.id}</span>
                     <span className="link-target" title={link.target}>{link.target}</span>

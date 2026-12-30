@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Check, Copy, Music2, Pencil, Plus, Smartphone, Terminal, Trash2, X } from 'lucide-react';
-import Disc from '../../expressive/Disc.jsx';
 import { copyText } from '../../clipboard.js';
 import { tr } from '../../language/tr.js';
 
@@ -33,9 +32,7 @@ export default function DeviceGrid({ nodes, username, onRename, onDelete, onPair
           return (
             <div key={node.deviceId} className={`device-tile ${node.isOnline ? 'is-online' : ''}`}>
               <div className="device-tile-top">
-                <Disc size={64} className="device-shape">
-                  {phone ? <Smartphone size={26} /> : <Terminal size={26} />}
-                </Disc>
+                {phone ? <Smartphone size={26} /> : <Terminal size={26} />}
                 <div className="device-tile-actions">
                   <button className="icon-btn" onClick={() => onRename(node)} aria-label={tr('Rename')}><Pencil size={15} /></button>
                   <button className="icon-btn danger" onClick={() => onDelete(node)} aria-label={tr('Remove')}><Trash2 size={15} /></button>
@@ -65,7 +62,7 @@ export default function DeviceGrid({ nodes, username, onRename, onDelete, onPair
             </form>
           ) : (
             <button className="device-pair-open" onClick={() => setNaming(true)}>
-              <Disc size={64} className="device-shape"><Plus size={28} /></Disc>
+              <Plus size={28} />
               <span className="device-name">{tr('Pair a device')}</span>
             </button>
           )}

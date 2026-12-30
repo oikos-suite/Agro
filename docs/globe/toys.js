@@ -7,6 +7,9 @@ const around = (n, make) => Array.from({ length: n }, (_, i) => make((2 * PI * i
 const turnedY = (shape, a) => moved(shape, (x, y, z) => [x * cos(a) + z * sin(a), y, z * cos(a) - x * sin(a)]);
 const turnedZ = (shape, a) => moved(shape, (x, y, z) => [x * cos(a) - y * sin(a), x * sin(a) + y * cos(a), z]);
 
+/** Something that gives light at night: light.js knows it by its colour, 10 too high. */
+const lamp = (shape) => ({ ...shape, hue: shape.hue.map((v) => v + 10) });
+
 const trunk = (h, r) => painted(turned([[r * 1.7, -0.05], [r * 1.45, 0], [r, h * 0.3], [r * 0.85, h]], 8, 5), '#b98263', '#9a6650', 0, h);
 const leaves = (leaf, balls, from, to) => painted(puff(balls), mix(leaf, '#ffffff', 0.1), mix(leaf, '#4a3a8c', 0.2), from, to);
 const door = (w, h, z) => painted(shifted(slab(arch(w, h), 0.02, w * 0.14, z), 0, -0.003, 0), DOOR);
@@ -40,7 +43,7 @@ const TOYS = {
     shifted(door(0.033, 0.086, 0.112), -0.022, 0, 0),
     painted(ball(-0.004, 0.038, 0.114, 0.0055, 0.0055, 0.0055, 2), GOLD),
     painted(ball(0.052, 0.078, 0.088, 0.024, 0.024, 0.012), roof),
-    painted(ball(0.054, 0.078, 0.094, 0.0165, 0.0165, 0.012, 3), '#8fd6f2')],
+    lamp(painted(ball(0.054, 0.078, 0.094, 0.0165, 0.0165, 0.012, 3), '#8fd6f2'))],
   palm: (leaf) => [
     painted(turned([[0.03, -0.05], [0.024, 0.02], [0.017, 0.12], [0.015, 0.235]], 8, 6), '#cf9d74', '#a8765a', 0, 0.2),
     ...around(7, (a) => shifted(painted(turnedY(frond(), a + 0.25), mix(leaf, '#ffffff', 0.12), mix(leaf, '#2a4a7c', 0.2), -0.045, 0.03), 0, 0.232, 0)),
@@ -48,7 +51,7 @@ const TOYS = {
   lighthouse: (roof) => [
     painted(turned([[0.064, -0.05], [0.06, 0], [0.042, 0.19]], 22, 6), WHITE, SHADE, 0, 0.1),
     painted(turned([[0, 0.186], [0.054, 0.187], [0.058, 0.194], [0.054, 0.202], [0, 0.203]], 22, 8), WHITE),
-    painted(turned([[0.032, 0.2], [0.032, 0.238]], 16, 1), '#ffe08a'),
+    lamp(painted(turned([[0.032, 0.2], [0.032, 0.238]], 16, 1), '#ffe08a')),
     painted(turned([[0, 0.236], [0.044, 0.234], [0.042, 0.25], [0.012, 0.282], [0, 0.285]], 22), roof),
     ...[[0.05, 0.0555, 0.051], [0.125, 0.0485, 0.0445]].map(([y, a, b]) => painted(turned([[a - 0.004, y], [a + 0.0025, y + 0.003], [b + 0.0025, y + 0.035], [b - 0.004, y + 0.038]], 22, 5), roof)),
     door(0.017, 0.042, 0.068)],

@@ -8,17 +8,16 @@
   appearance: none;
   -webkit-appearance: none;
   height: 46px;
-  padding: 0 42px 0 20px;
+  padding: 0 42px 0 0;
   border: none;
   border-radius: var(--radius-pill);
-  background: var(--pale) var(--select-arrow) no-repeat right 14px center / 20px;
-  color: var(--md-sys-color-on-surface);
+  background: var(--select-arrow) no-repeat right 14px center / 20px;
+  color: var(--ink);
   font: inherit;
-  font-size: 15.5px;
-  font-weight: 800;
+  font-size: 15px;
 }
 
-.card .pill-select { background-color: var(--well); }
+.card .pill-select { padding-left: 20px; background-color: var(--well); }
 
 /* ── Summary ─────────────────────────────────────────────────────────────────────────────── */
 
@@ -29,46 +28,32 @@
 .stats-big { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
 
 .stats-big-number {
-  font-size: clamp(4rem, 7vw, 5.5rem);
+  font-size: 72px;
   font-weight: 800;
- 
   line-height: 0.85;
   letter-spacing: -3px;
   color: var(--md-sys-color-on-surface);
   font-variant-numeric: tabular-nums;
 }
 
-.stats-big-label { font-size: 1.15rem; font-weight: 800; color: var(--md-sys-color-on-surface-variant); }
+.stats-big-label { font-size: 18px; color: var(--md-sys-color-on-surface-variant); }
 
-.stats-overline {
-  font-size: 14.5px;
-  font-weight: 800;
-  color: var(--mark);
-}
+.stats-overline { font-size: 14.5px; color: var(--quiet); }
 
 .stats-top-song { display: flex; align-items: center; gap: 16px; }
 
 .stats-top-song-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .stats-top-title { font-size: 1.3rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stats-top-artist { color: var(--md-sys-color-on-surface-variant); font-weight: 500; }
-.stats-top-count { padding: 6px 14px; border-radius: var(--radius-pill); background: var(--md-sys-color-primary-container); font-size: 1.15rem; font-weight: 800; }
+.stats-top-count { font-size: 18px; font-weight: 800; }
 
-.stats-facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.stats-facts { display: flex; flex-wrap: wrap; gap: 6px 24px; }
 
-.stats-fact {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 16px 8px 13px;
-  border-radius: var(--radius-pill);
-  background: var(--md-sys-color-surface-container-high);
-  font-size: 15px;
-  font-weight: 800;
-}
+.stats-fact { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; }
+.stats-fact svg { color: var(--quiet); }
 
-.stats-fact svg { color: var(--mark); }
-
-/* The device split: one bar, one hue per device. */
+/* The device split: one bar in shades of the person's own colour, the busiest device first, always
+   beside a legend that names and counts them. Neighbours differ in lightness, for colour-blind eyes. */
 .device-split-bar { display: flex; gap: 2px; height: 16px; }
 .device-split-bar span { border-radius: 4px; min-width: 6px; transition: flex-grow 0.6s var(--spring-soft); }
 .device-split-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 15px; color: var(--md-sys-color-on-surface-variant); }
@@ -76,11 +61,11 @@
 .device-split-legend i { width: 10px; height: 10px; border-radius: 3px; }
 .device-split-legend b { color: var(--md-sys-color-on-surface); font-weight: 800; }
 
-.series-1 { background: var(--series-1); }
-.series-2 { background: var(--series-2); }
-.series-3 { background: var(--series-3); }
-.series-4 { background: var(--series-4); }
-.series-5 { background: var(--series-5); }
+.series-1 { background: var(--leaf); }
+.series-2 { background: color-mix(in oklab, var(--leaf) 58%, var(--card)); }
+.series-3 { background: color-mix(in oklab, var(--leaf) 30%, var(--card)); }
+.series-4 { background: color-mix(in oklab, var(--leaf) 50%, var(--ink)); }
+.series-5 { background: var(--well-deep); }
 
 /* The total time, with the listener's own animal leaning into the tile, over the daily average. */
 .stats-tiles { display: grid; grid-template-rows: 1.35fr 1fr; gap: 14px; }
@@ -97,10 +82,11 @@
   overflow: hidden;
 }
 
-.stats-tile-time { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+/* Their planet's colour, which is light in every theme. */
+.stats-tile-time { background: var(--badge); color: #2a2940; }
 .stats-tile-time img { position: absolute; right: 4%; bottom: -26%; height: 118%; }
-.stats-tile-value { font-size: clamp(2.6rem, 4.4vw, 3.7rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
-.stats-tile-label { margin-top: 4px; font-size: 17px; font-weight: 800; }
+.stats-tile-value { font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.stats-tile-label { margin-top: 4px; font-size: 17px; }
 
 /* ── Charts ──────────────────────────────────────────────────────────────────────────────── */
 
@@ -117,10 +103,10 @@
 
 .heat { aspect-ratio: 1; border-radius: 30%; background: var(--well); transition: transform 0.25s var(--m3-spring-fast); }
 .heat:hover { transform: scale(1.25); }
-.heat-1 { background: color-mix(in srgb, var(--md-sys-color-primary) 30%, var(--md-sys-color-surface-container-high)); }
-.heat-2 { background: color-mix(in srgb, var(--md-sys-color-primary) 55%, var(--md-sys-color-surface-container-high)); }
-.heat-3 { background: color-mix(in srgb, var(--md-sys-color-primary) 80%, var(--md-sys-color-surface-container-high)); }
-.heat-4 { background: var(--md-sys-color-primary); }
+.heat-1 { background: color-mix(in oklab, var(--leaf) 20%, var(--card)); }
+.heat-2 { background: color-mix(in oklab, var(--leaf) 42%, var(--card)); }
+.heat-3 { background: color-mix(in oklab, var(--leaf) 68%, var(--card)); }
+.heat-4 { background: var(--leaf); }
 .heat-today { border-radius: 50%; outline: 2px solid var(--md-sys-color-on-surface); outline-offset: 1px; }
 
 .hour-chart { display: flex; flex: 1; flex-direction: column; gap: 10px; }
@@ -129,13 +115,13 @@
 .hour-bar {
   flex: 1;
   border-radius: 6px 6px 2px 2px;
-  background: var(--md-sys-color-secondary-container);
+  background: var(--mine);
   transition: height 0.6s var(--spring-soft), background-color 0.2s ease;
 }
 
-.hour-bar:hover { background: color-mix(in srgb, var(--md-sys-color-secondary) 60%, var(--md-sys-color-secondary-container)); }
-.hour-bar.is-peak { background: var(--md-sys-color-secondary); }
-.hour-axis { display: flex; justify-content: space-between; font-size: 14px; font-weight: 800; color: var(--md-sys-color-outline); }
+.hour-bar:hover { background: color-mix(in oklab, var(--leaf) 50%, var(--card)); }
+.hour-bar.is-peak { background: var(--leaf); }
+.hour-axis { display: flex; justify-content: space-between; font-size: 14px; color: var(--md-sys-color-outline); }
 
 /* ── Top lists ───────────────────────────────────────────────────────────────────────────── */
 
@@ -145,7 +131,7 @@
 .rank-list { display: flex; flex-direction: column; gap: 4px; margin: 0 -8px; list-style: none; }
 
 .rank-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 7px 14px; }
-.rank-fill { position: absolute; inset: 0 auto 0 0; border-radius: 18px; background: var(--md-sys-color-primary-container); }
+.rank-fill { position: absolute; inset: 0 auto 0 0; border-radius: 12px; background: var(--mine); }
 .rank-row > :not(.rank-fill) { position: relative; }
 .rank-n { width: 16px; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .rank-text { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.3; }

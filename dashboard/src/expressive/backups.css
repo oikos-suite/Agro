@@ -1,6 +1,6 @@
 /* ── Backups (tabs/backups) ────────────────────────────────────────────────────────────────────
-   The latest backup as a hero, how many of the kept slots are used as dots, and every
-   earlier one on a single line. */
+   The latest backup as a hero, how many of the kept slots are used, and every earlier one on a single
+   line. */
 
 .backup-top { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 14px; }
 
@@ -36,17 +36,14 @@
 .backup-section.is-sensitive { background: var(--md-sys-color-primary-container); }
 
 .backup-note { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--md-sys-color-on-surface-variant); }
-.backup-note svg { color: var(--mark); flex-shrink: 0; }
+.backup-note svg { color: var(--quiet); flex-shrink: 0; }
 
 /* ── Slots ───────────────────────────────────────────────────────────────────────────────── */
 
 .backup-slots { align-items: flex-start; justify-content: center; gap: 10px; }
-.backup-pips { display: flex; gap: 8px; }
-.backup-pips .pip-on { background: var(--md-sys-color-secondary); }
-.backup-pips .pip-off { background: var(--well); }
 .backup-slots-label { font-size: 1.4rem; font-weight: 800; }
 .backup-slots-sub { font-size: 15px; line-height: 1.5; color: var(--md-sys-color-on-surface-variant); }
-.backup-slots-sub svg { vertical-align: -2px; color: var(--mark); }
+.backup-slots-sub svg { vertical-align: -2px; color: var(--quiet); }
 
 /* ── Earlier ─────────────────────────────────────────────────────────────────────────────── */
 

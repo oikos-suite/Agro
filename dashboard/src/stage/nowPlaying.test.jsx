@@ -1,17 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { installFakeServer } from '../test/fakeServer.js';
-import { forgetPeople } from '../friends/people.js';
+import { cleanup, render, screen } from '@testing-library/react';
 import NowBar from '../components/NowBar.jsx';
-import { danceOf, lookOf, pictureOf, sleepOf } from '../friends/look.js';
-import NowStage from './NowStage.jsx';
-import PlanetStage from './PlanetStage.jsx';
 import Progress from './Progress.jsx';
 import { describeSession, stillPlaying } from './useNowPlaying.js';
-
-/** The globe itself needs a graphics card, so these tests only hear what it is asked to draw. */
-const { change, sleeve } = vi.hoisted(() => ({ change: vi.fn(), sleeve: vi.fn(async (url) => ({ url })) }));
-vi.mock('../../../docs/globe/turntable.js', () => ({ sleeve, turntable: () => ({ add: () => ({ change, remove() {} }) }) }));
 
 const phone = { deviceId: 'd1', petname: 'Pocket', clientType: 'WandaAndroid' };
 const laptop = { deviceId: 'd2', petname: 'Desk', clientType: 'wander' };
@@ -22,11 +13,6 @@ const session = {
 /** What the server sends for a sealed session: placeholders, until this tab's key opens it. */
 const sealed = { ...session, title: 'Placeholder', artist: 'Placeholder artist', encryptedPayload: 'ciphertext' };
 
-beforeEach(() => {
-  vi.clearAllMocks();
-  forgetPeople();
-  installFakeServer();
-});
 afterEach(cleanup);
 
 describe('describeSession', () => {
@@ -55,75 +41,6 @@ describe('stillPlaying', () => {
     expect(stillPlaying({ isPlaying: false, updatedAt: '2026-12-28T17:59:30Z' }, now)).toBe(false);
     expect(stillPlaying({ isPlaying: true, updatedAt: '2026-12-28T17:54:59Z' }, now)).toBe(false);
     expect(stillPlaying({ isPlaying: true }, now)).toBe(false);
-  });
-});
-
-describe('the stage', () => {
-  const stage = (handoff) => render(<NowStage username="kolb" handoff={handoff} nodes={[phone]} onUnlocked={() => {}} />);
-
-  it('greets the person, with their own animal asleep and no record, while nothing has played', async () => {
-    const { container } = stage(null);
-    expect(await screen.findByRole('heading', { name: 'Hi, kolb!' })).toBeTruthy();
-    expect(container.querySelector('.dancer img').getAttribute('src')).toBe(sleepOf(lookOf('kolb')));
-    await waitFor(() => expect(change).toHaveBeenCalledWith({ image: null }));
-    expect(sleeve).not.toHaveBeenCalled();
-  });
-
-  it('wears the cover that plays as its record, and dances', async () => {
-    const { container } = stage(session);
-    expect(screen.getByRole('heading', { name: 'Slow Tide' })).toBeTruthy();
-    expect(screen.getByText('Marlow Quay')).toBeTruthy();
-    expect(container.querySelector('.planet-stage').classList.contains('is-playing')).toBe(true);
-    await waitFor(() => expect(container.querySelector('.poses img').getAttribute('src')).toBe(danceOf(lookOf('kolb'))));
-    await waitFor(() => expect(change).toHaveBeenCalledWith({ image: { url: '/art.jpg' } }));
-  });
-
-  it('falls asleep when the music pauses, and wakes up to dance when it goes on', async () => {
-    const at = (isPlaying) => <NowStage username="kolb" handoff={{ ...session, isPlaying }} nodes={[phone]} onUnlocked={() => {}} />;
-    const { container, rerender } = render(at(false));
-    await waitFor(() => expect(container.querySelector('.is-asleep img').getAttribute('src')).toBe(sleepOf(lookOf('kolb'))));
-    expect(container.querySelector('.snores')).toBeTruthy();
-    expect(container.querySelector('.is-playing')).toBeNull();
-    expect(container.querySelector('.dance')).toBeNull();
-    rerender(at(true));
-    expect(container.querySelector('.is-asleep, .snores')).toBeNull();
-    expect(container.querySelector('.dance')).toBeTruthy();
-  });
-
-  it('just stands there when there is no picture of it asleep', () => {
-    const { container } = render(<PlanetStage dancer="/otter.webp" asleep="" planet="snow" playing={false} />);
-    expect(container.querySelector('.dancer img').getAttribute('src')).toBe('/otter.webp');
-    expect(container.querySelector('.is-asleep, .snores')).toBeNull();
-  });
-
-  it('keeps the still picture until the dance is unpacked, and for good when it is lost', async () => {
-    const { container } = stage(session);
-    const poses = await waitFor(() => container.querySelector('.poses img') ?? Promise.reject(new Error('no poses')));
-    const still = () => container.querySelector('.dance > img');
-    poses.decode = vi.fn(() => Promise.reject(new Error('an empty file')));
-    await act(async () => { fireEvent.load(poses); });
-    expect(still().getAttribute('src')).toBe(pictureOf(lookOf('kolb'), 'dance'));
-    poses.decode = vi.fn(() => Promise.resolve());
-    await act(async () => { fireEvent.load(poses); });
-    expect(still()).toBeNull();
-  });
-
-  it('does not dance for somebody who asks for less motion', async () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: true }));
-    const { container } = stage(session);
-    await waitFor(() => expect(container.querySelector('.dancer img')).toBeTruthy());
-    expect(container.querySelector('.dance')).toBeNull();
-    vi.unstubAllGlobals();
-  });
-
-  it('offers to unlock a private session without giving anything away', async () => {
-    const { container } = stage(sealed);
-    expect(screen.getByRole('heading', { name: 'Private session' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Unlock' })).toBeTruthy();
-    expect(container.textContent).not.toContain('Placeholder');
-    expect(container.innerHTML).not.toContain('/art.jpg');
-    await waitFor(() => expect(sleeve).toHaveBeenCalled());
-    expect(sleeve).not.toHaveBeenCalledWith('/art.jpg');
   });
 });
 

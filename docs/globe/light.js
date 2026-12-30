@@ -3,15 +3,16 @@
 
 const SPACE = `#version 300 es
 precision highp float;
-uniform float reach;
+uniform float reach, lift;
 uniform vec2 pitch;
 vec3 seen(vec3 v) { return vec3(v.x, v.y * pitch.x - v.z * pitch.y, v.y * pitch.y + v.z * pitch.x); }
-vec4 placed(vec3 v) { float w = 11. - v.z; return vec4(v.xy * 11. / reach, -v.z / 2.6 * w, w); }
+vec4 placed(vec3 v) { float w = 11. - v.z; return vec4(v.x * 11. / reach, v.y * 11. / reach + lift * w, -v.z / 2.6 * w, w); }
 `;
 const LIGHT = `#version 300 es
 precision highp float;
 uniform vec3 axis;
 uniform float ringed;
+uniform vec3 hour; // white by day
 const vec3 SUN = vec3(-.4159, .5759, .7038);
 out vec4 colour;
 float shaded(vec3 v) { // on the way to the sun, is the record there?
@@ -22,6 +23,7 @@ void lit(vec3 hue, vec3 n, float sun, float open) {
   vec3 air = mix(vec3(.5, .4, .74), vec3(.8, .76, .7), n.y * .5 + .5) * .92;
   float rim = pow(1. - max(n.z, 0.), 3.) * .16;
   vec3 c = hue * open * (air + rim + vec3(.72, .65, .55) * max(dot(n, SUN), 0.) * sun);
+  c *= hour;
   colour = vec4(mix(c * 12.92, 1.055 * pow(max(c, 0.), vec3(1. / 2.4)) - .055, step(.0031308, c)), 1.);
 }
 `;
@@ -35,7 +37,11 @@ layout(location = 0) in vec3 at; layout(location = 1) in vec3 up; layout(locatio
 out vec3 v, n, c;
 void main() { v = spun(at); n = spun(up); c = hue; gl_Position = placed(v); }`, `${LIGHT}
 in vec3 v, n, c;
-void main() { lit(c, normalize(n), shaded(v), 1.); }`];
+void main() {
+  bool lamp = c.r > 5.;
+  lit(lamp ? c - 10. : c, normalize(n), shaded(v), 1.);
+  if (lamp) colour.rgb = mix(vec3(1., .84, .45), colour.rgb, smoothstep(.2, .8, hour.r));
+}`];
 
 // Bands of colour by distance from the coast, crisp at any size, and a light top on the hills.
 export const GROUND = [`${SPACE}${TURNED}

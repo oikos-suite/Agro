@@ -1,52 +1,35 @@
 /* ── The player's bar ──────────────────────────────────────────────────────────────────────────
-   On every page but Social, where the stage shows the same things larger: a card-coloured pill
-   floating at the foot of the page, its cover a small record that turns while the track plays. */
+   On every page but the home, where the same things are larger: a line at the foot of the page, on
+   the page's own column. */
 
 .modern-now-bar {
   position: fixed;
   z-index: 60;
-  left: 50%;
-  bottom: calc(18px + env(safe-area-inset-bottom));
-  translate: -50% 0;
+  inset: auto 0 0;
   display: flex;
   align-items: center;
   gap: 24px;
-  width: min(900px, calc(100vw - 2 * var(--gutter)));
   height: var(--now-bar-height);
-  padding: 0 14px 0 10px;
-  border-radius: var(--radius-pill);
+  padding: 0 calc((100% - var(--col)) / 2);
   background: var(--card);
   color: var(--ink);
-  /* The one shadow of the dashboard: this pill passes over cards of its own colour. */
-  box-shadow: 0 10px 34px light-dark(rgb(90 70 30 / 0.2), rgb(6 7 20 / 0.55));
+  box-shadow: 0 -1px 0 var(--line);
 }
 
 .now-bar-media { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 0 1 300px; }
 
-.now-bar-record {
-  position: relative;
+.now-bar-cover {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
   background: var(--well);
   overflow: hidden;
 }
 
 .now-bar-art { width: 100%; height: 100%; object-fit: cover; }
-.now-bar-record:has(img) { animation: spin 7s linear infinite paused; }
-.modern-now-bar.is-playing .now-bar-record { animation-play-state: running; }
-
-/* The hole in the middle, and the grooves around it. */
-.now-bar-record:has(img)::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--card) 0 15%, rgb(20 17 40 / 0.4) 16% 19%, transparent 20% 78%, rgb(20 17 40 / 0.28) 79% 82%, transparent 83% 90%, rgb(20 17 40 / 0.28) 91%);
-}
 
 .now-bar-info { min-width: 0; }
 .now-bar-track-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16.5px; font-weight: 800; line-height: 1.3; }
@@ -54,17 +37,22 @@
 .now-bar-subtext > * { overflow: hidden; text-overflow: ellipsis; }
 .now-bar-album::before { content: '·'; margin-right: 6px; }
 
-.modern-now-bar .now-progress { flex: 1; min-width: 0; }
-.modern-now-bar .now-progress-track { height: 10px; background: var(--well); }
-.modern-now-bar .now-device { background: var(--well); }
-.now-bar-meta-right { display: flex; align-items: center; gap: 8px; }
+.now-bar-meta-right { display: flex; align-items: center; gap: 18px; }
+.now-device { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; white-space: nowrap; color: var(--quiet); }
+
+/* ── How far the song is, here and on the home ─────────────────────────────────────────────── */
+
+.now-progress { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; }
+.time-display { min-width: 40px; font-size: 14.5px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.now-progress-track { flex: 1; height: 6px; border-radius: 9px; background: light-dark(rgb(42 41 64 / 0.12), rgb(255 255 255 / 0.16)); overflow: hidden; }
+.now-progress-fill {
+  height: 100%; border-radius: 9px; background: var(--ink);
+  transform: translateX(-100%); animation: along linear both;
+}
+@keyframes along { to { transform: none; } }
 
 @media (max-width: 860px) {
   .modern-now-bar { gap: 14px; }
   .modern-now-bar .now-progress { display: none; }
   .now-bar-media { flex: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .now-bar-record { animation: none !important; }
 }

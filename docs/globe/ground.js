@@ -45,8 +45,8 @@ export function relief(world) {
 
 /** The globe, 9 numbers a corner: place, way up, coast, rise, and how much light the toys leave it.
     `feet` are the toys' places: [x, y, z, radius]. */
-export function ground({ coast, rise }, feet, n = 40) {
-  const { at, ids } = sphere(n), corners = at.length / 3, out = new Float32Array(corners * 9);
+export function ground({ coast, rise }, feet, { at, ids } = sphere(40)) {
+  const corners = at.length / 3, out = new Float32Array(corners * 9);
   for (let i = 0; i < corners; i++) {
     const x = at[i * 3], y = at[i * 3 + 1], z = at[i * 3 + 2], f = coast(x, y, z), h = rise(x, y, z, f);
     let light = 1;

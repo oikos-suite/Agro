@@ -22,19 +22,33 @@ export function sleeve(url) {
 
 /** Null where the browser cannot draw in 3D. */
 export function turntable() {
-  const paint = painter(() => { if (!waiting) shown.forEach(draw); });
-  if (!paint) return null;
+  const paints = painter(() => { if (!waiting) shown.forEach(draw); });
+  if (!paints) return null;
+  const { paint, horizon } = paints;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const globes = new Map(), shown = new Set();
   let sharp = Math.min(devicePixelRatio || 1, 2), waiting = 0, last = 0, late = 0, still = false;
 
   function draw(globe) {
+    if (globe.ground) { ground(globe); return; }
     const { canvas, context, planet, image, reach, lean, spin, played } = globe;
     const size = Math.round(canvas.clientWidth * sharp);
     if (!size || !(planet || image)) return;
     if (canvas.width !== size) canvas.width = canvas.height = size;
     const sway = Math.sin((played * Math.PI) / (BEAT * 8)) * 0.028;
     const drawn = paint(context, size, { planet, image, reach, spin, lean: lean + sway, turn: played * SPIN });
+    hear(globe, drawn);
+  }
+  /** `ground` says how large the globe is and how far down its top stands, in the page's pixels, and the
+      colour of its light. It holds still. */
+  function ground(globe) {
+    const { canvas, context, planet } = globe, { radius, sky, hour } = globe.ground(canvas);
+    const wide = Math.round(canvas.clientWidth * sharp), tall = Math.round(canvas.clientHeight * sharp);
+    if (!wide || !tall || !planet) return;
+    if (canvas.width !== wide || canvas.height !== tall) { canvas.width = wide; canvas.height = tall; }
+    hear(globe, horizon(context, { wide, tall, planet, radius: radius * sharp, sky: sky * sharp, hour }));
+  }
+  function hear(globe, drawn) {
     if (drawn === globe.drawn) return;
     globe.drawn = drawn;
     globe.onDrawn(drawn);
@@ -107,7 +121,7 @@ export function turntable() {
   function add(canvas, options) {
     const globe = { canvas, context: canvas.getContext('2d'), lean: 0.19, playing: true, spin: 0, played: 0, push: 0, held: false, drawn: false, onDrawn() {}, ...options };
     globes.set(canvas, globe);
-    hold(globe);
+    if (!globe.ground) hold(globe);
     watcher.observe(canvas);
     return {
       change(changes) {

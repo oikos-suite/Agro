@@ -4,14 +4,14 @@ import { describeSession } from '../stage/useNowPlaying.js';
 import NowBarUnlock from './NowBarUnlock.jsx';
 import { tr } from '../language/tr.js';
 
-/** The player, as a pill floating at the foot of every page that does not show the stage. */
+/** The player, as a line at the foot of every page but the home, which shows the same things larger. */
 export default function NowBar({ lastHandoff, nodes, onUnlocked }) {
   const session = describeSession(lastHandoff, nodes);
 
   return (
     <footer className={`modern-now-bar ${session.playing ? 'is-playing' : ''}`}>
       <div className="now-bar-media">
-        <span className="now-bar-record">
+        <span className="now-bar-cover">
           {session.artwork ? <img src={session.artwork} alt="" className="now-bar-art" /> : <Disc3 size={24} />}
         </span>
         <div className="now-bar-info">

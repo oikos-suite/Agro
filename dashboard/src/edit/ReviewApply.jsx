@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, FolderInput, ListChecks, Play, Tags, Undo2 } from 'lucide-react';
-import Disc from '../expressive/Disc.jsx';
 import { applyBatch, previewBatch, putCover } from './editApi.js';
 import { folderAfter } from './draft.js';
 import { STEPS, currentStep, failure, summary } from './progress.js';
@@ -104,7 +103,7 @@ export default function ReviewApply({ title, folder, listing, request, cover, se
           )}
           {retags.length > 0 && (
             <div className="ed-diff">
-              <div className="ed-row"><Disc size={40}><Tags size={18} /></Disc><b>{title}</b></div>
+              <div className="ed-row"><Tags size={18} className="quiet-icon" /><b>{title}</b></div>
               <table className="ed-diff-table">
                 <tbody>{retags.map((c) => <TagDiff key={c.path} change={c} />)}</tbody>
               </table>
@@ -112,7 +111,7 @@ export default function ReviewApply({ title, folder, listing, request, cover, se
           )}
           {moves.length > 0 && (
             <div className="ed-diff">
-              <div className="ed-row"><Disc size={40}><FolderInput size={18} /></Disc><b>{tr('Files that move')}</b></div>
+              <div className="ed-row"><FolderInput size={18} className="quiet-icon" /><b>{tr('Files that move')}</b></div>
               {moves.map((m) => (
                 <div key={m.from} className="ed-mono ed-move"><s>{m.from}</s><br />{m.to}</div>
               ))}
@@ -137,7 +136,7 @@ export default function ReviewApply({ title, folder, listing, request, cover, se
             const state = i < step ? 'done' : i === step ? 'now' : '';
             return (
               <li key={i} className={state}>
-                <Disc size={40}><b>{state === 'done' ? <Check size={16} /> : i + 1}</b></Disc>
+                <b className="ed-step-n">{state === 'done' ? <Check size={16} /> : i + 1}</b>
                 <b>{tr(label)}</b>
                 <span>{tr(note)}</span>
               </li>

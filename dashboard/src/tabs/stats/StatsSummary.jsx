@@ -1,7 +1,6 @@
-import { Clock, Flame, Music2, Radio } from 'lucide-react';
+import { Clock, Flame, Radio } from 'lucide-react';
 import { pictureOf } from '../../friends/look.js';
 import { usePerson } from '../../friends/people.js';
-import Disc from '../../expressive/Disc.jsx';
 import { formatHours, formatHoursShort, periodDays, splitTitle } from './format.js';
 import { many, number, tr } from '../../language/tr.js';
 
@@ -29,9 +28,6 @@ export default function StatsSummary({ stats, period, deviceName, username }) {
 
         {top && (
           <div className="stats-top-song">
-            <Disc size={64}>
-              <Music2 size={26} />
-            </Disc>
             <div className="stats-top-song-text">
               <span className="stats-overline">{tr('Top song')}</span>
               <span className="stats-top-title">{top.title}</span>

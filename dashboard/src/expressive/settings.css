@@ -29,11 +29,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px 18px;
-  padding: 16px 18px;
-  border-radius: 22px;
-  background: var(--well);
 }
-.profile-account .btn { background: var(--card); text-decoration: none; }
+.profile-account .btn { text-decoration: none; }
 .profile-account-text { display: flex; flex: 1 1 220px; flex-direction: column; gap: 3px; font-size: 15px; }
 .profile-account-text > span { color: var(--quiet); }
 .field { display: flex; flex-direction: column; gap: 6px; }
@@ -46,18 +43,6 @@
 .privacy-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px 34px; }
 .privacy-tile { display: flex; align-items: center; gap: 14px; cursor: pointer; }
 
-.privacy-icon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--well);
-  transition: background-color 0.25s ease;
-}
-
-.privacy-tile.is-on .privacy-icon { background: var(--md-sys-color-primary-container); }
 .privacy-text { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.35; }
 .privacy-title { font-size: 17px; font-weight: 800; }
 .privacy-line { font-size: 14.5px; color: var(--quiet); }

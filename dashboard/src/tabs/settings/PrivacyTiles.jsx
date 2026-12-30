@@ -14,8 +14,8 @@ export default function PrivacyTiles({ visibility, onChange }) {
   return (
     <div className="privacy-tiles">
       {SWITCHES.map(({ key, icon: Icon, title, line }) => (
-        <label key={key} className={`privacy-tile ${visibility[key] ? 'is-on' : ''}`}>
-          <span className="privacy-icon"><Icon size={20} /></span>
+        <label key={key} className="privacy-tile">
+          <Icon size={20} className="quiet-icon" />
           <span className="privacy-text">
             <span className="privacy-title">{tr(title)}</span>
             <span className="privacy-line">{tr(line)}</span>

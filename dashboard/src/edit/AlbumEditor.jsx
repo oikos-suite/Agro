@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FolderTree, ImageIcon, ShieldCheck } from 'lucide-react';
-import Disc from '../expressive/Disc.jsx';
 import UnlockCard from './UnlockCard.jsx';
 import EditHero from './EditHero.jsx';
 import CoverCard from './CoverCard.jsx';
@@ -143,7 +142,7 @@ export default function AlbumEditor({ albumId, coverSrc, back, onClose, onApplie
     <div className={drop.dropping ? 'ed-dropping' : ''} {...drop.props}>
       {back}
       <div className="ed-signed">
-        <Disc size={40} className="disc-leaf"><ShieldCheck size={19} /></Disc>
+        <ShieldCheck size={19} className="quiet-icon" />
         <span>{rich('Editing unlocked as <b>{0}</b>, admin of {1}.', {}, status?.serverUser, status?.server)}</span>
         <button type="button" className="pill-btn" onClick={async () => { await lock().catch(fail); setStage('locked'); }}>{tr('Lock')}</button>
       </div>

@@ -6,6 +6,7 @@ import { lathe } from './shapes.js';
 
 const { PI, sin, cos } = Math;
 const PITCH = 0.215; // seen from a little above, so that the dancer has ground to stand on
+const LOW = 0.3; // and from its own ground, a little more, for depth between the feet and the horizon
 
 /** The record's outline: a flat ring with a soft edge. */
 function outline(inner, outer, half, soft = 0.018) {
@@ -96,6 +97,42 @@ export function painter(onMade) {
     return true;
   }
 
+  /** The ground of a `planet`, as seen by whoever stands on it: `wide` by `tall` pixels, the top of a
+      globe of that `radius` standing `sky` pixels down. `hour` is the colour of its light. */
+  function horizon(context, { wide, tall, planet, radius, sky, hour }) {
+    const top = shape(`${planet}:top`);
+    if (!top || gl.isContextLost()) return false;
+    proven ||= prove();
+    const side = Math.max(wide, tall);
+    clean(wide, tall);
+    gl.viewport((wide - side) / 2, tall - side, side, side);
+    for (const [{ p: own, set }, part] of [[land, 0], [toys, 1]]) {
+      gl.useProgram(own);
+      gl.uniform1f(set('reach'), side / 2 / radius);
+      gl.uniform1f(set('lift'), 1 - (2 * (sky + radius)) / side);
+      gl.uniform2f(set('pitch'), cos(LOW), sin(LOW));
+      gl.uniform3f(set('axis'), 0, 1, 0);
+      gl.uniform1f(set('ringed'), 0);
+      gl.uniform2f(set('spin'), 1, 0);
+      gl.uniform3fv(set('hour'), hour);
+      if (part === 0) for (const [k, c] of top.colours) gl.uniform3fv(set(k), c);
+      draw(top.parts[part]);
+    }
+    copy(context, wide, tall);
+    return true;
+  }
+  function clean(wide, tall) {
+    if (canvas.width < wide) canvas.width = wide;
+    if (canvas.height < tall) canvas.height = tall;
+    gl.enable(gl.DEPTH_TEST);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  }
+  function copy(context, wide, tall) {
+    context.clearRect(0, 0, wide, tall);
+    context.drawImage(canvas, 0, canvas.height - tall, wide, tall, 0, 0, wide, tall);
+  }
+
   /** One `planet`, `size` pixels square, or the record alone. `reach` is how many radii it shows from the
       middle to the side. False, and nothing drawn, while the planet is being worked out and once the
       browser has taken the graphics card back. */
@@ -103,16 +140,15 @@ export function painter(onMade) {
     const globe = planet ? shape(planet) : undefined, clouds = planet && image ? shape('clouds') : undefined;
     if (globe === null || clouds === null || gl.isContextLost()) return false;
     proven ||= prove();
-    if (canvas.width < size) canvas.width = canvas.height = size;
+    clean(size, size);
     gl.viewport(0, 0, size, size);
-    gl.enable(gl.DEPTH_TEST);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const tip = [cos(0.305), sin(0.305)], roll = [cos(lean), sin(lean)]; // the ring lies a little flatter than the ground below it
     const axis = [-roll[1] * tip[0], roll[0] * tip[0], tip[1]];
     const use = ({ p: own, set }, angle) => {
       gl.useProgram(own);
       gl.uniform1f(set('reach'), reach);
+      gl.uniform1f(set('lift'), 0);
+      gl.uniform3f(set('hour'), 1, 1, 1);
       gl.uniform2f(set('pitch'), cos(PITCH), sin(PITCH));
       gl.uniform3fv(set('axis'), axis);
       gl.uniform1f(set('ringed'), image ? 1 : 0);
@@ -137,9 +173,8 @@ export function painter(onMade) {
       gl.bindTexture(gl.TEXTURE_2D, cover(image));
       draw(disc(planet ? 1.3135 : 0.13));
     }
-    context.clearRect(0, 0, size, size);
-    context.drawImage(canvas, 0, canvas.height - size, size, size, 0, 0, size, size);
+    copy(context, size, size);
     return true;
   }
-  return paint;
+  return { paint, horizon };
 }

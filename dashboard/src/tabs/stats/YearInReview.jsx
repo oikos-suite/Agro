@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CalendarDays, Clock, Flame, Mic2, Music2, Radio, Sparkles } from 'lucide-react';
 import { gql } from '../../api.js';
-import Disc from '../../expressive/Disc.jsx';
 import StatsTopLists from './StatsTopLists.jsx';
 import { DeviceSplit } from './StatsSummary.jsx';
 import { monthNames, splitTitle } from './format.js';
@@ -70,7 +69,6 @@ export default function YearInReview({ username, year, month, onUnauthorized }) 
 
         {top && (
           <div className="stats-top-song">
-            <Disc size={64}><Music2 size={26} /></Disc>
             <div className="stats-top-song-text">
               <span className="stats-overline">{month ? tr('Song of the month') : tr('Song of the year')}</span>
               <span className="stats-top-title">{top.title}</span>

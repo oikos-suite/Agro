@@ -1,9 +1,8 @@
-/** A page's title, with room on the right for the one or two actions that belong to the whole page. */
-export default function PageHeader({ title, children }) {
+/** A page's title. */
+export default function PageHeader({ title }) {
   return (
     <header className="page-header">
       <h1 className="page-title">{title}</h1>
-      {children && <div className="page-header-actions">{children}</div>}
     </header>
   );
 }

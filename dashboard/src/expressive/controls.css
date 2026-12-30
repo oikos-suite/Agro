@@ -11,7 +11,7 @@
 .btn {
   min-height: 48px;
   padding: 0 24px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: 0;
   transition: scale 0.35s var(--m3-spring-fast), background-color 0.2s ease;
@@ -117,5 +117,5 @@ input[type="checkbox"]:not(.switch input, .m3-switch input):focus-visible {
 .inline-notice { margin-bottom: 12px; padding: 10px 16px; border-radius: var(--radius-md); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-size: 15px; }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.btn, .icon-btn, .pill-btn, .segmented-btn, input[type="checkbox"], input[type="checkbox"]::after) { transition: none !important; }
+  :is(.btn, .icon-btn, .pill-btn, input[type="checkbox"], input[type="checkbox"]::after) { transition: none !important; }
 }
