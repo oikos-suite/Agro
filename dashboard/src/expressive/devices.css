@@ -6,33 +6,22 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  min-height: 208px;
   padding: 22px;
   border-radius: var(--radius-lg);
   background: var(--card);
 }
 
-.device-tile-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.device-tile-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.device-tile-top > svg { color: var(--quiet); }
 .device-tile-actions { display: flex; gap: 6px; opacity: 0; transition: opacity 0.2s ease; }
 .device-tile:hover .device-tile-actions, .device-tile:focus-within .device-tile-actions { opacity: 1; }
-.device-tile:not(.is-online) .device-shape { background: var(--well); color: var(--quiet); }
 
 .device-name { font-size: 20px; line-height: 1.3; font-weight: 800; }
 .device-kind { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--md-sys-color-on-surface-variant); }
 .device-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--md-sys-color-outline); }
 .is-online .device-dot { background: var(--color-listening); }
 
-.device-track {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: auto;
-  padding: 8px 14px;
-  border-radius: var(--radius-pill);
-  background: var(--md-sys-color-primary-container);
-  font-size: 15px;
-  font-weight: 800;
-}
+.device-track { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 15px; }
 
 .device-track svg { flex-shrink: 0; }
 .device-track span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -40,8 +29,8 @@
 /* The last tile: add a device. An empty place, so the page shows through it. */
 .device-pair { background: color-mix(in srgb, var(--card) 45%, transparent); }
 .device-pair-open { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 100%; border: none; background: none; color: inherit; cursor: pointer; }
-.device-tile.device-pair .device-shape { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); transition: scale 0.35s var(--m3-spring-fast); }
-.device-pair-open:hover .device-shape { scale: 1.1; }
+.device-pair-open svg { transition: scale 0.35s var(--m3-spring-fast); }
+.device-pair-open:hover svg { scale: 1.2; }
 .device-pair-form { display: flex; flex-direction: column; gap: 12px; }
 .device-pair-form input { width: 100%; min-height: 48px; padding: 11px 18px; border: none; border-radius: 24px; background: var(--card); color: inherit; font: inherit; }
 .device-pair-form input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
@@ -59,23 +48,13 @@
 
 .key-row, .link-row { display: flex; align-items: center; gap: 16px; min-height: 60px; }
 
-.key-icon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--well);
-}
-
 .key-text, .link-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+/* What can be done to a line is in words, so that the one button that matters is seen. */
+.key-row .btn:not(.btn-primary) { padding: 0 6px; background: none; }
 .key-label, .link-label { font-size: 17px; font-weight: 800; }
 .key-sub, .link-target { font-size: 14.5px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ── Share links ─────────────────────────────────────────────────────────────────────────── */
-
-.link-shape { background: var(--well); }
 
 .link-expiry {
   padding: 5px 12px;

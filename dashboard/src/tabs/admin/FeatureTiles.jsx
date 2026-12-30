@@ -33,7 +33,7 @@ export function FeatureTile({ feature, busy, onToggle }) {
   return (
     <div className={`feature-tile ${feature.isEnabled ? 'is-on' : 'is-off'}`}>
       <div className="feature-top">
-        <span className="feature-icon"><Icon size={22} /></span>
+        <Icon size={22} className="quiet-icon" />
         <label className="switch">
           <input
             type="checkbox"
@@ -57,7 +57,7 @@ export function ConnectorRow({ plugin }) {
   const Icon = iconFor(plugin.id);
   return (
     <li className="connector-row">
-      <span className={`connector-icon ${plugin.isConnected ? 'is-on' : ''}`}><Icon size={20} /></span>
+      <Icon size={20} className="quiet-icon" />
       <span className="connector-text">
         <span className="connector-name">{tr(plugin.name)}</span>
         <span className="connector-meta">

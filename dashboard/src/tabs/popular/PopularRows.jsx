@@ -3,10 +3,10 @@ import { ArrowDown, ArrowUp, Music2 } from 'lucide-react';
 import { many, number, tr } from '../../language/tr.js';
 
 /** A cover, or the same note icon the site's chart shows when there is none or it will not load. */
-function Cover({ url, record = false }) {
+function Cover({ url }) {
   const [broken, setBroken] = useState(false);
   return (
-    <span className={`chart-cover ${record ? 'is-record' : ''}`}>
+    <span className="chart-cover">
       {url && !broken ? <img src={url} alt="" loading="lazy" onError={() => setBroken(true)} /> : <Music2 size={20} />}
     </span>
   );
@@ -26,14 +26,14 @@ function Movement({ track, rank, compared }) {
     : <span className="move move-down" title={tr('Down from #{0}', track.previous_rank)}><ArrowDown size={13} />{-delta}</span>;
 }
 
-/** The top three on a podium, their covers pressed as records. */
+/** The top three, on a podium. */
 export function PopularPodium({ tracks, compared }) {
   return (
     <div className="podium">
       {tracks.map((track, index) => (
         <div key={`${track.artist}-${track.title}`} className={`podium-spot podium-${index + 1}`}>
           <div className="podium-art">
-            <Cover url={track.cover_url} record />
+            <Cover url={track.cover_url} />
             <span className="podium-rank">{index + 1}</span>
           </div>
           <div className="podium-title" title={track.title}>{track.title}</div>

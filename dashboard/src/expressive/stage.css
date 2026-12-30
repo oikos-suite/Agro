@@ -1,12 +1,9 @@
-/* ── The stage ─────────────────────────────────────────────────────────────────────────────────
-   The person's animal on its planet, with the record that plays around it as a ring. The
-   globe draws the planet and the record (stage/Globe.jsx). */
-
-.now-stage { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+/* ── Somebody dancing, or asleep (stage/PlanetStage.jsx) ─────────────────────────────────────────
+   An animal, on its planet with the record that plays around it as a ring (the sign-in page), or on
+   the ground of somebody's home (scene.css). The globe draws the planet and the record. */
 
 .planet-stage {
-  /* Everything is measured from the planet's own radius; its centre stands 1.15 above the floor. */
-  --r: clamp(92px, min((100vh - 350px) / 3.72, 11vw), 190px);
+  /* Everything is measured from the planet's own radius, --r; its centre stands 1.15 above the floor. */
   position: relative;
   width: calc(var(--r) * 3.8);
   height: calc(var(--r) * 3.72);
@@ -105,61 +102,6 @@
   12% { opacity: 1; transform: translate(0, 0) rotate(-8deg); animation-timing-function: ease-in-out; }
   32% { opacity: 1; transform: translate(-34%, -80%) rotate(8deg); animation-timing-function: ease-in-out; }
   52%, 100% { opacity: 0; transform: translate(-10%, -170%) scale(0.9) rotate(-10deg); }
-}
-
-/* ── What plays, in words ──────────────────────────────────────────────────────────────────── */
-
-.now-words { width: min(430px, 100%); margin-top: 42px; }
-.now-title { font-size: clamp(27px, 3.1vw, 40px); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
-.now-artist { margin-top: 5px; font-size: 18px; color: var(--quiet); text-wrap: pretty; }
-
-.now-progress { display: flex; align-items: center; gap: 12px; }
-.now-words .now-progress { margin-top: 20px; }
-.time-display { min-width: 40px; font-size: 14.5px; font-weight: 800; color: var(--quiet); font-variant-numeric: tabular-nums; }
-.now-progress-track { flex: 1; height: 12px; border-radius: 9px; background: var(--pale); overflow: hidden; }
-.now-progress-fill {
-  height: 100%; border-radius: 9px; background: var(--md-sys-color-primary);
-  transform: translateX(-100%); animation: along linear both;
-}
-@keyframes along { to { transform: none; } }
-
-.now-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
-
-.now-device {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 17px;
-  border-radius: var(--radius-pill);
-  background: var(--pale);
-  font-size: 15px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-/* ── Beside the page on a wide screen ──────────────────────────────────────────────────────── */
-
-@media (min-width: 1000px) {
-  .main-area.page-social {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
-    align-items: start;
-    gap: clamp(28px, 5vw, 80px);
-    max-width: 1320px;
-  }
-
-  .page-social .now-stage {
-    position: sticky;
-    top: var(--header-height);
-    min-height: calc(100vh - var(--header-height) - 40px);
-    justify-content: center;
-  }
-}
-
-@media (max-width: 999px) {
-  .planet-stage { --r: min(23vw, 104px); }
-  .page-social .now-stage { margin-bottom: 34px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -12,7 +12,7 @@ export default function CameBack({ came, error, onClose }) {
   if (!words) return null;
   const Icon = error ? CircleAlert : CircleCheck;
   return (
-    <div className="nudge" role={error ? 'alert' : 'status'}>
+    <div className="nudge came-back" role={error ? 'alert' : 'status'}>
       <Icon size={20} className="nudge-icon" aria-hidden="true" />
       <div className="nudge-text">{words}</div>
       <button type="button" className="nudge-close" onClick={onClose} aria-label={tr('Close')}>

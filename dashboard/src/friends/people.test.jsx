@@ -2,12 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { installFakeServer } from '../test/fakeServer.js';
 import Avatar from '../Avatar.jsx';
-import NowStage from '../stage/NowStage.jsx';
+import Scene from '../stage/Scene.jsx';
 import PeopleTab from '../tabs/PeopleTab.jsx';
 import FriendRequests from '../tabs/social/FriendRequests.jsx';
-import FriendsGrid from '../tabs/social/FriendsGrid.jsx';
 import ProfileSection from '../tabs/settings/ProfileSection.jsx';
-import { danceOf, lookFrom, lookOf, pictureOf, sleepOf } from './look.js';
+import { PLANETS, danceOf, lookFrom, lookOf, pictureOf, sleepOf, stepsOf } from './look.js';
 import PersonName from './PersonName.jsx';
 import { forgetPeople } from './people.js';
 
@@ -40,17 +39,17 @@ describe('people with a kolbxyz account', () => {
 
   it('sleep on their own planet while nothing plays', async () => {
     linked();
-    const { container } = render(<NowStage username="kolb" handoff={null} nodes={[]} />);
+    const { container } = render(<Scene username="kolb" handoff={null} nodes={[]} friends={[]} />);
     expect(await screen.findByRole('heading', { name: 'Hi, K!' })).toBeTruthy();
     expect(container.querySelector('.dancer img').getAttribute('src')).toBe('/friends/sleep-penguin-1.webp');
-    expect(container.querySelector('.globe img').getAttribute('src')).toBe('/planets/snow.webp');
+    expect(container.querySelector('.ground')).toBeTruthy();
   });
 
-  it('go by one name in the friends list and in a request', async () => {
+  it('go by one name on a friend’s planet and in a request', async () => {
     linked();
     const profile = { username: 'kolb', displayName: 'Kolb Before', bio: '', showNowPlaying: true };
     const { container } = render(<>
-      <FriendsGrid friends={[{ profile, nowPlaying: null }]} loaded />
+      <Scene username="nova" handoff={null} nodes={[]} friends={[{ profile, nowPlaying: null }]} />
       <FriendRequests requests={[{ username: 'kolb', displayName: 'Kolb Before', outgoing: false }]} />
     </>);
     await waitFor(() => expect(screen.getAllByText('K')).toHaveLength(2));
@@ -136,9 +135,8 @@ describe('a look newer than this dashboard', () => {
   it('still draws the person', () => {
     const look = lookFrom({ ...chosen, animal: 'otter', planet: 'desert', colour: '#ffddaa', picture: `${account}/pics/a-otter.webp` });
     expect(pictureOf(look, 'dance')).toBe(`${account}/pics/a-otter.webp`);
-    expect(look.planet.page).toBe('#ffddaa');
-    expect(danceOf(look)).toBe('');
-    expect(sleepOf(look)).toBe('');
+    expect(look.planet).toEqual({ ...PLANETS[0], page: '#ffddaa' });
+    expect([danceOf(look), stepsOf(look), sleepOf(look)]).toEqual(['', '', '']);
     expect(pictureOf(lookFrom({ ...chosen, coat: 9 }), 'face')).toBe('/friends/face-penguin-0.webp');
   });
 });

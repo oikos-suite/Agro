@@ -24,8 +24,8 @@ describe('saying something in French', () => {
     expect(plain(many(0, '{0} play', '{0} plays'))).toBe('0 écoute');
     expect(plain(many(1200, '{0} play', '{0} plays'))).toBe('1 200 écoutes');
     // English says these the same way, French does not.
-    expect(plain(many(1, '{0} listening', '{0} listening'))).toBe('1 écoute');
-    expect(plain(many(3, '{0} listening', '{0} listening'))).toBe('3 écoutent');
+    expect(plain(many(1, '{0} day streak', '{0} day streak'))).toBe('Série de 1 jour');
+    expect(plain(many(3, '{0} day streak', '{0} day streak'))).toBe('Série de 3 jours');
     expect(plain(many(1_000_000, '{0} play', '{0} plays'))).toBe('1 000 000 écoutes');
   });
 

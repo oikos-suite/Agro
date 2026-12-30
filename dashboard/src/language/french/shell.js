@@ -7,7 +7,7 @@ export const SHELL = {
   'Devices': 'Appareils',
   'Settings': 'Réglages',
   'Server': 'Serveur',
-  'Signed in as {0}. Open settings.': 'Vous êtes {0}. Ouvrir les réglages.',
+  '{0}: settings and more': '{0} : réglages et plus',
   'Sign out': 'Déconnexion',
 
   'Language': 'Langue',

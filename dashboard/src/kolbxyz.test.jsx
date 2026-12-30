@@ -135,7 +135,7 @@ describe('someone signed in with kolbxyz', () => {
 
   it('is signed out on the server too', async () => {
     const server = await open('#/settings', { graphql: { signOut: true } });
-    fireEvent.click(await screen.findByRole('button', { name: /Sign out/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign out', hidden: true }));
     await waitFor(() => expect(server.asked('signOut')).toBe(true));
     await waitFor(() => expect(localStorage.getItem('agro.token')).toBeNull());
     expect(await screen.findByRole('link', { name: 'Sign in with kolbxyz' })).toBeTruthy();

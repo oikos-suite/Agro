@@ -49,7 +49,7 @@ afterEach(() => {
 
 /** An address, and something of its own that shows it has loaded. */
 const PAGES = [
-  ['social', '1 écoute'],
+  ['social', 'L’hymne du mois'],
   ['library', 'List mine'],
   ['library/browse', 'Ebb'],
   ['library/playlist/mine', 'Low Water'],

@@ -6,13 +6,17 @@
  * planet, and night. With none picked the system decides between cream and night.
  *
  * The names stay Material's, because every sheet is written against them. Amber is a fill, never a
- * text colour: on a white card it cannot be read, so what used to be coloured text wears --mark.
+ * text colour: on a white card it cannot be read.
+ *
+ * Three rules keep a page calm. Amber is the button to press, one per screen. A circle is somebody, a
+ * square is music. What is the person's own, their numbers and their rows, wears their planet's --leaf.
  */
 :root {
   color-scheme: light dark;
 
-  /* The planet's own colour, set by friends/look.js for whoever is signed in. */
+  /* The planet's own colours, set by App.jsx from friends/look.js for whoever is signed in. */
   --tint: #e7defc;
+  --leaf: #8468d8;
   --ink: light-dark(#2a2940, #f6f4ff);
   --quiet: light-dark(#5d5a66, #bdbbd6);
   --page: light-dark(#fff5df, color-mix(in oklab, var(--tint) 13%, #15182f));
@@ -22,7 +26,10 @@
   --well: light-dark(#f8f0e1, rgb(255 255 255 / 0.11));
   --well-deep: light-dark(#efe3cc, rgb(255 255 255 / 0.2));
   --line: light-dark(#f1e6d0, rgb(255 255 255 / 0.1));
-  --mark: light-dark(#8a5700, #ffd274);
+  /* A tile in their planet's pale colour. */
+  --badge: var(--tint);
+  /* A pale leaf, behind the ink. */
+  --mine: light-dark(color-mix(in oklab, var(--leaf) 16%, #fff), color-mix(in oklab, var(--leaf) 30%, var(--card)));
 
   --md-sys-color-background: var(--page);
 
@@ -50,14 +57,6 @@
   --md-sys-color-on-tertiary: #43101f;
   --md-sys-color-tertiary-container: light-dark(#ffe3e8, rgb(255 157 178 / 0.24));
   --md-sys-color-on-tertiary-container: var(--ink);
-
-  /* The hues of a split bar, in the order they are handed out: checked against both cards for
-     colour-blind eyes, and always beside a legend that names and counts them. */
-  --series-1: light-dark(#e08a00, #c98518);
-  --series-2: light-dark(#2f8fc4, #3f97cc);
-  --series-3: light-dark(#e0527d, #dc6189);
-  --series-4: light-dark(#7a5fd0, #9180e6);
-  --series-5: light-dark(#3a9a52, #46a35e);
 
   /* "Listening now" keeps one green in every theme. */
   --color-listening: #58b56b;
@@ -101,15 +100,15 @@
   --space-md: 16px;
   --space-lg: 24px;
 
-  /* Everything is round: a card is 32, what sits in it a little less, a button a full pill. */
+  /* Everything is round: a card is 26, what sits in it a little less, a button a full pill. */
   --radius-xs: 10px;
   --radius-sm: 14px;
   --radius-md: 20px;
-  --radius-lg: 32px;
+  --radius-lg: 26px;
   --radius-xl: 36px;
   --radius-pill: 9999px;
 
-  --now-bar-height: 72px;
+  --now-bar-height: 76px;
 }
 
 [data-theme='cream'] { color-scheme: light; }
@@ -119,6 +118,7 @@
 [data-theme='colour'] {
   color-scheme: light;
   --page: var(--tint);
+  --badge: color-mix(in oklab, var(--leaf) 34%, var(--tint));
   --pale: rgb(255 255 255 / 0.62);
   --quiet: color-mix(in oklab, #2a2940 78%, var(--tint));
   --well: #f1f1f7;

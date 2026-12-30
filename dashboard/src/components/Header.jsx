@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { LogOut } from 'lucide-react';
 import Avatar from '../Avatar.jsx';
 import { usePerson } from '../friends/people.js';
 import AgroLogo from './AgroLogo.jsx';
@@ -8,63 +9,59 @@ import { NAV_ITEMS } from './navItems.js';
 import { useLanguage } from '../language/language.js';
 import { tr } from '../language/tr.js';
 
-/**
- * The top of every page: the brand, the pages in one pill, the language, the theme and who is in. On a
- * phone the pill moves to the bottom of the screen, under the thumb (expressive/phone.css).
- */
-export default function Header({ activeTab, onTabSelect, username, isAdmin }) {
-  const { name } = usePerson(username);
-  const items = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
-  const spoken = useLanguage();
-  const navRef = useRef(null);
-  const [spot, setSpot] = useState(null);
+const IN_FRONT = NAV_ITEMS.filter((item) => !item.behind);
+const BEHIND = NAV_ITEMS.filter((item) => item.behind);
 
-  // One amber pill for the whole list, sprung to the open page. The entries are as wide as their
-  // names, so its place is measured rather than counted.
-  useEffect(() => {
-    const nav = navRef.current;
-    const measure = () => {
-      const button = nav.querySelector('[aria-current="page"]');
-      setSpot(button && { left: button.offsetLeft, width: button.offsetWidth });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(nav);
-    return () => observer.disconnect();
-  }, [activeTab, items.length, spoken]);
+/**
+ * The top of every page: the brand, the pages about music, and who is in. Their portrait opens a menu
+ * with the other pages, the language, the theme and the way out. On a phone the pages move to the
+ * bottom of the screen, under the thumb (expressive/phone.css).
+ */
+export default function Header({ activeTab, onTabSelect, username, isAdmin, onSignOut }) {
+  const { name } = usePerson(username);
+  useLanguage();
+  const portrait = useRef(null);
+  const [place, setPlace] = useState({});
+
+  function underThePortrait() {
+    const { bottom, right } = portrait.current.getBoundingClientRect();
+    setPlace({ top: bottom + 8, right: document.documentElement.clientWidth - right });
+  }
+
+  const entry = ({ id, label, icon: Icon }, how) => (
+    <button key={id} type="button" {...how} onClick={() => onTabSelect(id)} aria-current={activeTab === id ? 'page' : undefined}>
+      <Icon size={21} aria-hidden="true" />
+      <span>{tr(label)}</span>
+    </button>
+  );
+  const line = { className: 'you-line', popoverTarget: 'you', popoverTargetAction: 'hide' };
 
   return (
     <header className="app-header">
       <button type="button" className="brand" onClick={() => onTabSelect('social')}>
-        <AgroLogo size={36} />
+        <AgroLogo size={32} />
         <span>Agro</span>
       </button>
 
-      <nav className="app-nav" ref={navRef} aria-label={tr('Pages')}>
-        {spot && (
-          <span className="nav-indicator" style={{ width: spot.width, translate: `${spot.left}px 0` }} aria-hidden="true" />
-        )}
-        {items.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            className="nav-item"
-            onClick={() => onTabSelect(id)}
-            aria-current={activeTab === id ? 'page' : undefined}
-          >
-            <Icon size={21} aria-hidden="true" />
-            <span>{tr(label)}</span>
-          </button>
-        ))}
+      <nav className="app-nav" aria-label={tr('Pages')}>
+        {IN_FRONT.map((item) => entry(item, { className: 'nav-item' }))}
       </nav>
 
-      <div className="app-header-end">
-        <LanguageButton />
-        <ThemeButton />
-        <button type="button" className="who-chip" onClick={() => onTabSelect('settings')} aria-label={tr('Signed in as {0}. Open settings.', name)}>
-          <Avatar username={username} size={36} />
-          <span>{name || '…'}</span>
-        </button>
+      <button ref={portrait} type="button" className="who-chip" popoverTarget="you" onClick={underThePortrait} aria-label={tr('{0}: settings and more', name)}>
+        <Avatar username={username} size={40} />
+        <span>{name || '…'}</span>
+      </button>
+
+      <div id="you" className="you" popover="auto" style={place}>
+        {BEHIND.filter((item) => !item.adminOnly || isAdmin).map((item) => entry(item, line))}
+        <div className="you-foot">
+          <LanguageButton />
+          <ThemeButton />
+          <button type="button" {...line} onClick={onSignOut}>
+            <LogOut size={18} aria-hidden="true" />
+            <span>{tr('Sign out')}</span>
+          </button>
+        </div>
       </div>
     </header>
   );

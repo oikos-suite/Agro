@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { KeyRound, LockOpen } from 'lucide-react';
-import Disc from '../expressive/Disc.jsx';
 import { unlock } from './editApi.js';
 import { tr } from '../language/tr.js';
 
@@ -33,7 +32,7 @@ export default function UnlockCard({ server, onUnlocked }) {
   return (
     <form className="card ed-pop" onSubmit={submit}>
       <div className="ed-row ed-unlock-head">
-        <Disc size={64} className="disc-pink"><KeyRound size={26} /></Disc>
+        <KeyRound size={26} className="quiet-icon" />
         <div>
           <div className="ed-unlock-title">{tr('Prove it\'s your {0}', server)}</div>
           <div className="card-subtitle">

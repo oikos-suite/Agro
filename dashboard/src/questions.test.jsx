@@ -71,10 +71,8 @@ describe('a backup', () => {
         deleteVaultBackup: true
       }
     });
-    const { container } = render(<BackupsTab onUnauthorized={noop} />);
+    render(<BackupsTab onUnauthorized={noop} />);
     expect(await screen.findByText('1 of 3 kept')).toBeTruthy();
-    expect(container.querySelectorAll('.pip-on')).toHaveLength(1);
-    expect(container.querySelectorAll('.pip-off')).toHaveLength(2);
     press('Delete');
     await answerDialog('Cancel');
     expect(server.asked('deleteVaultBackup')).toBe(false);

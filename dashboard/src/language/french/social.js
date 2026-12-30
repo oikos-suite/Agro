@@ -1,7 +1,6 @@
 /** Friends, what they are up to, and the circle. */
 export const SOCIAL = {
   'Friends': 'Amis',
-  '{0} listening': { one: '{0} écoute', other: '{0} écoutent' },
   'Add friend': 'Ajouter un ami',
   'Username or friend code': 'Nom d’utilisateur ou code ami',
   'Adding…': 'Ajout…',
@@ -23,7 +22,6 @@ export const SOCIAL = {
   'Decline': 'Refuser',
   'No friends yet. Use Add friend, or add them from Wanda or Wander.':
     'Pas encore d’amis. Ajoutez-en ici, ou depuis Wanda ou Wander.',
-  'Last heard {0}': 'Dernière écoute {0}',
   'Not playing': 'N’écoute rien',
   'Keeps it private': 'Garde cela pour soi',
 

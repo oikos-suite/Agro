@@ -1,0 +1,233 @@
+/* ── The home (stage/Scene.jsx) ─────────────────────────────────────────────────────────────────
+   The top of the person's planet, as wide as the page. Everybody stands on one large circle: --R is
+   its radius and --sky how far down its top is. The rest of the page is a sheet over its foot. */
+
+.scene {
+  --R: clamp(780px, 60vw + 480px, 1700px);
+  --me: clamp(210px, 32vh, 320px);
+  --sky: calc(var(--header-height) + var(--me) + 44px);
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  padding: var(--sky) 0 92px;
+  background: linear-gradient(var(--air-high), var(--air) 420px);
+  overflow: clip;
+}
+
+.at-home {
+  --air: light-dark(var(--tint), color-mix(in oklab, var(--tint) 20%, #1a1f45));
+  --air-high: light-dark(color-mix(in oklab, var(--tint) 55%, #fff), #11142c);
+  overflow-x: clip; /* 100vw is wider than the page beside a scrollbar */
+}
+.at-home .main-area { padding-top: 0; }
+
+/* The sky goes up behind the header, which takes the sky's colour once something slides under it, then
+   the page's. At the top it has nothing behind its words, so what it leaves free can be pressed. */
+.at-home .app-header { position: absolute; background: none; pointer-events: none; }
+.at-home .app-header > * { pointer-events: auto; }
+@supports (animation-timeline: scroll()) {
+  .at-home .app-header { position: fixed; animation: land linear both; animation-timeline: scroll(); animation-range: 0 78vh; }
+  @keyframes land {
+    8%, 77% { background: var(--air-high); pointer-events: auto; }
+    to { background: var(--page); pointer-events: auto; }
+  }
+}
+
+/* ── The ground ────────────────────────────────────────────────────────────────────────────── */
+
+.ground { position: absolute; z-index: -1; inset: 0; }
+.ground canvas {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.35s;
+  /* Read by Ground.jsx: the globe's radius, how far down its top is, and the colour of its light. */
+  transform-origin: var(--R) calc(var(--sky) - 44px);
+  color: light-dark(#f1ecf2, #5a66ad);
+}
+.ground.is-drawn canvas { opacity: 1; }
+
+/* The plain hill, a little larger because the ground lies higher than the globe it is made from. */
+.ground::before {
+  --r: calc(var(--R) * 1.045);
+  content: '';
+  position: absolute;
+  left: calc(50% - var(--r));
+  top: calc(var(--sky) - 44px + var(--R) - var(--r));
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  border-radius: 50%;
+  background: light-dark(color-mix(in oklab, var(--leaf) 34%, var(--tint)), color-mix(in oklab, var(--leaf) 30%, #2a3f78));
+}
+.ground.is-drawn::before { opacity: 0; transition: opacity 0s 0.35s; }
+
+/* A few stars, at night. */
+.scene::before {
+  --gold: light-dark(transparent, #ffe9b5);
+  content: '';
+  position: absolute;
+  z-index: -2;
+  left: 0;
+  top: 0;
+  width: 1.6px;
+  height: 1.6px;
+  border-radius: 50%;
+  color: light-dark(transparent, #fff);
+  box-shadow:
+    23.2vw 318px, 70.1vw 34px, 21.5vw 214px 0 0.6px, 45.4vw 166px, 9.8vw 82px var(--gold), 52.0vw 160px 0 0.6px,
+    66.0vw 37px, 61.8vw 128px 0 0.3px, 34.2vw 230px 0 0.6px, 89.3vw 194px, 7.3vw 313px 0 0.6px,
+    15.5vw 285px 0 0.6px, 87.3vw 99px 0 0.6px, 14.2vw 254px, 68.6vw 233px 0 0.3px, 50.4vw 70px var(--gold),
+    52.8vw 171px, 90.5vw 183px 0 0.6px, 90.0vw 102px var(--gold), 4.3vw 89px 0 0.6px, 18.2vw 134px,
+    20.8vw 254px 0 0.6px, 2.3vw 254px 0 0.6px, 56.8vw 299px, 56.3vw 138px, 7.9vw 238px,
+    66.0vw 254px 0 0.3px var(--gold), 16.1vw 309px 0 0.6px, 97.0vw 26px, 34.4vw 219px var(--gold), 35.4vw 319px,
+    21.6vw 290px, 17.9vw 115px 0 0.6px, 12.9vw 71px, 80.5vw 262px 0 0.6px, 11.6vw 240px 0 0.3px, 71.5vw 173px,
+    56.3vw 271px 0 0.6px, 6.0vw 22px, 21.7vw 7px 0 0.3px, 89.8vw 218px 0 0.6px, 10.1vw 320px 0 0.3px,
+    81.3vw 190px 0 0.3px, 32.8vw 130px 0 0.3px, 1.7vw 205px var(--gold), 91.9vw 324px var(--gold),
+    8.8vw 142px 0 0.3px var(--gold), 80.1vw 246px 0 0.6px, 30.6vw 275px 0 0.6px var(--gold),
+    64.8vw 41px 0 0.6px var(--gold), 38.1vw 196px 0 0.6px, 29.5vw 205px 0 0.3px, 92.7vw 242px 0 0.3px,
+    58.3vw 224px;
+}
+
+/* ── Somebody on it ────────────────────────────────────────────────────────────────────────── */
+
+/* A cover standing like a sign, and the animal in front. --s is how tall it all is. */
+.spot { --s: 132px; position: relative; display: block; width: calc(var(--s) * 1.15); height: calc(var(--s) * 1.1); transform-origin: 50% 100%; }
+.spot-cover {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  rotate: -4deg;
+  display: grid;
+  align-items: center;
+  width: calc(var(--s) * 0.86);
+  aspect-ratio: 1;
+  border-radius: calc(var(--s) * 0.06);
+  background: var(--card);
+  color: var(--quiet);
+  overflow: hidden;
+  box-shadow: calc(var(--s) * 0.02) calc(var(--s) * 0.025) 0 rgb(40 30 80 / 0.28), 0 calc(var(--s) * 0.09) calc(var(--s) * 0.1) calc(var(--s) * -0.05) rgb(40 30 80 / 0.45);
+}
+.spot-cover svg { width: 32%; height: auto; margin-left: 11%; } /* what is not behind the dancer */
+.spot-cover img { display: block; width: 100%; height: 100%; object-fit: cover; animation: put-up 0.4s var(--spring-soft); }
+.spot .planet-stage { --r: calc(var(--s) * 0.5); position: absolute; right: calc(var(--s) * -0.08); bottom: 0; width: calc(var(--s) * 0.9); height: var(--s); overflow: visible; }
+.spot:not(:has(.spot-cover)) .planet-stage { right: 50%; translate: 50% 0; }
+.spot .dancer { bottom: calc(var(--s) * -0.13); width: calc(var(--s) * 0.86); }
+.spot .dancer::before { background: radial-gradient(closest-side, rgb(40 30 80 / 0.5), transparent); }
+.spot .notes { display: none; }
+
+.spot-me { position: absolute; left: 50%; top: var(--sky); translate: -50% -100%; }
+.spot-me .spot { --s: var(--me); animation: come-up 0.55s var(--spring-soft) backwards; }
+
+/* Each friend turns around the planet's middle to their place, --x, and stands up again by half. */
+.around, .in-front { list-style: none; }
+.around .friend {
+  --a: atan2(var(--x), var(--R));
+  position: absolute;
+  left: 50%;
+  top: calc(var(--sky) + 4px);
+  width: 0;
+  height: 0;
+  transform-origin: 0 var(--R);
+  rotate: var(--a);
+}
+.around .spot { position: absolute; bottom: 0; left: -76px; rotate: calc(var(--a) * -0.45); }
+.around .friend-words { position: absolute; top: 12px; left: -76px; width: 152px; transform-origin: 50% 0; rotate: calc(var(--a) * -1); }
+
+/* On a phone, and past the last place, they come in a row in front. */
+.in-front { display: flex; gap: 6px; margin-top: 34px; padding: 0 18px; overflow-x: auto; scrollbar-width: none; }
+.in-front .friend { flex: 0 0 132px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.in-front .friend:first-child { margin-left: auto; }
+.in-front .friend:last-child { margin-right: auto; }
+.in-front .spot { --s: 108px; }
+.in-front .friend-words { width: 100%; }
+
+.friend-words { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 14.5px; line-height: 1.3; }
+.friend-words b { font-size: 16.5px; font-weight: 800; }
+.friend-words span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.friend:not(.is-playing) .friend-words span { opacity: 0.72; }
+
+/* They come up out of the ground one after another, and a new song puts up a new cover. */
+.friend .spot { animation: come-up 0.5s calc(0.12s + var(--nth, 0) * 0.07s) var(--spring-soft) backwards; }
+@keyframes come-up { from { scale: 0; } }
+@keyframes put-up { from { opacity: 0; scale: 1.12; } }
+
+/* ── What plays, in words ──────────────────────────────────────────────────────────────────── */
+
+.now-words { width: min(400px, 100% - 40px); margin: 20px auto 0; text-align: center; }
+.now-title { font-size: clamp(27px, 2.5vw, 36px); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.now-artist { margin-top: 2px; font-size: 17px; text-wrap: pretty; }
+.now-where, .now-sealed { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.now-where { margin-top: 16px; font-size: 15px; }
+.now-words .now-progress { margin-top: 20px; }
+.now-words .time-display { color: inherit; }
+.now-words .now-progress-track { background: light-dark(rgb(42 41 64 / 0.16), rgb(255 255 255 / 0.25)); }
+.now-words > :is(.btn, form) { margin: 14px auto 0; }
+.now-words > form { justify-content: center; }
+
+.scene-add {
+  position: absolute;
+  right: max(var(--gutter), (100% - var(--col)) / 2);
+  top: calc(var(--header-height) + 10px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 20px;
+  background: light-dark(rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.14));
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.scene-add:disabled { visibility: hidden; }
+
+/* ── The sheet ─────────────────────────────────────────────────────────────────────────────── */
+
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  width: 100vw;
+  margin: -44px calc(50% - 50vw) 0;
+  padding: 40px calc((100vw - var(--col)) / 2) 0;
+  border-radius: 40px 40px 0 0;
+  background: var(--page);
+}
+
+.sheet-two { display: grid; gap: 14px; }
+
+/* What a trip to the kolbxyz account came to must not wait under the planet. */
+.at-home .came-back {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  width: min(560px, var(--col));
+  box-shadow: 0 10px 34px light-dark(rgb(90 70 30 / 0.2), rgb(6 7 20 / 0.55));
+}
+
+@media (min-width: 1000px) {
+  .sheet-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 40px; }
+  .sheet-two .page-section + .page-section { margin: 0; }
+  .sheet-two .page-section > :last-child { flex: 1; }
+  .sheet-two .circle-lists { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .circle-top { grid-template-rows: 1fr auto; }
+}
+
+@media (max-width: 860px) {
+  .scene { --sky: calc(var(--header-height) + var(--me) + 6px); }
+  /* Up beside the portrait, as its drawing alone. */
+  .scene-add { z-index: 60; top: 13px; right: calc(var(--gutter) + 50px); width: 40px; padding: 0; }
+  .scene-add span { display: none; }
+  .at-home .came-back { bottom: calc(var(--bar-height) + 12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene .spot, .spot-cover img { animation: none; }
+}

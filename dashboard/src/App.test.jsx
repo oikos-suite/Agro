@@ -19,6 +19,12 @@ const serve = (role = 'member', state = { playbackHandoff, activeNodes }) => ins
 });
 const pages = () => within(screen.getByRole('navigation', { name: 'Pages' }));
 const go = (name) => fireEvent.click(pages().getByRole('button', { name }));
+/** What the portrait opens. jsdom has no popovers, so it stays hidden there. */
+const menu = async () => {
+  const portrait = await screen.findByRole('button', { name: 'kolb: settings and more' });
+  return within(document.getElementById(portrait.getAttribute('popovertarget')));
+};
+const behind = async (name) => (await menu()).findByRole('button', { name, hidden: true });
 
 beforeEach(() => {
   window.location.hash = '';
@@ -41,7 +47,7 @@ describe('the dashboard', () => {
     await waitFor(() => expect(container.querySelector('.dancer.is-asleep')).toBeTruthy());
   });
 
-  it('plays on the stage on Social, and in the bar on every other page', async () => {
+  it('plays at home, and in the bar on every other page', async () => {
     serve();
     const { container } = render(<App />);
     expect(await screen.findByRole('heading', { name: 'Slow Tide' })).toBeTruthy();
@@ -50,11 +56,11 @@ describe('the dashboard', () => {
     go('Library');
     expect(screen.getByRole('heading', { level: 1, name: 'Library' })).toBeTruthy();
     expect(container.querySelector('.modern-now-bar').textContent).toContain('Slow Tide');
-    expect(container.querySelector('.now-stage')).toBeNull();
+    expect(container.querySelector('.scene')).toBeNull();
     expect(window.location.hash).toBe('#/library');
 
     fireEvent.click(screen.getByRole('button', { name: 'Agro' }));
-    expect(container.querySelector('.now-stage')).toBeTruthy();
+    expect(container.querySelector('.scene')).toBeTruthy();
   });
 
   it('shows no bar when nothing has played', async () => {
@@ -65,23 +71,46 @@ describe('the dashboard', () => {
     expect(container.querySelector('.modern-now-bar')).toBeNull();
   });
 
-  it('takes the colour of the planet of whoever is signed in', async () => {
+  it('takes the colours of the planet of whoever is signed in', async () => {
     serve();
     render(<App />);
-    const tint = () => document.documentElement.style.getPropertyValue('--tint');
-    await waitFor(() => expect(tint()).toBe(lookOf('kolb').planet.page));
+    const worn = (name) => document.documentElement.style.getPropertyValue(name);
+    const { page, leaf } = lookOf('kolb').planet;
+    await waitFor(() => expect([worn('--tint'), worn('--leaf')]).toEqual([page, leaf]));
+  });
+
+  it('keeps music in the header, and the rest behind the portrait', async () => {
+    serve();
+    render(<App />);
+    expect(pages().getAllByRole('button').map((button) => button.textContent)).toEqual(['Social', 'Library', 'Stats']);
+    const devices = await behind('Devices');
+    fireEvent.click(devices);
+    expect(window.location.hash).toBe('#/devices');
+    expect(screen.getByRole('heading', { level: 1, name: 'Devices' })).toBeTruthy();
+    expect(devices.getAttribute('aria-current')).toBe('page');
+    // The menu closes itself, which jsdom cannot show: the browser is told to on the button.
+    expect(devices.getAttribute('popovertargetaction')).toBe('hide');
+  });
+
+  it('opens the menu under the portrait, wherever that is', async () => {
+    serve();
+    render(<App />);
+    const portrait = await screen.findByRole('button', { name: 'kolb: settings and more' });
+    vi.spyOn(portrait, 'getBoundingClientRect').mockReturnValue({ bottom: 60, right: 980 });
+    fireEvent.click(portrait);
+    expect(document.getElementById('you').style.top).toBe('68px');
   });
 
   it('offers the Server page to administrators only', async () => {
     serve();
     render(<App />);
     await screen.findByRole('heading', { name: 'Slow Tide' });
-    expect(pages().queryByRole('button', { name: 'Server' })).toBeNull();
+    expect((await menu()).queryByRole('button', { name: 'Server', hidden: true })).toBeNull();
     cleanup();
 
     serve('admin');
     render(<App />);
-    await waitFor(() => expect(pages().getByRole('button', { name: 'Server' })).toBeTruthy());
+    expect(await behind('Server')).toBeTruthy();
   });
 
   it('opens an old address on the page it moved to, and follows the address', async () => {
@@ -90,26 +119,25 @@ describe('the dashboard', () => {
     render(<App />);
     expect(pages().getByRole('button', { name: 'Stats' }).getAttribute('aria-current')).toBe('page');
     window.location.hash = '#/devices';
-    await waitFor(() => expect(pages().getByRole('button', { name: 'Devices' }).getAttribute('aria-current')).toBe('page'));
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Devices' })).toBeTruthy());
   });
 
-  it('turns through the three themes and keeps the choice', () => {
+  it('turns through the three themes and keeps the choice', async () => {
     serve();
     render(<App />);
-    const turn = () => fireEvent.click(screen.getByRole('button', { name: /^Theme:/ }));
-    const seen = [1, 2, 3].map(() => {
-      turn();
-      return document.documentElement.dataset.theme;
-    });
+    const seen = [];
+    for (let turn = 0; turn < 3; turn++) {
+      fireEvent.click(await behind(/^Theme:/));
+      seen.push(document.documentElement.dataset.theme);
+    }
     expect(seen).toEqual(['colour', 'night', 'cream']);
     expect(localStorage.getItem('agro.theme')).toBe('cream');
   });
 
-  it('signs out from Settings, reached through your own name', async () => {
+  it('signs out from any page, behind the portrait', async () => {
     serve();
     render(<App />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Signed in as kolb. Open settings.' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    fireEvent.click(await behind('Sign out'));
     expect(await screen.findByRole('button', { name: 'Log in' })).toBeTruthy();
     expect(getToken()).toBe('');
   });

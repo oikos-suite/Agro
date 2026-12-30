@@ -2,23 +2,19 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { getToken, gql, setRefusalHandler, signOut, whyShutOut } from './api.js';
 import { consumeSsoFragment } from './signIn.js';
 import { consumeKolbxyzFragment, leaveToConfirm, wordsFor } from './kolbxyz.js';
-import { LogOut } from 'lucide-react';
 import Header from './components/Header.jsx';
 import { NAV_ITEMS } from './components/navItems.js';
+import Notices from './components/Notices.jsx';
 import NowBar from './components/NowBar.jsx';
 import { openPresence } from './vault.js';
 import SignedOut from './SignedOut.jsx';
-import SecurityNudge from './SecurityNudge.jsx';
 import Arrival from './components/kolbxyz/Arrival.jsx';
-import CameBack from './components/kolbxyz/CameBack.jsx';
 import SsoArrival from './components/SsoArrival.jsx';
-import LinkNudge from './components/kolbxyz/LinkNudge.jsx';
 import { useKolbxyzSignIn } from './components/kolbxyz/useKolbxyzSignIn.js';
 import AuthStage from './expressive/AuthStage.jsx';
 import './setup.css';
 import './styles/link.css';
 import PageHeader from './expressive/PageHeader.jsx';
-import NowStage from './stage/NowStage.jsx';
 import { stillPlaying } from './stage/useNowPlaying.js';
 import { usePerson } from './friends/people.js';
 import EnrolTotpScreen from './EnrolTotpScreen.jsx';
@@ -98,11 +94,13 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
-  // The "colour" theme and the night's tint come from the person's own planet. Signed out, they are
-  // the little horse's, as on the website.
+  // What is the person's own on a page, the "colour" theme and the night's tint come from their planet.
+  // Signed out, they are the little horse's, as on the website.
   const { look } = usePerson(username);
   useEffect(() => {
-    document.documentElement.style.setProperty('--tint', (!locked && look?.planet.page) || '');
+    const { style } = document.documentElement;
+    style.setProperty('--tint', (!locked && look?.planet.page) || '');
+    style.setProperty('--leaf', (!locked && look?.planet.leaf) || '');
   }, [look, locked]);
 
   // Stable, because the Library pages fetch in effects that depend on it and this component
@@ -217,44 +215,39 @@ export default function App() {
   }
 
   const currentTabItem = NAV_ITEMS.find((item) => item.id === activeTab);
-  const onStage = activeTab === 'social';
+  const atHome = activeTab === 'social';
+  const notices = (
+    <Notices
+      page={activeTab}
+      username={username}
+      isAdmin={isAdmin}
+      signIn={signIn}
+      came={came}
+      error={ssoError}
+      onClose={() => {
+        setCame('');
+        setSsoError('');
+      }}
+      onOpenSettings={() => handleTabSelect('settings')}
+    />
+  );
 
   return (
-    <div className={`app-shell ${lastHandoff && !onStage ? 'has-player' : ''}`}>
-      <Header activeTab={activeTab} onTabSelect={handleTabSelect} username={username} isAdmin={isAdmin} />
+    <div className={`app-shell ${atHome ? 'at-home' : ''} ${lastHandoff && !atHome ? 'has-player' : ''}`}>
+      <Header activeTab={activeTab} onTabSelect={handleTabSelect} username={username} isAdmin={isAdmin} onSignOut={handleSignOut} />
 
       <main className={`main-area page-${activeTab}`}>
-        {/* The Social page opens on the stage, which carries the page's title itself. */}
-        {onStage ? (
-          <NowStage username={username} handoff={lastHandoff} nodes={nodes} onUnlocked={poll} />
-        ) : (
-          <PageHeader title={currentTabItem ? tr(currentTabItem.label) : 'Agro'}>
-            {activeTab === 'settings' && (
-              <button type="button" className="btn btn-secondary" onClick={handleSignOut}>
-                <LogOut size={17} /> {tr('Sign out')}
-              </button>
-            )}
-          </PageHeader>
-        )}
+        {/* The home carries its title itself, and says what there is to say under the planet. */}
+        {!atHome && <PageHeader title={currentTabItem ? tr(currentTabItem.label) : 'Agro'} />}
 
         <div className="page-content" key={activeTab}>
-          <CameBack
-            came={came}
-            error={ssoError}
-            onClose={() => {
-              setCame('');
-              setSsoError('');
-            }}
-          />
-          {signIn?.enabled && !signIn.linkedTo && <LinkNudge username={username} signIn={signIn} />}
+          {!atHome && notices}
 
-          {/* Settings has the two-factor card itself, so the suggestion would only repeat it there. A
-              passkey is two factors already, so whoever signs in with kolbxyz needs no other. */}
-          {activeTab !== 'settings' && signIn && !signIn.enabled && (
-            <SecurityNudge isAdmin={isAdmin} onOpenSettings={() => handleTabSelect('settings')} />
+          {atHome && (
+            <SocialTab username={username} handoff={lastHandoff} nodes={nodes} onUnlocked={poll} onUnauthorized={lockOut}>
+              {notices}
+            </SocialTab>
           )}
-
-          {activeTab === 'social' && <SocialTab username={username} onUnauthorized={lockOut} />}
 
           {activeTab === 'devices' && (
             <DevicesTab username={username} nodes={nodes} onChanged={poll} onUnauthorized={lockOut} />
@@ -283,7 +276,7 @@ export default function App() {
       </main>
 
       {/* Nothing has played on any device yet: no bar, rather than one saying so. */}
-      {lastHandoff && !onStage && <NowBar lastHandoff={lastHandoff} nodes={nodes} onUnlocked={poll} />}
+      {lastHandoff && !atHome && <NowBar lastHandoff={lastHandoff} nodes={nodes} onUnlocked={poll} />}
     </div>
   );
 }

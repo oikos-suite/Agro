@@ -5,7 +5,6 @@
   border-radius: var(--radius-pill);
   background: var(--md-sys-color-surface-container-high);
   font-size: 15px;
-  font-weight: 800;
   color: var(--md-sys-color-on-surface-variant);
 }
 
@@ -14,38 +13,21 @@
   border-radius: var(--radius-pill);
   background: var(--md-sys-color-surface-container-highest);
   font-size: 13.5px;
-  font-weight: 800;
 }
 
-.chip-primary { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.chip-primary { background: var(--well-deep); }
 .chip-error { background: var(--status-error-container); color: var(--on-status-error-container); }
 .chip-pending { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
 
 /* ── Features ────────────────────────────────────────────────────────────────────────────── */
 
-.feature-group { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
-.feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.feature-group { display: flex; flex-direction: column; gap: 14px; margin-top: 26px; }
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
 
-.feature-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 18px;
-  border-radius: 26px;
-  background: var(--well);
-}
+.feature-tile { display: flex; flex-direction: column; gap: 6px; }
 
 .feature-tile.is-off > :not(.feature-top) { opacity: 0.6; }
 .feature-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
-
-.feature-icon {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: var(--card);
-}
 
 .feature-name { font-weight: 800; font-size: 1.05rem; }
 
@@ -62,9 +44,6 @@
   align-self: flex-start;
   max-width: 100%;
   margin-top: auto;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--card);
   font-size: 13.5px;
   color: var(--quiet);
   white-space: nowrap;
@@ -74,8 +53,6 @@
 
 .connector-rows { display: flex; flex-direction: column; gap: 14px; list-style: none; }
 .connector-row { display: flex; align-items: center; gap: 16px; min-height: 60px; }
-.connector-icon { display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; border-radius: 50%; background: var(--well); }
-.connector-icon.is-on { background: var(--md-sys-color-secondary-container); }
 .connector-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .connector-name { font-weight: 800; }
 .connector-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14.5px; color: var(--md-sys-color-outline); }
@@ -85,27 +62,14 @@
 
 /* ── People ──────────────────────────────────────────────────────────────────────────────── */
 
-.queue-card { background: var(--md-sys-color-primary-container); }
-.queue-card :is(.icon-btn, .btn-secondary, .feature-count) { background: var(--pale); }
 .invite-make { display: flex; gap: 8px; flex-wrap: wrap; }
 
-.ticket-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.ticket-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px; }
 
-.ticket {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 18px 20px;
-  border-radius: 26px;
-  background: var(--well);
-}
-
-.ticket .icon-btn { background: var(--card); }
-
+.ticket { display: flex; flex-direction: column; gap: 8px; }
 .ticket.is-spent { opacity: 0.45; }
 .ticket-code { font-size: 18px; font-weight: 800; letter-spacing: 0.03em; }
-.ticket-meter { height: 10px; border-radius: 9px; background: var(--card); overflow: hidden; }
+.ticket-meter { height: 10px; border-radius: 9px; background: var(--well); overflow: hidden; }
 .ticket-meter span { display: block; height: 100%; background: var(--md-sys-color-secondary); border-radius: inherit; }
 .ticket-sub { font-size: 14.5px; color: var(--md-sys-color-on-surface-variant); }
 .ticket-actions { display: flex; gap: 6px; }

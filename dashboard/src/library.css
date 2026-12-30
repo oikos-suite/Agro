@@ -95,7 +95,7 @@
   color: var(--text-secondary);
 }
 .sync-chip.synced { color: var(--status-active); }
-.sync-chip.stale, .sync-chip.error { color: var(--mark); }
+.sync-chip.stale, .sync-chip.error { color: var(--quiet); }
 .sync-chip.revoked { color: var(--danger); }
 
 .detail-banner {
