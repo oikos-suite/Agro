@@ -101,6 +101,11 @@ pub fn build(state: AppState, schema: AgroSchema) -> Router {
             "/api/v1/edit/cover",
             put(edit::put_cover).layer(DefaultBodyLimit::max(edit::MAX_COVER_BYTES)),
         )
+        .route("/api/v1/edit/tidy", get(edit::tidy_status))
+        .route("/api/v1/edit/tidy/check", post(edit::start_tidy))
+        .route("/api/v1/edit/tidy/cancel", post(edit::cancel_tidy))
+        .route("/api/v1/edit/tidy/findings", get(edit::tidy_findings))
+        .route("/api/v1/edit/tidy/fixes", post(edit::tidy_fixes))
         .layer(axum::middleware::from_fn_with_state(
             state.clone(),
             auth::require_token,

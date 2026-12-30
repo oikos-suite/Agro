@@ -127,6 +127,8 @@ const SHIPPED: &[&str] = &[
     "a1f1b41eae097071",
     // The language chosen for every kolbxyz service.
     "99fd9bc8277f2cd5",
+    // What "Tidy up" found in the library folder.
+    "a81d6ce293753a30",
 ];
 
 fn digest(migration: &str) -> String {

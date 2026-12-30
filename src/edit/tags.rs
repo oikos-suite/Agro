@@ -26,16 +26,24 @@ pub struct TagValues {
 
 /// A change to some of a file's tags. A field left out stays as it is; an empty string, or 0 for a
 /// number, removes the tag.
-#[derive(Clone, Debug, Default, Deserialize, utoipa::ToSchema)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct TagPatch {
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub artist: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub album: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub album_artist: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub track_no: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub disc_no: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub year: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub genre: Option<String>,
 }
 
@@ -94,7 +102,7 @@ pub fn read(path: &Path) -> Result<FileTags, String> {
     })
 }
 
-fn values_of(tag: &Tag) -> TagValues {
+pub fn values_of(tag: &Tag) -> TagValues {
     TagValues {
         title: tag.title().map(|t| t.to_string()),
         artist: tag.artist().map(|t| t.to_string()),
