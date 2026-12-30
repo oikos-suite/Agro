@@ -33,6 +33,11 @@ pub(super) static MIGRATIONS: LazyLock<Vec<&'static str>> = LazyLock::new(|| {
     .concat()
 });
 
+/// The version a database is at once this server has opened it.
+pub(crate) fn schema_version() -> i64 {
+    MIGRATIONS.len() as i64
+}
+
 impl Db {
     /// Brings the database up to date.
     ///

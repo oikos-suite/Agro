@@ -16,10 +16,13 @@ services:
       # - AGRO_SUBSONIC_NAME=Navidrome
       # - AGRO_SECRET_KEY=change_this_to_a_secure_random_string_for_totp
       # - AGRO_ALLOWED_ORIGIN=https://agro.example.com
+      # Daily copies of the database, 7 unless set, 0 for none (see "Backups and going back").
+      # - AGRO_SNAPSHOT_KEEP=7
       # Sign in with a kolbxyz account instead of passphrases (see the README).
       # - AGRO_KOLBXYZ_URL=https://account.example.com
       # - AGRO_KOLBXYZ_KEY=printed_by_kolbxyz-account_app-key_agro
     volumes:
+      # The database, and the copies the server keeps of it in snapshots/.
       - agro_data:/opt/agro/data
       # Read-only unless you use uploads or the metadata editor, which write here.
       - /path/to/your/music:/srv/music:ro

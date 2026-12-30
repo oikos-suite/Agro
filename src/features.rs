@@ -15,6 +15,9 @@ use axum::response::{IntoResponse, Response};
 use crate::db::Db;
 use crate::plugins::{AgroPlugin, PluginMetaItem};
 
+#[cfg(test)]
+mod tests;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Feature {
     AudioRelay,
@@ -29,6 +32,7 @@ pub enum Feature {
     PopularCharts,
     Blends,
     CloudBackups,
+    DatabaseCopies,
 }
 
 /// The machine-readable code a refused call carries, so a client can hide the feature rather than
@@ -40,13 +44,14 @@ struct Descriptor {
     name: &'static str,
     description: &'static str,
     category: &'static str,
+    /// Empty for work that no address asks for.
     endpoint: &'static str,
     /// What switching it off saves, so an operator can choose with numbers in mind.
     cost: &'static str,
 }
 
 impl Feature {
-    pub const ALL: [Feature; 12] = [
+    pub const ALL: [Feature; 13] = [
         Feature::AudioRelay,
         Feature::LibraryTransfers,
         Feature::PrivacyProxy,
@@ -59,6 +64,7 @@ impl Feature {
         Feature::PopularCharts,
         Feature::Blends,
         Feature::CloudBackups,
+        Feature::DatabaseCopies,
     ];
 
     fn describe(self) -> Descriptor {
@@ -159,6 +165,14 @@ impl Feature {
                 endpoint: "/api/v1/vault/backups",
                 cost: "Disk: up to three backups of at most 8 MiB per account",
             },
+            Feature::DatabaseCopies => Descriptor {
+                id: "database-copies",
+                name: "Daily database copies",
+                description: "Copies this server's own database once a day, to go back to if the file is damaged. The copy made before an update does not depend on this switch.",
+                category: "Storage",
+                endpoint: "",
+                cost: "Disk: the size of the database, for each of the last seven days unless set otherwise",
+            },
         }
     }
 
@@ -224,7 +238,7 @@ impl Feature {
             is_connected: on,
             toggleable: true,
             latency_ms: None,
-            endpoint: Some(d.endpoint.to_string()),
+            endpoint: (!d.endpoint.is_empty()).then(|| d.endpoint.to_string()),
             metadata: vec![PluginMetaItem {
                 key: "Cost".to_string(),
                 value: d.cost.to_string(),
@@ -247,44 +261,5 @@ pub async fn gate(
     match feature.refuse_http(&db) {
         Some(refused) => refused,
         None => next.run(request).await,
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn every_feature_is_on_until_switched_off() {
-        let db = Db::new_in_memory().unwrap();
-        assert!(Feature::ALL.iter().all(|f| f.is_on(&db)));
-        db.set_plugin_enabled("jams", false).unwrap();
-        assert!(!Feature::Jams.is_on(&db));
-        assert!(Feature::AudioRelay.is_on(&db));
-    }
-
-    #[test]
-    fn a_refusal_names_the_feature_and_carries_the_code() {
-        let db = Db::new_in_memory().unwrap();
-        db.set_plugin_enabled("audio-relay", false).unwrap();
-        let err = Feature::AudioRelay.require(&db).unwrap_err();
-        let ext = err.extensions.expect("extensions");
-        assert_eq!(
-            ext.get("code"),
-            Some(&async_graphql::Value::from(DISABLED_CODE))
-        );
-        assert!(Feature::AudioRelay.refuse_http(&db).is_some());
-        assert!(Feature::Jams.refuse_http(&db).is_none());
-    }
-
-    #[test]
-    fn ids_are_unique_and_round_trip() {
-        for f in Feature::ALL {
-            assert_eq!(Feature::from_id(f.id()), Some(f));
-        }
-        let mut ids: Vec<_> = Feature::ALL.iter().map(|f| f.id()).collect();
-        ids.sort();
-        ids.dedup();
-        assert_eq!(ids.len(), Feature::ALL.len());
     }
 }

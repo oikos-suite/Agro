@@ -76,6 +76,18 @@ impl Db {
         }
     }
 
+    /// When an account was last deleted, however that came about.
+    pub fn last_account_deletion(&self) -> Result<Option<chrono::DateTime<chrono::Utc>>> {
+        let at: Option<String> = self.read().query_row(
+            "SELECT MAX(at) FROM security_events WHERE kind = ?1",
+            params![crate::audit::Event::AccountDeleted.as_str()],
+            |row| row.get(0),
+        )?;
+        Ok(at
+            .and_then(|at| chrono::DateTime::parse_from_rfc3339(&at).ok())
+            .map(|at| at.to_utc()))
+    }
+
     /// Drops events past the retention window.
     ///
     /// An audit log that grows forever is the privacy liability it was meant to prevent. Runs on
