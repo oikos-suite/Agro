@@ -4,6 +4,7 @@ mod flow;
 mod handlers;
 mod locate;
 mod pieces;
+mod tidy;
 
 use super::target::EditTarget;
 use super::{EditState, GRANT_HEADER};

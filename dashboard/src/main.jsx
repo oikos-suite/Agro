@@ -29,6 +29,7 @@ import './expressive/settings.css'
 import './expressive/admin.css'
 import './expressive/library.css'
 import './edit/edit.css'
+import './edit/tidy/tidy.css'
 import './expressive/auth.css'
 import './expressive/phone.css'
 

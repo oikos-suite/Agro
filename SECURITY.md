@@ -24,7 +24,8 @@ Agro assumes:
 - **The network is hostile.** The server speaks plain HTTP and expects a reverse proxy to terminate
   TLS. On a public bind without one, every device token is readable in transit.
 - **The database file is exfiltratable.** Backups get copied, disks get resold. Nothing in
-  `agro_data.db` may be a usable credential on its own.
+  `agro_data.db`, or in the [copies the server keeps of it](#copies-of-the-database), may be a usable
+  credential on its own.
 - **Any authenticated account may be hostile.** A member is not trusted with anything belonging to
   another member. This is what `src/guest_boundary_tests.rs` and `src/social_boundary_tests.rs`
   exist to hold — they are the security contract, more than any prose here.
@@ -171,6 +172,35 @@ this server decides what they may do. [How it works](docs/dev/architecture/kolbx
 `agro admin-link` and `agro unlink-kolbxyz` go round all of this. They have no address: whoever can
 run them already reads the database.
 
+## Copies of the database
+
+The server copies its own database before an update changes it, and once a day. A copy holds what the
+database held, so whatever is deleted afterwards is still in it for a while. This is how long:
+
+| What was deleted | Daily copies | Copies from before an update |
+|---|---|---|
+| An account | Gone within an hour | Up to 14 days |
+| Anything else: listening history, a playlist, a friendship, a revoked device token | Up to 7 days | Up to 14 days |
+
+- **Deleting an account removes the daily copies that have it.** A new one is made first, so there is
+  always one to go back to.
+- **While no new copy can be made**, because the database is damaged or the disk is full, no daily
+  copy is removed at all: they may be the only good ones left. The log says so every hour.
+- **The copies from before an update are not removed with it.** They are the only way back from an
+  update that went wrong, and on a server where people come and go they would never last until
+  somebody needs one. Remove them by hand to be done sooner.
+- The 7 days are `AGRO_SNAPSHOT_KEEP`. Switching the daily copies off stops new ones, and the old
+  ones run out. `0` removes them within an hour.
+- A copy is written afresh rather than byte for byte, so it leaves out rows that had already been
+  deleted and whose bytes SQLite had not yet reused.
+- **Going back to a copy undoes what was deleted since**: a device that was signed out can sign in
+  again, and an account that was deleted is back. Both have to be done again.
+- Only the user Agro runs as can read them (0600, in a 0700 folder). No address serves them, and a
+  folder inside the music library is refused, because other programs read it.
+- `agro_secret.key` is never copied. A copy alone does not open two-factor secrets.
+
+Copies you take yourself, `deploy.sh`'s included, are yours to delete.
+
 ## Configuration that matters
 
 | Variable | Default | Why you care |
@@ -183,6 +213,7 @@ run them already reads the database.
 | `AGRO_TOKEN_IDLE_DAYS` | 180 | `0` disables idle expiry. |
 | `AGRO_RELAY_DAILY_GB` | 20 | `0` lets any member use the server's connection without end. |
 | `AGRO_AUDIT_RETENTION_DAYS` | 180 | An unbounded audit log is its own liability. |
+| `AGRO_SNAPSHOT_KEEP` | 7 | Also how many days something deleted stays in the daily copies. |
 | `AGRO_SCROBBLE_RETENTION_DAYS` | unset | Opt-in. Listening history is kept forever unless you say otherwise. |
 
 ## Known limitations

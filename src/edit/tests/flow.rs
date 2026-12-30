@@ -16,6 +16,7 @@ pub(super) fn retitle(path: &str, title: &str) -> FileEdit {
             title: Some(title.to_string()),
             ..Default::default()
         },
+        seen: None,
     }
 }
 

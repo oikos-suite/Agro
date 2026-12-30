@@ -2,7 +2,7 @@
 
 Edits the tags, covers and file names of the music in `AGRO_LIBRARY_ROOT`, the folder the
 Subsonic-compatible server scans. Code: `src/edit/` (routes, planning, running), `src/db_edits.rs`
-(journal), migration 56.
+(journal), migration 56. [Tidy up](#tidy-up) finds what to edit.
 
 ## Why Agro writes the files
 
@@ -66,6 +66,51 @@ embedded in every track of the folder and writes `cover.jpg`/`cover.png` beside 
 those before an embedded cover. Replaced images are kept in `.agro-edits/` under the library root,
 named by their SHA-256, so undo restores the exact bytes. The dashboard's own cover cache is
 refreshed from the result.
+
+## Tidy up
+
+`#/library/tidy` in the dashboard lists what is out of place in the library and fixes it through the
+batches above. Code: `src/edit/tidy.rs` and `src/edit/tidy/`, `src/db_tidy.rs`, migration 60. Every
+route needs the grant.
+
+| Route | What it does |
+| --- | --- |
+| `POST /api/v1/edit/tidy/check` | Starts a check (`202`). `409` while one runs, or while a batch does. |
+| `GET /api/v1/edit/tidy` | How far the check is, and how many problems of each kind the last one found. |
+| `POST /api/v1/edit/tidy/cancel` | Stops the check. The list of the last whole one stays. |
+| `GET /api/v1/edit/tidy/findings` | The problems of one kind, 50 at a time, those with a fix first. |
+| `POST /api/v1/edit/tidy/fixes` | Turns accepted problems into the bodies `preview` and `batches` take. Writes nothing. |
+
+A check runs only when someone asks for one, one at a time, on a blocking thread, so there is no
+switch for it in `src/features.rs`: with nobody asking it costs nothing. It reads one folder at a time
+and keeps what it read in SQLite, so memory does not grow with the tags of the library. The next check
+opens only the files whose size or modification time changed, and those that could not be read.
+
+### What it finds
+
+| Kind | When | Suggested from |
+| --- | --- | --- |
+| Album in pieces | One album is under several names, in one folder or more, and not years apart | The commonest spelling, when the names are the same once accents, case and guests are set aside. Otherwise only a name that more than half of a folder has, when the folder is one album with every track number once |
+| Same recording twice | Same artist, title and version, within 3 seconds, not on two different albums | Never: the copies are shown side by side |
+| Missing cover | No picture in the files or beside them | Never |
+| Small cover | Shorter side under 500 pixels | Never |
+| No album artist | The tag is empty | The name players already file the whole album under |
+| No track number | The tag is empty | The number every file name of the album starts with, all different |
+| No year, no genre | The tag is empty | The rest of the album, when it agrees and is at least half of it |
+| Cannot be read | The tags or the folder cannot be opened | Never |
+
+500 pixels, because a phone draws the player's cover about 1000 pixels wide: anything smaller is
+stretched to more than twice its size.
+
+A tie, or files that disagree, gives no suggestion. Those problems open the album in the editor.
+Nothing is looked up outside the library, and nothing here deletes a file.
+
+### Files that changed since
+
+A fix carries the tags it was suggested from (`seen` on each file of the batch). `fixes` leaves out the
+files whose size or time is no longer the one read, and names them. Planning compares `seen` with the
+file once more and refuses the batch if they differ. After a batch or an undo, the folders it touched
+are read again and the list follows, without a new check.
 
 ## Undo
 

@@ -6,6 +6,8 @@
 agro_data.db
 # The key that seals two-factor secrets and kolbxyz sessions, made beside the database.
 agro_secret.key
+# Copies the server makes of it.
+/snapshots/
 *.db-wal
 *.db-shm
 

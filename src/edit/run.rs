@@ -6,7 +6,7 @@
 
 use super::change::{parent_of, Change};
 use super::hook::{self, Phase};
-use super::{cover, files, steps};
+use super::{cover, files, steps, tidy};
 use crate::db_edits::BatchState;
 use crate::AppState;
 use serde_json::json;
@@ -23,6 +23,7 @@ pub fn spawn_apply(
 ) {
     tokio::spawn(async move {
         let outcome = apply(&state, &batch_id, &changes).await;
+        tidy::follow(&state, &batch_id).await;
         finish(&state, &account, &batch_id, outcome, BatchState::Applied);
         drop(guard);
     });
@@ -32,6 +33,7 @@ pub fn spawn_apply(
 pub fn spawn_undo(state: AppState, account: String, batch_id: String, guard: OwnedMutexGuard<()>) {
     tokio::spawn(async move {
         let outcome = undo(&state, &batch_id).await;
+        tidy::follow(&state, &batch_id).await;
         finish(&state, &account, &batch_id, outcome, BatchState::Undone);
         drop(guard);
     });

@@ -1,5 +1,5 @@
 import {
-  Archive, AudioWaveform, Blend, Disc3, Gift, Headphones, Layers, Link2, Music2, Radio,
+  Archive, AudioWaveform, Blend, DatabaseBackup, Disc3, Gift, Headphones, Layers, Link2, Music2, Radio,
   ShieldCheck, Smartphone, Terminal, TrendingUp, Upload, Users
 } from 'lucide-react';
 import { rich, tr } from '../../language/tr.js';
@@ -18,6 +18,7 @@ const ICONS = {
   'popular-charts': TrendingUp,
   blends: Blend,
   'cloud-backups': Archive,
+  'database-copies': DatabaseBackup,
   'wander-tui': Terminal,
   'wanda-android': Smartphone,
   'subsonic-navidrome': Music2,

@@ -43,6 +43,7 @@ mod tags;
 mod target;
 #[cfg(test)]
 mod tests;
+mod tidy;
 mod undo;
 mod unlock;
 
@@ -56,6 +57,12 @@ pub use folder::{
 pub use pictures::MAX_COVER_BYTES;
 pub use plan::{EditRequest, FileEdit};
 pub use tags::{TagPatch, TagValues};
+pub use tidy::{
+    __path_cancel_tidy, __path_start_tidy, __path_tidy_findings, __path_tidy_fixes,
+    __path_tidy_status, cancel_tidy, start_tidy, tidy_findings, tidy_fixes, tidy_status, Accepted,
+    Entry, EntryKind, Example, Finding, FindingKind, FindingsPage, Fixes, Found, Keys, KindTotal,
+    LastCheck, Phase, SongCopy, Spelling, TidyStatus,
+};
 pub use undo::{
     __path_batch_changes, __path_list_batches, __path_undo_batch, batch_changes, list_batches,
     undo_batch, BatchSummary, JournaledChange,
@@ -79,6 +86,8 @@ pub struct EditState {
     /// One batch at a time: two batches renaming the same folder at once would journal a state
     /// neither of them left behind.
     writing: Arc<Mutex<()>>,
+    /// The check for things to tidy that is running, if one is.
+    tidy: tidy::TidyState,
 }
 
 impl EditState {
@@ -92,6 +101,7 @@ impl EditState {
             grants: grants::GrantStore::default(),
             unlock_attempts: FixedWindow::new(),
             writing: Arc::new(Mutex::new(())),
+            tidy: tidy::TidyState::default(),
         }
     }
 }

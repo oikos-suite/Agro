@@ -69,9 +69,12 @@ mod tokens;
 mod users;
 
 pub use links::LinkKind;
+pub(crate) use migrations::schema_version;
 pub use nodes::{declared_client_type, inferred_client_type, NodeName, NodeRecord};
 pub use scrobbles::{ScrobbleEntry, ScrobbleRow};
 pub use settings::ShareSettingsInput;
+#[cfg(test)]
+pub(crate) use tests::old_database;
 
 #[derive(Clone)]
 pub struct Db {

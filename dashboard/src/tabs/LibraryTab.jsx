@@ -5,17 +5,19 @@ import LibraryOverview from './LibraryOverview.jsx';
 import LibraryBrowser from './LibraryBrowser.jsx';
 import PlaylistDetail from './PlaylistDetail.jsx';
 import AlbumDetail from './AlbumDetail.jsx';
+import TidyUp from '../edit/tidy/TidyUp.jsx';
 import { tr } from '../language/tr.js';
 
 /**
  * The Library tab and its pages, addressed by hash so the back button and a shared URL both work:
- * `#/library`, `#/library/playlist/<id>`, `#/library/album/<id>`, `#/library/browse`.
+ * `#/library`, `#/library/playlist/<id>`, `#/library/album/<id>`, `#/library/browse`,
+ * `#/library/tidy`.
  */
 function readRoute() {
   const [, page, ...rest] = window.location.hash.replace(/^#\/?/, '').split('/');
   const id = rest.length ? decodeURIComponent(rest.join('/')) : null;
   if ((page === 'playlist' || page === 'album') && id) return { page, id };
-  if (page === 'browse') return { page };
+  if (page === 'browse' || page === 'tidy') return { page };
   return { page: 'overview' };
 }
 
@@ -51,12 +53,15 @@ export default function LibraryTab({ username, isAdmin, devices, onUnauthorized 
       </div>
     );
   }
+  if (route.page === 'tidy') return <TidyUp username={username} onBack={back} onUnauthorized={onUnauthorized} />;
   return (
     <LibraryOverview
       username={username}
+      isAdmin={isAdmin}
       onOpenPlaylist={(id) => go('playlist', id)}
       onOpenAlbum={(id) => go('album', id)}
       onBrowseAll={() => go('browse')}
+      onTidyUp={() => go('tidy')}
       onUnauthorized={onUnauthorized}
     />
   );
