@@ -10,6 +10,7 @@ use serde_json::Value;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+mod contract;
 mod fake;
 mod friends;
 mod language;
