@@ -3,7 +3,7 @@
 use super::change::Change;
 use super::{failed, library_root, refuse, require_grant, run, Refusal};
 use crate::auth::AuthedUser;
-use crate::db_edits::{BatchState, HISTORY_LIMIT};
+use crate::db::edits::{BatchState, HISTORY_LIMIT};
 use crate::AppState;
 use axum::{
     extract::{Path, State},

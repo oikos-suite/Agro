@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::auth::AuthedUser;
-use crate::db_library::LibraryTrack;
+use crate::db::library::LibraryTrack;
 use crate::AppState;
 use axum::{
     extract::State,

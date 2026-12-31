@@ -3,8 +3,8 @@
 //! The catalogue is **cross-account by construction**: none of its tables carries an account
 //! column, and `catalogSince` filters on a timestamp alone. That is the point of it — the work of
 //! identifying a recording is done once for everyone — but it is also the only cross-account path
-//! here without a written-down guarantee. `db_popularity` has an exposure floor and day-bucket
-//! retention; `db_acoustic` states the no-account-column invariant in its own header. This file is
+//! here without a written-down guarantee. `db::popularity` has an exposure floor and day-bucket
+//! retention; `db::acoustic` states the no-account-column invariant in its own header. This file is
 //! the catalogue's equivalent: the sharing is asserted rather than implied, so that a future change
 //! narrowing or widening it has to change a test that says what it meant.
 //!
@@ -14,9 +14,9 @@
 #![cfg(test)]
 
 use crate::auth::{AuthedUser, SetupToken};
+use crate::db::catalog::quantise;
+use crate::db::identity::{Account, AccountState, Role};
 use crate::db::Db;
-use crate::db_catalog::quantise;
-use crate::db_identity::{Account, AccountState, Role};
 use crate::schema::{AgroSchema, Mutation, Query};
 use crate::storage::Storage;
 use crate::ws::WsHub;
@@ -49,7 +49,7 @@ fn harness() -> Harness {
     .data(Arc::new(WsHub::new()))
     .data(Storage::for_tests())
     .data(SetupToken::for_fresh_server(1))
-    .data(crate::schema_catalog::PublishQuota::default())
+    .data(crate::schema::catalog::PublishQuota::default())
     .finish();
 
     Harness {

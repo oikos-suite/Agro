@@ -54,7 +54,7 @@ pub fn build(state: AppState, schema: AgroSchema) -> Router {
             put(vault_http::put_backup)
                 // Room for the largest sealed backup and nothing else; the server-wide limit is
                 // for JSON and would refuse a real one.
-                .layer(DefaultBodyLimit::max(db_vault::MAX_SEALED_BYTES))
+                .layer(DefaultBodyLimit::max(db::vault::MAX_SEALED_BYTES))
                 .layer(gated(Feature::CloudBackups)),
         )
         .route(

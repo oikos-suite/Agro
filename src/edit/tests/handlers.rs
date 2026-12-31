@@ -201,7 +201,7 @@ async fn a_cover_is_applied_listed_and_undone() {
     );
     let embedded = crate::edit::pictures::front_cover(&root.join("incoming/one.wav")).unwrap();
     assert_eq!(embedded, Some(jpeg(7)));
-    let key = crate::db_library::album_key("Artist", "Album");
+    let key = crate::db::library::album_key("Artist", "Album");
     assert_eq!(
         std::fs::read(state.storage.cover_file(&key, "jpg")).unwrap(),
         jpeg(7)

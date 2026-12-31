@@ -1,7 +1,7 @@
 //! Finishing a flow: linking an identity or signing in.
 
 use super::*;
-use crate::db_identity::{Account, AccountState, Role};
+use crate::db::identity::{Account, AccountState, Role};
 use crate::AppState;
 use axum::response::{IntoResponse, Redirect, Response};
 

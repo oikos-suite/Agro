@@ -28,7 +28,7 @@ async fn someone_new_is_asked_nothing() {
 
     let account = server.db.account("zoe9").unwrap().unwrap();
     assert_eq!(account.role, Role::Member);
-    assert_eq!(account.trust, crate::db_identity::Trust::New);
+    assert_eq!(account.trust, crate::db::identity::Trust::New);
     let shown = server.db.profile("zoe9").unwrap().unwrap();
     assert_eq!(shown.display_name.as_deref(), Some("Zoë9"));
 }

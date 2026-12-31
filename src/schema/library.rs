@@ -1,9 +1,9 @@
 //! Browsing the library index, and the admin operations on it.
 
 use crate::auth::AuthedUser;
+use crate::db::identity::Role;
+use crate::db::library::BrowseKind;
 use crate::db::Db;
-use crate::db_identity::Role;
-use crate::db_library::BrowseKind;
 use async_graphql::{Context, Enum, Object, SimpleObject};
 
 use super::{forbidden, require_admin, require_own_device};
@@ -155,9 +155,9 @@ impl LibraryMutation {
         require_admin(ctx)?;
         let db = ctx.data::<crate::db::Db>()?;
         let db_kind = match kind {
-            LibraryBrowseKind::Artist => crate::db_library::BrowseKind::Artist,
-            LibraryBrowseKind::Album => crate::db_library::BrowseKind::Album,
-            LibraryBrowseKind::Track => crate::db_library::BrowseKind::Track,
+            LibraryBrowseKind::Artist => crate::db::library::BrowseKind::Artist,
+            LibraryBrowseKind::Album => crate::db::library::BrowseKind::Album,
+            LibraryBrowseKind::Track => crate::db::library::BrowseKind::Track,
         };
         Ok(db.delete_library_item(db_kind, &id)?)
     }

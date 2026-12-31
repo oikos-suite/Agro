@@ -6,8 +6,8 @@
 //! domain. An administrator lifts the limits with one click. Time never does: an account that
 //! earned it by waiting would be worth creating in advance.
 
+use crate::db::identity::{Account, Trust};
 use crate::db::Db;
-use crate::db_identity::{Account, Trust};
 use crate::schema::{caller, forbidden};
 
 /// Requests a new account may send through the proxy per five minutes: the lyrics of twenty tracks.
@@ -51,7 +51,7 @@ pub fn room_for_a_link(ctx: &async_graphql::Context<'_>) -> async_graphql::Resul
 mod tests {
     use super::*;
     use crate::auth::AuthedUser;
-    use crate::db_identity::{AccountState, Role};
+    use crate::db::identity::{AccountState, Role};
 
     async fn share(state: &crate::AppState, username: &str, n: usize) -> bool {
         let schema = crate::app_schema::build(state, state.setup_token.clone());

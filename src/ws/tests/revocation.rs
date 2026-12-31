@@ -5,8 +5,8 @@
 
 use super::*;
 use crate::auth::{AuthedUser, SetupToken};
+use crate::db::identity::{AccountState, Role};
 use crate::db::Db;
-use crate::db_identity::{AccountState, Role};
 use crate::schema::AgroSchema;
 use crate::AppState;
 use std::time::Duration;

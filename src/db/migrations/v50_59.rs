@@ -7,7 +7,7 @@ pub(super) const ENTRIES: &[&str] = &[
     // made against and the server can refuse one made against a version that has since moved on.
     // `edit_access` is who besides the owner may change it: 0 nobody, 1 friends, 2 anyone who can
     // open it. Defaults to 0, so every playlist that existed stays owner-only — see
-    // `playlist_access`. Each item now records who added it and when; the ones that predate this
+    // `playlists::access`. Each item now records who added it and when; the ones that predate this
     // were all added by the owner, so that is what they are given.
     //
     // `playlist_followers` is who keeps a live copy, which is who to tell when it changes.
@@ -34,7 +34,7 @@ pub(super) const ENTRIES: &[&str] = &[
     // sending a link again, which counts as use alongside a click; the index is what finding the
     // existing link for a target is looked up by. `retired_short_links` keeps only the ids of
     // links swept for going unused — no target, no owner — so `/listen` can say the link was
-    // deleted rather than that it never existed. See `db_short_links`.
+    // deleted rather than that it never existed. See `db::short_links`.
     //
     // Shipped on `main` as 50 while collaborative playlists took 50 on the branch production
     // runs; production was already stamped 50 with the playlist columns, so this is the entry that
@@ -50,7 +50,7 @@ pub(super) const ENTRIES: &[&str] = &[
     // A jam's own rows still go when it ends (`delete_jam`): a room is not a document. What
     // survives is one summary per member, written as they leave and holding only what that member
     // already saw in the room. It is theirs to dismiss, and the retention sweep removes whatever
-    // they never do — see `db_jam_recap`.
+    // they never do — see `db::jam_recap`.
     "CREATE TABLE IF NOT EXISTS jam_recaps (
          id           TEXT PRIMARY KEY,
          username     TEXT NOT NULL,
@@ -63,7 +63,7 @@ pub(super) const ENTRIES: &[&str] = &[
     // `kind` marks a playlist nobody edits by hand; every existing one is 'manual'. A blend is a
     // playlist row like any other — so sharing, following and revision polling work unchanged —
     // plus its recipe in `blends` and who is in it in `blend_members`. A member is 'invited' until
-    // they accept: their listening is never read before then. See `blend` and `db_blend`.
+    // they accept: their listening is never read before then. See `blend` and `db::blend`.
     "ALTER TABLE playlists ADD COLUMN kind TEXT NOT NULL DEFAULT 'manual';
      CREATE TABLE IF NOT EXISTS blends (
          playlist_id  TEXT PRIMARY KEY,
@@ -88,7 +88,7 @@ pub(super) const ENTRIES: &[&str] = &[
     // envelope, written by the device so the dashboard can say what a backup is without opening
     // it: when, from which device, how big, and which sections with how many records each — never
     // a setting, a title or a name. `sha256` is of the sealed bytes, so a download can be checked.
-    // Only the newest few per account are kept — see `db_vault`.
+    // Only the newest few per account are kept — see `db::vault`.
     "CREATE TABLE IF NOT EXISTS vault_backups (
          id                TEXT PRIMARY KEY,
          user_id           TEXT NOT NULL,
@@ -114,7 +114,7 @@ pub(super) const ENTRIES: &[&str] = &[
     // chose to put on a public link, never anything about whoever opens it — see `listen::preview`.
     "ALTER TABLE short_links ADD COLUMN title TEXT;
      ALTER TABLE short_links ADD COLUMN subtitle TEXT;",
-    // 56 — the metadata editor's journal. See `edit` and `db_edits`.
+    // 56 — the metadata editor's journal. See `edit` and `db::edits`.
     //
     // A batch is one request: who asked, which music-server account they proved they administer,
     // and how it went. Its changes are kept in the order they run, each as the JSON of an
@@ -183,7 +183,7 @@ pub(super) const ENTRIES: &[&str] = &[
      ALTER TABLE app_passwords ADD COLUMN rescue INTEGER NOT NULL DEFAULT 0;
      CREATE INDEX IF NOT EXISTS idx_app_passwords_kolbxyz ON app_passwords(kolbxyz_session);
      ALTER TABLE users ADD COLUMN trust TEXT NOT NULL DEFAULT 'trusted';",
-    // 58 — friends that belong to the kolbxyz account. See `db_kolbxyz::friends`.
+    // 58 — friends that belong to the kolbxyz account. See `db::kolbxyz::friends`.
     //
     // 1 where the account knows of this row and decides about it. 0 for everything from before, and
     // for whatever involves somebody without a kolbxyz account. A request that was made in another

@@ -1,7 +1,7 @@
 //! The cloud vault keeps a few sealed backups per account, and only ever hands them to their owner.
 
+use crate::db::vault::{VaultLabel, VaultSection, KEEP_PER_ACCOUNT};
 use crate::db::*;
-use crate::db_vault::{VaultLabel, VaultSection, KEEP_PER_ACCOUNT};
 
 fn label(device: &str, sections: &[(&str, i64)]) -> VaultLabel {
     VaultLabel {

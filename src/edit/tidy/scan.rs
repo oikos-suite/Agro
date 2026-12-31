@@ -5,8 +5,8 @@
 
 use super::state::{Outcome, Phase, TidyState};
 use super::{analyse, read};
+use crate::db::tidy::TidyScan;
 use crate::db::Db;
-use crate::db_tidy::TidyScan;
 use crate::edit::change::{parent_of, Change};
 use crate::edit::files;
 use crate::AppState;

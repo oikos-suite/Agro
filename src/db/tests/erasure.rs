@@ -4,12 +4,12 @@
 //! went stale every time a feature added one — but reads every text cell in the database for the
 //! name or the id. A new table that stores either fails this test until erasure learns about it.
 
+use crate::db::drops::NewDrop;
+use crate::db::identity::{AccountState, Role};
+use crate::db::jam::JamMode;
+use crate::db::playlist_items::NewPlaylistItem;
 use crate::db::*;
-use crate::db_drops::NewDrop;
-use crate::db_identity::{AccountState, Role};
-use crate::db_jam::JamMode;
-use crate::db_playlist_items::NewPlaylistItem;
-use crate::playlist_visibility::PlaylistVisibility;
+use crate::playlists::visibility::PlaylistVisibility;
 use rusqlite::params;
 
 const GONE: &str = "zoltan";
@@ -118,13 +118,13 @@ fn a_deleted_account_leaves_no_trace_and_others_keep_what_is_theirs() {
     db.create_drop(GONE, "alpha", &drop).unwrap();
     db.subscribe_artist(GONE, "Some Artist", None).unwrap();
     db.create_invite(GONE, 1, None).unwrap();
-    let label = crate::db_vault::VaultLabel {
+    let label = crate::db::vault::VaultLabel {
         device_id: "phone".into(),
         device_name: Some("Pixel".into()),
         app_version: Some("1.5.5".into()),
         format: 1,
         plain_bytes: 10,
-        sections: vec![crate::db_vault::VaultSection {
+        sections: vec![crate::db::vault::VaultSection {
             name: "SETTINGS".into(),
             count: 4,
         }],
@@ -173,11 +173,11 @@ fn a_deleted_account_leaves_no_trace_and_others_keep_what_is_theirs() {
         play_uid: None,
     };
     db.record_scrobbles(GONE, "phone", None, &[play]).unwrap();
-    let recipe = crate::blend_recipe::BlendSettings {
+    let recipe = crate::blend::recipe::BlendSettings {
         size: 25,
         mix: 50,
-        window: crate::blend_recipe::BlendWindow::AllTime,
-        refresh: crate::blend_recipe::BlendRefresh::Weekly,
+        window: crate::blend::recipe::BlendWindow::AllTime,
+        refresh: crate::blend::recipe::BlendRefresh::Weekly,
     };
     let made = db
         .create_blend(GONE, "Their blend", &["alpha".to_string()], recipe)
@@ -255,11 +255,11 @@ fn a_blend_they_were_in_is_rewritten_without_them() {
         };
         db.record_scrobbles(who, "phone", None, &[play]).unwrap();
     }
-    let recipe = crate::blend_recipe::BlendSettings {
+    let recipe = crate::blend::recipe::BlendSettings {
         size: 25,
         mix: 50,
-        window: crate::blend_recipe::BlendWindow::AllTime,
-        refresh: crate::blend_recipe::BlendRefresh::Frozen,
+        window: crate::blend::recipe::BlendWindow::AllTime,
+        refresh: crate::blend::recipe::BlendRefresh::Frozen,
     };
     let blend = db
         .create_blend("alpha", "Ours", &[GONE.to_string()], recipe)

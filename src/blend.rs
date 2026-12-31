@@ -1,7 +1,7 @@
 //! Choosing a Blend's tracks from its members' listening.
 //!
 //! Pure: [`generate`] takes each member's most-played tracks and a recipe and returns the picks.
-//! Reading the history and writing the playlist are `db_blend`'s, so the rules here are tested
+//! Reading the history and writing the playlist are `db::blend`'s, so the rules here are tested
 //! without a database.
 //!
 //! Two pools. **Common ground** is what members share: a track two or more of them play, ranked
@@ -9,6 +9,10 @@
 //! play. **Discovery** is each member's own favourites the others have not played, taken in turns
 //! so everyone gets the same share. `mix` sets the split, and either pool tops up the other when it
 //! runs dry, so a blend of two people with nothing in common is still full.
+
+pub(crate) mod recipe;
+#[cfg(test)]
+mod tests;
 
 use std::collections::{HashMap, HashSet};
 

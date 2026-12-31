@@ -12,8 +12,8 @@ fn public_key_can_be_set_and_read_on_profile() {
     db.create_account(
         "alpha",
         "pass",
-        crate::db_identity::Role::Admin,
-        crate::db_identity::AccountState::Active,
+        crate::db::identity::Role::Admin,
+        crate::db::identity::AccountState::Active,
     )
     .unwrap();
     assert_eq!(db.profile("alpha").unwrap().unwrap().public_key, None);
@@ -35,8 +35,8 @@ fn a_second_device_key_does_not_replace_the_first() {
     db.create_account(
         "alpha",
         "pass",
-        crate::db_identity::Role::Admin,
-        crate::db_identity::AccountState::Active,
+        crate::db::identity::Role::Admin,
+        crate::db::identity::AccountState::Active,
     )
     .unwrap();
 
@@ -66,8 +66,8 @@ fn re_registering_replaces_only_that_devices_key() {
     db.create_account(
         "alpha",
         "pass",
-        crate::db_identity::Role::Admin,
-        crate::db_identity::AccountState::Active,
+        crate::db::identity::Role::Admin,
+        crate::db::identity::AccountState::Active,
     )
     .unwrap();
 
@@ -104,8 +104,8 @@ fn forgetting_one_device_leaves_the_others() {
     db.create_account(
         "alpha",
         "pass",
-        crate::db_identity::Role::Admin,
-        crate::db_identity::AccountState::Active,
+        crate::db::identity::Role::Admin,
+        crate::db::identity::AccountState::Active,
     )
     .unwrap();
 
@@ -132,12 +132,12 @@ fn claiming_a_legacy_key_retires_the_legacy_row() {
     db.create_account(
         "alpha",
         "pass",
-        crate::db_identity::Role::Admin,
-        crate::db_identity::AccountState::Active,
+        crate::db::identity::Role::Admin,
+        crate::db::identity::AccountState::Active,
     )
     .unwrap();
 
-    db.register_device_key("alpha", crate::db_social::LEGACY_DEVICE_ID, "key-one")
+    db.register_device_key("alpha", crate::db::social::LEGACY_DEVICE_ID, "key-one")
         .unwrap();
     db.register_device_key("alpha", "phone", "key-one").unwrap();
 

@@ -7,7 +7,7 @@
 use super::change::{parent_of, Change};
 use super::hook::{self, Phase};
 use super::{cover, files, steps, tidy};
-use crate::db_edits::BatchState;
+use crate::db::edits::BatchState;
 use crate::AppState;
 use serde_json::json;
 use std::path::{Path, PathBuf};

@@ -6,8 +6,8 @@
 //! Extracted items are converted into `NewPlaylistItem`s with normalized artist/title pairs
 //! so Agro can store and resolve them across any source.
 
+use crate::db::playlist_items::NewPlaylistItem;
 use crate::db::Db;
-use crate::db_playlist_items::NewPlaylistItem;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

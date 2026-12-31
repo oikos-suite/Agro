@@ -1,5 +1,5 @@
 //! Accounts at the level of the original `users` table: creating, finding and listing them.
-//! Removing one is `erasure`; roles, quotas and state live in `db_identity`.
+//! Removing one is `erasure`; roles, quotas and state live in `db::identity`.
 
 use crate::lock::LockExt;
 use rusqlite::{params, Result};

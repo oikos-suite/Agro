@@ -92,7 +92,7 @@ impl KolbxyzQuery {
         for username in usernames {
             let username = username.trim().to_lowercase();
             if !authed.is_admin()
-                && crate::schema_social::card(db, authed.username(), &username)?.is_none()
+                && crate::schema::social::card(db, authed.username(), &username)?.is_none()
             {
                 continue;
             }

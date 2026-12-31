@@ -4,7 +4,7 @@
 //! to be equally hard to guess at, so both go through here.
 
 use super::*;
-use crate::db_identity::{Account, AccountState};
+use crate::db::identity::{Account, AccountState};
 use crate::AppState;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
@@ -156,7 +156,7 @@ pub(crate) async fn authenticate(
         }
         match state.db.verify_totp(&account.username, presented) {
             Ok(outcome) if outcome.is_satisfied() => {
-                if outcome == crate::db_identity::TotpOutcome::AcceptedRecoveryCode {
+                if outcome == crate::db::identity::TotpOutcome::AcceptedRecoveryCode {
                     state.db.record_event(
                         crate::audit::Event::RecoveryCodeUsed,
                         crate::audit::Record::new()

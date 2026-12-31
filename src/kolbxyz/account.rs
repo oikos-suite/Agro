@@ -1,7 +1,7 @@
 //! Talking to the kolbxyz account: who someone is, and whether that still stands.
 
 use super::*;
-use crate::db_kolbxyz::{Friends, Person};
+use crate::db::kolbxyz::{Friends, Person};
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use serde_json::Value;

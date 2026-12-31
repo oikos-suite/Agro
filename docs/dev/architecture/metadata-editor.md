@@ -1,7 +1,7 @@
 # Metadata editor
 
 Edits the tags, covers and file names of the music in `AGRO_LIBRARY_ROOT`, the folder the
-Subsonic-compatible server scans. Code: `src/edit/` (routes, planning, running), `src/db_edits.rs`
+Subsonic-compatible server scans. Code: `src/edit/` (routes, planning, running), `src/db/edits.rs`
 (journal), migration 56. [Tidy up](#tidy-up) finds what to edit.
 
 ## Why Agro writes the files
@@ -70,7 +70,7 @@ refreshed from the result.
 ## Tidy up
 
 `#/library/tidy` in the dashboard lists what is out of place in the library and fixes it through the
-batches above. Code: `src/edit/tidy.rs` and `src/edit/tidy/`, `src/db_tidy.rs`, migration 60. Every
+batches above. Code: `src/edit/tidy.rs` and `src/edit/tidy/`, `src/db/tidy.rs`, migration 60. Every
 route needs the grant.
 
 | Route | What it does |

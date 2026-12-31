@@ -3,8 +3,8 @@
 //! All of it asks for more than an administrator's token. See [`require_present_admin`].
 
 use crate::auth::AuthedUser;
+use crate::db::identity::{AccountState, Trust};
 use crate::db::Db;
-use crate::db_identity::{AccountState, Trust};
 use crate::ws::WsHub;
 use async_graphql::{Context, Object};
 use std::sync::Arc;

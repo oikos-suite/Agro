@@ -5,7 +5,7 @@
 //! reused password, a shoulder — is no longer enough on its own.
 //!
 //! **Why the secret is encrypted and the vault key is not.** The settings vault
-//! ([`crate::db_identity::Db::vault_envelope`]) is sealed by the *client*, and the server genuinely
+//! ([`crate::db::identity::Db::vault_envelope`]) is sealed by the *client*, and the server genuinely
 //! cannot open it. A TOTP secret cannot work that way: verifying a code means computing it, which
 //! means holding the secret in the clear at verification time. The best available property is
 //! therefore weaker but still worth having — the secret is encrypted at rest under a key from the
@@ -13,15 +13,15 @@
 //! factor. Someone who has both the database *and* the server's environment has everything either
 //! way, and no arrangement of this module changes that.
 //!
-//! **Why enrolment is two steps.** [`crate::db_identity::Db::begin_totp_enrolment`] writes a secret;
-//! nothing enforces it until [`crate::db_identity::Db::confirm_totp_enrolment`] has seen a code
+//! **Why enrolment is two steps.** [`crate::db::identity::Db::begin_totp_enrolment`] writes a secret;
+//! nothing enforces it until [`crate::db::identity::Db::confirm_totp_enrolment`] has seen a code
 //! computed from it. A one-step version locks out anyone whose authenticator failed to scan the QR
 //! — the failure mode of a second factor is always lockout, and the design should make the
 //! recoverable ordering the only one available.
 //!
 //! **Why there is a replay guard.** A code is valid for a whole time step, plus the neighbouring
 //! ones for clock skew. Without recording which step was accepted, a code observed once can be
-//! replayed inside that window. [`crate::db_identity::Db::verify_totp`] refuses a step it has
+//! replayed inside that window. [`crate::db::identity::Db::verify_totp`] refuses a step it has
 //! already accepted.
 
 use crate::sealing::Sealer;

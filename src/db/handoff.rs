@@ -25,7 +25,7 @@ impl Db {
         queue_index: Option<i64>,
         content_hash: Option<&str>,
         encrypted_payload: Option<&str>,
-        presence_ciphertexts: Option<&[crate::db_presence::PresenceCiphertext]>,
+        presence_ciphertexts: Option<&[crate::db::presence::PresenceCiphertext]>,
     ) -> Result<()> {
         let conn = self.conn.lock_recover();
         let now = chrono::Utc::now().to_rfc3339();

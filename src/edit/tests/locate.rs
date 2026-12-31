@@ -14,7 +14,7 @@ async fn an_album_is_found_in_the_folder_holding_most_of_it() {
         ("b", "A/Rec/2.flac"),
         ("c", "Loose/3.flac"),
     ] {
-        let track = crate::db_library::LibraryTrack {
+        let track = crate::db::library::LibraryTrack {
             content_hash: hash.to_string(),
             title: hash.to_string(),
             artist: "A".to_string(),

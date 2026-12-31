@@ -43,7 +43,7 @@ fn replay_does_not_cross_accounts_or_devices() {
 #[test]
 fn replay_refuses_when_the_client_s_position_has_been_dropped() {
     let hub = WsHub::new();
-    for n in 0..(crate::ws_channels::USER_REPLAY_CAPACITY + 50) {
+    for n in 0..(crate::ws::channels::USER_REPLAY_CAPACITY + 50) {
         hub.notify_user("alice", "JAM_UPDATED", serde_json::json!({ "n": n }));
     }
     // Position 0 fell out of the buffer when it was trimmed, so the gap cannot be filled.

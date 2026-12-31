@@ -1,8 +1,8 @@
 //! Short links and ephemeral shares, from the dashboard's side.
 
+use crate::db::short_link_preview::clean_preview_text;
 use crate::db::Db;
 use crate::db::LinkKind;
-use crate::db_short_link_preview::clean_preview_text;
 use async_graphql::{Context, Object, SimpleObject};
 
 use super::{authorize, caller, public_url, MAX_URL_LEN};
@@ -120,7 +120,7 @@ pub struct LinksMutation;
 #[Object]
 impl LinksMutation {
     /// Creates a short UID for a share URL. Returns the short link UID (e.g. "aB3x9Q"), or the
-    /// account's existing open-ended link to the same target — see `db_short_links`.
+    /// account's existing open-ended link to the same target — see `db::short_links`.
     ///
     /// `source` records which backend minted the underlying share — `"navidrome"` or `"subsonic"` when the
     /// link points at a share on the music server, so deleting it later can also revoke it there.

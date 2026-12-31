@@ -16,7 +16,7 @@ use serde::Deserialize;
 use serde_json::json;
 
 use crate::auth::AuthedUser;
-use crate::db_vault::{VaultLabel, VaultSection, MAX_SEALED_BYTES};
+use crate::db::vault::{VaultLabel, VaultSection, MAX_SEALED_BYTES};
 use crate::AppState;
 
 pub const LABEL_HEADER: &str = "x-agro-vault-label";

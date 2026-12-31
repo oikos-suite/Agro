@@ -104,7 +104,7 @@ pub(super) async fn store_cover(
     album: &str,
     cover: (Vec<u8>, &str),
 ) {
-    let key = crate::db_library::album_key(album_artist, album);
+    let key = crate::db::library::album_key(album_artist, album);
     if state.db.has_cover(&key) {
         return;
     }
@@ -138,7 +138,7 @@ pub async fn reindex_covers(state: &AppState) -> usize {
     for (album_artist, album, relative) in albums {
         if state
             .db
-            .has_cover(&crate::db_library::album_key(&album_artist, &album))
+            .has_cover(&crate::db::library::album_key(&album_artist, &album))
         {
             continue;
         }

@@ -119,7 +119,7 @@ pub(super) async fn a_listener_is_pushed_the_sealed_copy_addressed_to_them() {
         ]),
     );
 
-    crate::schema_social::fan_out_presence(&h.db, &hub, "alpha");
+    crate::schema::social::fan_out_presence(&h.db, &hub, "alpha");
 
     // A listener follows the session rather than watching it: without the copy they can name
     // neither the track nor the file, because the plaintext columns hold neither once sealed.
@@ -154,7 +154,7 @@ pub(super) async fn a_presence_frame_carries_only_the_recipients_own_copy() {
         ]),
     );
 
-    crate::schema_social::fan_out_presence(&h.db, &hub, "alpha");
+    crate::schema::social::fan_out_presence(&h.db, &hub, "alpha");
 
     // Sent per friend rather than broadcast. A single fan-out would hand every friend the first
     // one's ciphertext — bytes none of the rest can open.

@@ -104,7 +104,7 @@ The envelope is handed out at exactly one moment: the `/api/v1/login` response, 
 only instant the client holds the passphrase. A device paired by QR never receives it.
 
 People who come through SSO or kolbxyz have no passphrase, so they seal the same key under a separate
-**vault PIN** the user sets once. The server never learns that either. `db_identity.rs`'s
+**vault PIN** the user sets once. The server never learns that either. `db/identity.rs`'s
 `the_server_stores_nothing_that_unwraps_the_vault` is the test that pins this.
 
 ## What is playing is sealed too
@@ -130,7 +130,7 @@ Copies are dropped when the session goes stale, when a device withdraws its key,
 ends, and when an account is deleted — a ciphertext sealed to a key nobody holds is unreadable by
 everyone, so keeping it stores a secret on nobody's behalf.
 
-What is still in clear, deliberately: cross-account popularity (`db_popularity.rs`) aggregates
+What is still in clear, deliberately: cross-account popularity (`db/popularity.rs`) aggregates
 across accounts and no per-recipient sealing permits that. It is opt-in.
 
 ## Federated identity
@@ -206,7 +206,7 @@ Copies you take yourself, `deploy.sh`'s included, are yours to delete.
 | Variable | Default | Why you care |
 |---|---|---|
 | `AGRO_SECRET_KEY` | unset | Required for TOTP. Without it, enrolment refuses rather than storing secrets in the clear. |
-| `AGRO_REQUIRE_TOTP_ADMIN` | **on** | Administrators must enrol a second factor before using the API. Set to `0` only to recover from a lockout. |
+| `AGRO_REQUIRE_TOTP_ADMIN` | off | `1` makes administrators enrol a second factor before using the API. Recommended; set it back to `0` to recover from a lockout. |
 | `AGRO_ALLOWED_ORIGIN` | unset (no CORS) | A wildcard here would let any page make authenticated requests from a visitor's browser. |
 | `AGRO_TRUSTED_PROXY` | private ranges | Who may set `X-Forwarded-For`. Wrong value = rate-limit evasion. |
 | `AGRO_SIGNUP` | `approval` | `invite` or `closed` on a public bind. Also governs SSO account creation. |
