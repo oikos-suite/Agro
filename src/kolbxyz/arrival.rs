@@ -7,8 +7,8 @@ use super::account::Finished;
 use super::browser::mark_of;
 use super::*;
 use crate::audit::{Event, Record};
-use crate::db_identity::{Account, AccountState};
-use crate::db_kolbxyz::Person;
+use crate::db::identity::{Account, AccountState};
+use crate::db::kolbxyz::Person;
 use axum::extract::{ConnectInfo, State};
 use serde_json::Value;
 

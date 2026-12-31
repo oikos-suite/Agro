@@ -197,13 +197,13 @@ fn start(
     changes: Vec<change::Change>,
     guard: OwnedMutexGuard<()>,
 ) -> Result<Response, Refusal> {
-    let batch = crate::db_edits::BatchRow {
+    let batch = crate::db::edits::BatchRow {
         id: uuid::Uuid::new_v4().to_string(),
         account: user.username().to_string(),
         server_user,
         label: label.map(|l| l.trim().chars().take(120).collect()),
         created_at: chrono::Utc::now().timestamp(),
-        state: crate::db_edits::BatchState::Applying.as_str().to_string(),
+        state: crate::db::edits::BatchState::Applying.as_str().to_string(),
         note: None,
     };
     state

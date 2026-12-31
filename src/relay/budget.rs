@@ -8,7 +8,7 @@
 //! what it uploads and each listener for what it takes. Never by the device that merely answers,
 //! or a friend could use up somebody else's day.
 
-use crate::db_identity::Account;
+use crate::db::identity::Account;
 use crate::rate_limit::FixedWindow;
 use std::time::Duration;
 

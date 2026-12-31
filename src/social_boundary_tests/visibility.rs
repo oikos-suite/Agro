@@ -1,7 +1,7 @@
 //! Visibility boundary tests.
 
 use super::*;
-use crate::db_identity::AccountState;
+use crate::db::identity::AccountState;
 
 /// The headline case: friendship on its own reveals nothing.
 #[tokio::test]

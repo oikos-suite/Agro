@@ -2,8 +2,8 @@
 
 use super::*;
 
+use crate::db::identity::{AccountState, Role};
 use crate::db::{Db, NodeName};
-use crate::db_identity::{AccountState, Role};
 
 /// Two accounts, each with one registered device.
 fn two_accounts() -> (AppState, AuthedUser) {

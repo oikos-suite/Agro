@@ -220,5 +220,5 @@ fn scrub_mentions(tx: &Transaction<'_>, username: &str) -> Result<()> {
         "UPDATE playlist_items SET added_by = NULL WHERE added_by = ?1 COLLATE NOCASE",
         params![username],
     )?;
-    crate::db_jam_recap::forget_in_jam_recaps(tx, username)
+    crate::db::jam_recap::forget_in_jam_recaps(tx, username)
 }

@@ -41,7 +41,7 @@ pub(super) async fn a_majority_skips_the_playing_track() {
         None,
     )
     .unwrap();
-    crate::jam_clock::tick(&h.db, &hub);
+    crate::jam::clock::tick(&h.db, &hub);
     assert_eq!(
         h.db.jam_by_id(&jam.id)
             .unwrap()
@@ -76,7 +76,7 @@ pub(super) async fn a_majority_skips_the_playing_track() {
     assert_allowed(&skipped, "voting to skip");
 
     // The clock takes the next one, and the skipped track does not come back.
-    crate::jam_clock::tick(&h.db, &hub);
+    crate::jam::clock::tick(&h.db, &hub);
     let live = h.db.jam_by_id(&jam.id).unwrap().unwrap();
     let now = h.db.jam_now_playing(&live).unwrap().unwrap();
     assert_eq!(now.title, "Next", "the room stayed on the skipped track");
@@ -95,7 +95,7 @@ pub(super) async fn only_friends_see_a_jam_that_was_opened_up() {
         "a code-only jam was advertised"
     );
 
-    h.db.set_jam_visibility(&jam.id, crate::db_jam::JamVisibility::Friends)
+    h.db.set_jam_visibility(&jam.id, crate::db::jam::JamVisibility::Friends)
         .unwrap();
     let seen = h.db.friend_jams("beta").unwrap();
     assert_eq!(seen.len(), 1, "an opened jam was not offered to a friend");

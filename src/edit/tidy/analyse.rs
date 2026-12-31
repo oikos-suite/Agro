@@ -6,8 +6,8 @@
 use super::finding::{Entry, EntryKind, Example, Finding, FindingKind, Found};
 use super::state::TidyState;
 use super::{album, duplicates, split};
+use crate::db::tidy::TidyScan;
 use crate::db::Db;
-use crate::db_tidy::TidyScan;
 use crate::edit::{change::parent_of, TagPatch};
 use crate::lock::LockExt;
 use sha2::{Digest, Sha256};

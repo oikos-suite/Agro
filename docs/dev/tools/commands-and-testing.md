@@ -26,7 +26,7 @@ cargo fmt --check
 
 ```bash
 cargo deny check                                          # advisories, licenses, sources (deny.toml)
-UPDATE_SNAPSHOT=1 cargo test schema_snapshot              # regenerate docs/api/schema.graphql after an intended API change
+UPDATE_SNAPSHOT=1 cargo test committed_snapshot           # regenerate docs/api/schema.graphql after an intended API change
 ```
 
 - `clippy::unwrap_used` is denied outside tests (`Cargo.toml`, `clippy.toml`). Lock a `Mutex` or `RwLock` with `lock_recover()` / `read_recover()` / `write_recover()` from `src/lock.rs`, which survive a poisoned lock.

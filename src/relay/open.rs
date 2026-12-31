@@ -2,7 +2,7 @@
 
 use super::budget::USED_UP;
 use crate::auth::AuthedUser;
-use crate::db_social::FriendState;
+use crate::db::social::FriendState;
 use crate::AppState;
 use axum::{
     extract::State,

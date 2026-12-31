@@ -1,4 +1,4 @@
-//! Public, unauthenticated mirror of `popularTracks` — see [`crate::schema_popularity`].
+//! Public, unauthenticated mirror of `popularTracks` — see [`crate::schema::popularity`].
 //!
 //! The GraphQL query sits behind a bearer token only because `/graphql` itself does (opening it
 //! to the world would expose the whole schema, parser and executor — see `crate::login`'s module
@@ -112,7 +112,7 @@ pub async fn popular_handler(
     let days = params
         .days
         .unwrap_or(7)
-        .clamp(1, crate::db_popularity::RETENTION_DAYS);
+        .clamp(1, crate::db::popularity::RETENTION_DAYS);
     let limit = params.limit.unwrap_or(20).clamp(1, 100) as usize;
 
     let chart = state.db.popular_tracks(today(), days, limit);
@@ -172,7 +172,7 @@ pub async fn popular_handler(
     }
 }
 
-/// Whole days since the epoch, UTC. Same one-liner as `crate::schema_popularity::today`.
+/// Whole days since the epoch, UTC. Same one-liner as `crate::schema::popularity::today`.
 fn today() -> i64 {
     chrono::Utc::now().timestamp() / 86_400
 }
@@ -180,7 +180,7 @@ fn today() -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::db_popularity::CountIncrement;
+    use crate::db::popularity::CountIncrement;
     use crate::login::tests::test_state;
 
     fn addr() -> ConnectInfo<SocketAddr> {
@@ -244,7 +244,7 @@ mod tests {
                 title: "All I Need".to_string(),
                 artist: "Radiohead".to_string(),
                 album: Some("In Rainbows".to_string()),
-                count: crate::db_popularity::MIN_EXPOSURE_COUNT,
+                count: crate::db::popularity::MIN_EXPOSURE_COUNT,
             }],
         )
         .unwrap();

@@ -1,7 +1,7 @@
 //! What a server that signs in with kolbxyz says about the people behind its usernames.
 
 use super::*;
-use crate::db_kolbxyz::Person;
+use crate::db::kolbxyz::Person;
 
 /// `beta` and `stranger` have a kolbxyz account; `alpha` has not brought theirs yet.
 fn harness_with_people() -> Harness {

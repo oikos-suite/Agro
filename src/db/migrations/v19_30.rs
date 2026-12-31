@@ -103,7 +103,7 @@ pub(super) const ENTRIES: &[&str] = &[
     // trade.
     //
     // `lan_address` stays. It is an RFC1918 address the LAN peer-to-peer transfer in
-    // `db_library::peer_sources_for_track` needs in order to dial a device directly.
+    // `db::library::peer_sources_for_track` needs in order to dial a device directly.
     //
     // A plain DROP COLUMN rather than the table rebuild migration 10 had to do: nothing indexes
     // this column, so SQLite can drop it in place.

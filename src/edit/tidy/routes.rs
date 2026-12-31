@@ -5,7 +5,7 @@ use super::fixes::{gather, Accepted, Fixes};
 use super::scan;
 use super::state::{Outcome, Phase};
 use crate::auth::AuthedUser;
-use crate::db_library::album_key;
+use crate::db::library::album_key;
 use crate::edit::{failed, library_root, refuse, require_grant, write_lock, Refusal};
 use crate::AppState;
 use axum::{

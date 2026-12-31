@@ -38,7 +38,7 @@ pub struct LibraryTrackPayload {
     pub peer_sources: Vec<PeerSourcePayload>,
 }
 
-pub(super) fn to_library_payload(t: crate::db_library::LibraryTrack) -> LibraryTrackPayload {
+pub(super) fn to_library_payload(t: crate::db::library::LibraryTrack) -> LibraryTrackPayload {
     LibraryTrackPayload {
         content_hash: t.content_hash,
         title: t.title,
@@ -62,7 +62,7 @@ pub(super) fn to_library_payload_with_sources(
     db: &Db,
     ws_hub: Option<&WsHub>,
     user_id: &str,
-    t: crate::db_library::LibraryTrack,
+    t: crate::db::library::LibraryTrack,
 ) -> LibraryTrackPayload {
     let mut peer_sources = Vec::new();
     if let Ok(sources) = db.peer_sources_for_track(user_id, &t.content_hash) {

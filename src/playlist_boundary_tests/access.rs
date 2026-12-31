@@ -1,7 +1,7 @@
 //! Access boundary tests.
 
 use super::*;
-use crate::playlist_visibility::PlaylistVisibility;
+use crate::playlists::visibility::PlaylistVisibility;
 use serde_json::Value;
 
 #[tokio::test]

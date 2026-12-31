@@ -11,8 +11,8 @@
 #![cfg(test)]
 
 use crate::auth::{AuthedUser, SetupToken};
+use crate::db::identity::{Account, AccountState, Role};
 use crate::db::Db;
-use crate::db_identity::{Account, AccountState, Role};
 use crate::schema::{AgroSchema, Mutation, Query};
 use crate::storage::Storage;
 use crate::ws::WsHub;
@@ -143,7 +143,7 @@ impl Harness {
     /// Puts a track in the server's archive, owned by nobody in particular.
     fn archive_a_track(&self, title: &str) {
         self.db
-            .upsert_library_track(&crate::db_library::LibraryTrack {
+            .upsert_library_track(&crate::db::library::LibraryTrack {
                 content_hash: format!("hash-{title}"),
                 title: title.to_string(),
                 artist: "Some Artist".into(),
@@ -210,7 +210,7 @@ impl Harness {
         &self,
         who: &str,
         title: &str,
-        sealed: Option<&[crate::db_presence::PresenceCiphertext]>,
+        sealed: Option<&[crate::db::presence::PresenceCiphertext]>,
     ) {
         self.db
             .update_handoff(
@@ -238,8 +238,8 @@ impl Harness {
         who: &str,
         device: &str,
         ciphertext: &str,
-    ) -> crate::db_presence::PresenceCiphertext {
-        crate::db_presence::PresenceCiphertext {
+    ) -> crate::db::presence::PresenceCiphertext {
+        crate::db::presence::PresenceCiphertext {
             recipient_user_id: who.to_string(),
             recipient_device_id: device.to_string(),
             ciphertext: ciphertext.to_string(),
@@ -265,7 +265,7 @@ fn assert_allowed(response: &async_graphql::Response, what: &str) {
 
 // ── The gate itself ─────────────────────────────────────────────────────────────────────────
 
-use crate::db_jam::{JamMode, JamTrackState};
+use crate::db::jam::{JamMode, JamTrackState};
 
 mod wire_contract;
 

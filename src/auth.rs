@@ -32,7 +32,7 @@ use serde_json::json;
 use std::sync::Arc;
 
 use crate::credentials;
-use crate::db_identity::{Account, AccountState};
+use crate::db::identity::{Account, AccountState};
 use crate::AppState;
 
 /// The one-shot credential that lets an unconfigured server be set up.

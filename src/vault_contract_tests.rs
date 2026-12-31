@@ -2,7 +2,7 @@
 #![cfg(test)]
 
 use crate::blend_boundary_tests::harness;
-use crate::db_vault::{VaultLabel, VaultSection};
+use crate::db::vault::{VaultLabel, VaultSection};
 
 /// The dashboard's Backups tab query, as `BackupsTab.jsx` sends it.
 #[tokio::test]

@@ -9,7 +9,7 @@ mod tidy;
 use super::target::EditTarget;
 use super::{EditState, GRANT_HEADER};
 use crate::auth::AuthedUser;
-use crate::db_identity::{AccountState, Role};
+use crate::db::identity::{AccountState, Role};
 use crate::AppState;
 use axum::http::HeaderMap;
 use axum::response::Response;

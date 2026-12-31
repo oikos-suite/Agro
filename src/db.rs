@@ -1,7 +1,7 @@
 //! The database: one SQLite connection behind a mutex, and the methods on it.
 //!
-//! The methods are spread across `db/` by subject, and further across the `db_*` files beside this
-//! one, each with its own `impl Db` block. This file holds only the handle and how it is opened.
+//! The methods are spread across `db/` by subject, each with its own `impl Db` block. This file
+//! holds only the handle and how it is opened.
 
 use crate::lock::LockExt;
 use rusqlite::{Connection, Result};
@@ -50,23 +50,50 @@ fn restrict_permissions(path: &Path) {
 #[cfg(not(unix))]
 fn restrict_permissions(_path: &Path) {}
 
+pub(crate) mod acoustic;
+pub(crate) mod artists;
+pub(crate) mod blend;
+pub(crate) mod blend_refresh;
+pub(crate) mod catalog;
+pub(crate) mod drops;
+pub(crate) mod edits;
 mod erasure;
+pub(crate) mod feed;
 mod handoff;
+pub(crate) mod identity;
 mod init_schema;
+pub(crate) mod jam;
+pub(crate) mod jam_recap;
+pub(crate) mod kolbxyz;
+pub(crate) mod library;
+pub(crate) mod library_album;
 mod links;
 mod migrations;
 mod nodes;
+pub(crate) mod playlist_edits;
+pub(crate) mod playlist_followers;
+pub(crate) mod playlist_items;
+pub(crate) mod playlists;
 mod plugins;
 mod pool;
+pub(crate) mod popularity;
+pub(crate) mod popularity_movement;
+pub(crate) mod presence;
 mod proxy_cache;
+pub(crate) mod replay;
 mod retention;
 mod scrobbles;
 mod settings;
 mod shares;
+pub(crate) mod short_link_preview;
+pub(crate) mod short_links;
+pub(crate) mod social;
 #[cfg(test)]
 mod tests;
+pub(crate) mod tidy;
 mod tokens;
 mod users;
+pub(crate) mod vault;
 
 pub use links::LinkKind;
 pub(crate) use migrations::schema_version;
@@ -78,7 +105,7 @@ pub(crate) use tests::old_database;
 
 #[derive(Clone)]
 pub struct Db {
-    /// `pub(crate)` so the library index can keep its own `impl Db` block in `db_library`, rather
+    /// `pub(crate)` so the library index can keep its own `impl Db` block in `db::library`, rather
     /// than growing this file by another few hundred lines of unrelated SQL.
     pub(crate) conn: Arc<Mutex<Connection>>,
     /// Read-only connections for methods that only SELECT. See [`pool`].

@@ -121,7 +121,7 @@ pub(super) async fn a_guest_cannot_browse_the_library() {
 pub(super) async fn a_guest_cannot_delete_from_the_library() {
     let h = harness();
     let hash = "b".repeat(64);
-    h.db.upsert_library_track(&crate::db_library::LibraryTrack {
+    h.db.upsert_library_track(&crate::db::library::LibraryTrack {
         content_hash: hash.clone(),
         title: "Kept".into(),
         artist: "Some Artist".into(),

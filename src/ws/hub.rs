@@ -5,7 +5,7 @@ use super::*;
 impl WsHub {
     pub fn new() -> Self {
         Self {
-            channels: crate::ws_channels::Channels::new(),
+            channels: crate::ws::channels::Channels::new(),
             live_peers: std::sync::RwLock::new(std::collections::HashMap::new()),
             p2p_grants: std::sync::RwLock::new(std::collections::HashMap::new()),
             credential_changes: tokio::sync::watch::Sender::new(()),

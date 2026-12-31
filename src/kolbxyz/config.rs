@@ -1,7 +1,7 @@
 //! What an operator sets to hand signing in over to a kolbxyz account.
 
 use super::*;
-use crate::db_identity::AccountState;
+use crate::db::identity::AccountState;
 use crate::login::SignupMode;
 use crate::sealing::Sealer;
 use axum::extract::State;

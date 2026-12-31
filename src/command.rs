@@ -78,8 +78,8 @@ fn unlink(db: &Db, username: Option<&str>) -> Answer {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::db_identity::{AccountState, Role};
-    use crate::db_kolbxyz::Person;
+    use crate::db::identity::{AccountState, Role};
+    use crate::db::kolbxyz::Person;
 
     fn db() -> Db {
         let db = Db::new_in_memory().unwrap();

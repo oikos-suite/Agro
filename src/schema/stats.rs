@@ -1,7 +1,7 @@
 //! Listening stats and the yearly recap.
 
 use crate::db::Db;
-use crate::stats_wrapped::highlights::{ArtistHighlight, ReplayPlay, TrackHighlight};
+use crate::stats::wrapped::highlights::{ArtistHighlight, ReplayPlay, TrackHighlight};
 use async_graphql::{Context, Object, SimpleObject};
 
 /// The length of a recap's top lists when the client does not say, and the most it may ask for.
@@ -96,7 +96,7 @@ pub struct AgroWrappedPayload {
     pub by_device: Vec<StatEntry>,
     pub first_play: Option<String>,
     pub last_play: Option<String>,
-    /// The year's very first song. See [`crate::stats_wrapped::highlights`] for this and below.
+    /// The year's very first song. See [`crate::stats::wrapped::highlights`] for this and below.
     pub first_track: Option<ReplayPlay>,
     /// The top artists, up to five, as trading cards.
     pub artist_highlights: Vec<ArtistHighlight>,
@@ -133,10 +133,10 @@ impl StatsQuery {
         //
         // Read under the stored name, not the argument: the gate matches names in any case, but
         // plays are keyed on the exact username, so `Demo` used to pass here and then find nothing.
-        let subject = crate::schema_social::require_visible(
+        let subject = crate::schema::social::require_visible(
             ctx,
             &user_id,
-            crate::schema_social::Surface::Stats,
+            crate::schema::social::Surface::Stats,
         )?;
         let db = ctx.data::<Db>()?;
         let now = chrono::Utc::now().timestamp();
@@ -156,7 +156,7 @@ impl StatsQuery {
     /// UTC+1, -300 for UTC-5. Anything beyond ±1080 is refused, since it is almost always an
     /// offset in seconds or milliseconds. It defaults to zero, which is what this query did before
     /// the argument existed, so an older client keeps the answer it used to get. A recap that omits
-    /// it buckets by UTC hours and days — see [`crate::stats_wrapped`] for why that is wrong for
+    /// it buckets by UTC hours and days — see [`crate::stats::wrapped`] for why that is wrong for
     /// everyone who does not live on the meridian.
     ///
     /// `top_n` sets the length of the top lists, ten by default and at most fifty, for the
@@ -171,19 +171,19 @@ impl StatsQuery {
         top_n: Option<i32>,
     ) -> async_graphql::Result<AgroWrappedPayload> {
         // The stored name, for the same reason as in `listening_stats`.
-        let subject = crate::schema_social::require_visible(
+        let subject = crate::schema::social::require_visible(
             ctx,
             &user_id,
-            crate::schema_social::Surface::Stats,
+            crate::schema::social::Surface::Stats,
         )?;
         let db = ctx.data::<Db>()?;
         crate::features::Feature::Wrapped.require(db)?;
-        let zone = crate::stats_wrapped::listener_zone(utc_offset_minutes.unwrap_or(0))
+        let zone = crate::stats::wrapped::listener_zone(utc_offset_minutes.unwrap_or(0))
             .map_err(async_graphql::Error::new)?;
         let rows = db.scrobble_rows(&subject.username, None, None)?;
         let top_n = top_n.unwrap_or(DEFAULT_TOP_N).clamp(1, MAX_TOP_N) as usize;
-        let wrapped = crate::stats_wrapped::compute_wrapped(&rows, year, month, top_n, zone);
-        let highlights = crate::stats_wrapped::highlights::compute_highlights(
+        let wrapped = crate::stats::wrapped::compute_wrapped(&rows, year, month, top_n, zone);
+        let highlights = crate::stats::wrapped::highlights::compute_highlights(
             &rows,
             year,
             month,

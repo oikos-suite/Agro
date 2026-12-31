@@ -16,7 +16,7 @@ fn claims(sub: &str) -> Claims {
 
 /// A server where `beta` signs in through `config`'s provider.
 fn known_to(config: &Config) -> AppState {
-    use crate::db_identity::{AccountState, Role};
+    use crate::db::identity::{AccountState, Role};
     let db = Db::new_in_memory().unwrap();
     db.create_account("beta", "four-word-pass", Role::Member, AccountState::Active)
         .unwrap();
@@ -75,7 +75,7 @@ async fn a_session_is_not_given_to_somebody_suspended_meanwhile() {
     let (_, browser) = finished(&state, &config, "beta");
     state
         .db
-        .set_account_state("beta", crate::db_identity::AccountState::Suspended)
+        .set_account_state("beta", crate::db::identity::AccountState::Suspended)
         .unwrap();
     let refused = collect(&state, &config, &browser);
     assert_eq!(refused.status(), StatusCode::BAD_REQUEST);
@@ -93,7 +93,7 @@ async fn single_sign_on_leaves_the_door_to_kolbxyz() {
         key: "key".into(),
         home: "https://agro.example".into(),
         link_days: None,
-        newcomers: Some(crate::db_identity::AccountState::Active),
+        newcomers: Some(crate::db::identity::AccountState::Active),
         sealer: crate::sealing::Sealer::new("a-key-for-these-tests-only").unwrap(),
     };
     let state = AppState {
@@ -107,7 +107,7 @@ async fn single_sign_on_leaves_the_door_to_kolbxyz() {
 
     let (landed, browser) = finished(&state, &config, "beta");
     assert_eq!(landed, "/#sso");
-    let person = crate::db_kolbxyz::Person::for_tests("p1", "Beta");
+    let person = crate::db::kolbxyz::Person::for_tests("p1", "Beta");
     state.db.link_kolbxyz("beta", &person).unwrap();
     let too_late = body(collect(&state, &config, &browser)).await;
     let why = too_late["error"].as_str().unwrap();

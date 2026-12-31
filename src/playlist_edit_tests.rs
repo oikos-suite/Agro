@@ -2,11 +2,11 @@
 
 #![cfg(test)]
 
+use crate::db::playlist_edits::{EditError, PlaylistEdit};
+use crate::db::playlist_items::NewPlaylistItem;
 use crate::db::Db;
-use crate::db_playlist_edits::{EditError, PlaylistEdit};
-use crate::db_playlist_items::NewPlaylistItem;
-use crate::playlist_access::EditAccess;
-use crate::playlist_visibility::PlaylistVisibility;
+use crate::playlists::access::EditAccess;
+use crate::playlists::visibility::PlaylistVisibility;
 
 fn track(title: &str) -> NewPlaylistItem {
     NewPlaylistItem {

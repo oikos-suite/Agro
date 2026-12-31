@@ -1,7 +1,7 @@
 //! First-run creation of the administrator.
 
 use super::*;
-use crate::db_identity::{AccountState, Role};
+use crate::db::identity::{AccountState, Role};
 use crate::passphrase::generate_passphrase;
 use crate::AppState;
 use axum::{

@@ -30,7 +30,7 @@ pub struct AccountPayload {
     pub connection_url: String,
 }
 
-pub(super) fn account_payload(account: &crate::db_identity::Account) -> AccountPayload {
+pub(super) fn account_payload(account: &crate::db::identity::Account) -> AccountPayload {
     AccountPayload {
         id: account.id.clone(),
         username: account.username.clone(),

@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::audit::{Event, Record};
-use crate::db_kolbxyz::Person;
+use crate::db::kolbxyz::Person;
 use crate::login::{authenticate, Attempt, Purpose};
 use axum::extract::{ConnectInfo, State};
 use serde::Deserialize;

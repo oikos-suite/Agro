@@ -12,7 +12,7 @@ use std::path::PathBuf;
 /// Parks the bytes for a peer to collect, evicting whatever it takes to stay under the cap.
 pub(super) async fn spool(
     state: &AppState,
-    session: &crate::db_library::UploadSession,
+    session: &crate::db::library::UploadSession,
     part_path: &PathBuf,
 ) -> Response {
     let target = state.storage.spool_file(&session.content_hash);

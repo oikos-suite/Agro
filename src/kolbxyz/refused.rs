@@ -1,7 +1,7 @@
 //! The answers that are not the one hoped for, as pages and as JSON.
 
 use super::*;
-use crate::db_kolbxyz::LinkRefused;
+use crate::db::kolbxyz::LinkRefused;
 
 /// Why a page was not given what it asked for. The dashboard has the words for each.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -7,7 +7,7 @@
 use super::account::No;
 use super::*;
 use crate::audit::{Event, Record};
-use crate::db_kolbxyz::{Session, Standing};
+use crate::db::kolbxyz::{Session, Standing};
 
 const EVERY: Duration = Duration::from_secs(30);
 /// How many of each to ask about in one round, so that a server with many people spreads the work.

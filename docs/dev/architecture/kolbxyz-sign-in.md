@@ -21,7 +21,7 @@ Nearly every table is filed under `users.username`, and devices send it back, so
 when a name does. For whoever has a kolbxyz account it is a key and nothing else:
 
 - What is shown is the kolbxyz name and picture. `SHOWN_NAME` and `SHOWN_PICTURE`
-  (`src/db_kolbxyz/people.rs`) are read wherever profiles are, so `displayName` and `avatarUrl` are
+  (`src/db/kolbxyz/people.rs`) are read wherever profiles are, so `displayName` and `avatarUrl` are
   right in every list, and `updateProfile` refuses to change them.
 - `looks(usernames)` gives the name, animal and planet behind any username a page has, for the
   people the caller may look up.
@@ -87,12 +87,12 @@ service that is down, overloaded or not making sense signs nobody out.
 ## Friends
 
 They belong to the kolbxyz account, so they are the same in every service. `friendships` is a copy
-(`src/db_kolbxyz/friends.rs`), and everything here that asks who is whose friend goes on reading it.
+(`src/db/kolbxyz/friends.rs`), and everything here that asks who is whose friend goes on reading it.
 
 - **What is done here is done there first** (`src/kolbxyz/friends.rs`), and what the account answers
   is written down. When it does not answer, nothing has changed and the person is told so.
 - **Friends from before come along.** Whatever was made here (`at_kolbxyz = 0`) is handed over as
-  soon as both people have a kolbxyz account (`src/db_kolbxyz/hand_over.rs`): friendships, requests
+  soon as both people have a kolbxyz account (`src/db/kolbxyz/hand_over.rs`): friendships, requests
   and blocks. A block made there since is the last word.
 - **With somebody who has no kolbxyz account, it stays Agro's**, and works without the account.
 - **It opens nothing.** Now playing, stats and the rest are each still closed until their owner opens
