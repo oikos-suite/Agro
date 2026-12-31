@@ -6,7 +6,8 @@ import { vi } from 'vitest';
  * `graphql` maps a field name to the data that field returns (or a function of the request's
  * variables). A query is answered with every listed field it names, so one document asking for
  * several fields gets all of them; anything unlisted is simply absent, which the pages already
- * treat as "nothing yet". `rest` maps a path to `{ status, body }`, or to a function of the request's
+ * treat as "nothing yet". Documents sent together are answered together, and recorded one by one.
+ * `rest` maps a path to `{ status, body }`, or to a function of the request's
  * body that returns one. A `graphql` value of `{ errors }` refuses the whole document, as the server
  * does. Every request is recorded in `calls`, as `{ url, query, variables, token }`.
  */
@@ -15,19 +16,28 @@ export function installFakeServer({ graphql = {}, rest = {} } = {}) {
   const reply = (status, body) =>
     new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
+  function answer({ query = '', variables = {} }) {
+    const data = {};
+    for (const [field, value] of Object.entries(graphql)) {
+      if (new RegExp(`\\b${field}\\b`).test(query)) {
+        data[field] = typeof value === 'function' ? value(variables) : value;
+        if (data[field]?.errors) return { status: data[field].status ?? 200, body: { errors: data[field].errors } };
+      }
+    }
+    return { status: 200, body: { data } };
+  }
+
   globalThis.fetch = vi.fn(async (input, init = {}) => {
     const url = String(input);
     if (url.startsWith('/graphql')) {
-      const { query = '', variables = {} } = JSON.parse(init.body || '{}');
-      calls.push({ url, query, variables, token: init.headers?.Authorization });
-      const data = {};
-      for (const [field, value] of Object.entries(graphql)) {
-        if (new RegExp(`\\b${field}\\b`).test(query)) {
-          data[field] = typeof value === 'function' ? value(variables) : value;
-          if (data[field]?.errors) return reply(data[field].status ?? 200, { errors: data[field].errors });
-        }
-      }
-      return reply(200, { data });
+      const asked = JSON.parse(init.body || '{}');
+      const answers = [asked].flat().map((question) => {
+        calls.push({ url, variables: {}, query: '', ...question, token: init.headers?.Authorization });
+        return answer(question);
+      });
+      const shut = answers.find(({ status }) => status !== 200);
+      if (shut) return reply(shut.status, shut.body);
+      return reply(200, Array.isArray(asked) ? answers.map(({ body }) => body) : answers[0].body);
     }
     calls.push({ url, query: '', variables: init.body ? JSON.parse(init.body) : {} });
     const path = url.split('?')[0];

@@ -144,6 +144,17 @@ pub(crate) fn authorize(ctx: &Context<'_>, user_id: &str) -> async_graphql::Resu
     }
 }
 
+/// Whose things are asked for: the caller's when nobody is named, and nobody else's either way.
+///
+/// Leaving the name out lets a client ask for its account and what is on it in one document,
+/// before it knows what the account is called.
+pub(crate) fn whose(ctx: &Context<'_>, user_id: Option<String>) -> async_graphql::Result<String> {
+    match user_id {
+        Some(user_id) => authorize(ctx, &user_id).map(|()| user_id),
+        None => Ok(caller(ctx)?.username().to_string()),
+    }
+}
+
 /// The authenticated caller, or an error. The single place an identity enters a resolver.
 pub(crate) fn caller<'a>(ctx: &'a Context<'_>) -> async_graphql::Result<&'a AuthedUser> {
     ctx.data_opt::<AuthedUser>()

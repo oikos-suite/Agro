@@ -1,6 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { gql } from '../api.js';
-import { kolbxyzConfig } from '../kolbxyz.js';
 import { lookFrom, lookOf } from './look.js';
 
 /**
@@ -8,9 +7,10 @@ import { lookFrom, lookOf } from './look.js';
  * kolbxyz account. Somebody without one (on a server with its own accounts) goes by their username,
  * which also decides their animal.
  */
-const LOOKS = `query Looks($usernames: [String!]!) {
-  looks(usernames: $usernames) { username name animal coat planet colour picture }
-}`;
+const LOOK = 'username name animal coat planet colour picture';
+const LOOKS = `query Looks($usernames: [String!]!) { looks(usernames: $usernames) { ${LOOK} } }`;
+/** Whoever is signed in and the people around them, before any of their names is known here. */
+const CIRCLE = `query Circle { kolbxyzSignIn { enabled account } looks { ${LOOK} } }`;
 
 /** Not known yet: drawn as nobody, rather than as an animal that would change a moment later. */
 const NOBODY = { name: '', account: '', look: null };
@@ -22,8 +22,8 @@ const wanted = new Set();
 const watchers = new Set();
 let queue = [];
 let askedAt = 0;
-/** Where the kolbxyz accounts are, once the server has said it hands sign-in over to them. */
-let service = '';
+/** The answer about the circle, or the wait for it: null once it could not be had. */
+let circle = null;
 
 /** Names wanted in the same moment go out as one query. */
 function want(username) {
@@ -33,35 +33,58 @@ function want(username) {
   queue.push(username);
 }
 
+async function answer(query, variables) {
+  const body = await (await gql(query, variables)).json();
+  if (!body?.data) throw new Error('No answer about people');
+  return body.data;
+}
+
+/** `account` is where the kolbxyz accounts are, on a server that hands sign-in over to them. */
+async function askCircle() {
+  askedAt = Date.now();
+  const { kolbxyzSignIn, looks } = await answer(CIRCLE);
+  return { account: kolbxyzSignIn?.enabled ? kolbxyzSignIn.account : '', looks: looks ?? [] };
+}
+
+/** Asks who is around, unless that is known or being asked. */
+export function meetCircle() {
+  circle ??= askCircle().catch(() => {
+    // Signed out or cut off, which the page's own requests report. The next name asks again.
+    circle = null;
+    return null;
+  });
+  return circle;
+}
+
+/** What the server says of these people, or nothing at all when it could not be asked. */
+async function peopleNamed(usernames) {
+  const met = await meetCircle();
+  if (!met) return null;
+  const people = new Map(met.looks.map((person) => [person.username, person]));
+  const others = met.account ? usernames.filter((username) => !people.has(username)) : [];
+  if (others.length > 0) {
+    const { looks } = await answer(LOOKS, { usernames: others });
+    for (const person of looks) people.set(person.username, person);
+  }
+  return { account: met.account, people };
+}
+
 async function ask() {
   const usernames = queue;
   queue = [];
-  askedAt = Date.now();
-  let people = new Map();
-  try {
-    // Asked once: a lost connection reads as "no kolbxyz here", and would rename everybody.
-    if (!service) {
-      const config = await kolbxyzConfig();
-      if (config.enabled) service = config.account;
-    }
-    if (service) {
-      const body = await (await gql(LOOKS, { usernames })).json();
-      people = new Map((body?.data?.looks ?? []).map((person) => [person.username, person]));
-    }
-  } catch {
-    // No answer, or signed out, which the page's own requests report. Whoever is known stays so.
-    people = null;
-  }
+  const said = await peopleNamed(usernames).catch(() => null);
   for (const username of usernames) {
-    const person = people?.get(username);
-    if (person) known.set(username, { name: person.name, account: service, look: lookFrom(person) });
-    else if (people || !known.has(username)) known.set(username, { name: username, account: '', look: lookOf(username) });
+    const person = said?.people.get(username);
+    if (person) known.set(username, { name: person.name, account: said.account, look: lookFrom(person) });
+    // Whoever is known stays so when nothing was said: a lost connection renames nobody.
+    else if (said || !known.has(username)) known.set(username, { name: username, account: '', look: lookOf(username) });
   }
   for (const watcher of watchers) watcher();
 }
 
 function refresh() {
   if (document.visibilityState !== 'visible' || Date.now() - askedAt < STALE_MS || queue.length > 0) return;
+  circle = null;
   queue = [...wanted];
   void ask();
 }
@@ -85,11 +108,11 @@ export function usePerson(username) {
   return person;
 }
 
-/** For the tests: the next page starts knowing nobody. */
+/** Whoever signs in next starts knowing nobody. */
 export function forgetPeople() {
   known.clear();
   wanted.clear();
   queue = [];
   askedAt = 0;
-  service = '';
+  circle = null;
 }

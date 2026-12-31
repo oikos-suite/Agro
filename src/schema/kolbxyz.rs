@@ -11,6 +11,8 @@ use super::{caller, require_admin};
 pub struct KolbxyzSignIn {
     /// Whether this server hands signing in over to kolbxyz at all.
     pub enabled: bool,
+    /// Where people look after their kolbxyz account, on such a server.
+    pub account: Option<String>,
     /// The kolbxyz account this one belongs to, by the name it has there. Absent until linked.
     pub linked_to: Option<String>,
     /// When an account that is not linked stops being let in, as an RFC 3339 date. Absent when
@@ -53,6 +55,21 @@ pub struct KolbxyzLook {
 /// How many people [`KolbxyzQuery::looks`] answers about at once.
 const MAX_LOOKS: usize = 200;
 
+/// The people a client is sure to show: the caller, whoever asks to be their friend, and theirs.
+fn circle(db: &Db, username: &str) -> rusqlite::Result<Vec<String>> {
+    let asking = db.incoming_requests(username)?.into_iter();
+    let asked = db.outgoing_requests(username)?.into_iter();
+    let people = asking
+        .chain(asked)
+        .map(|edge| edge.profile)
+        .chain(db.friends(username)?)
+        .map(|profile| profile.username);
+    Ok(std::iter::once(username.to_string())
+        .chain(people)
+        .take(MAX_LOOKS)
+        .collect())
+}
+
 #[derive(Default)]
 pub struct KolbxyzQuery;
 
@@ -65,8 +82,10 @@ impl KolbxyzQuery {
         let link_by = db
             .kolbxyz_link_by()?
             .and_then(|at| chrono::DateTime::from_timestamp(at, 0));
+        let kolbxyz = ctx.data::<AppState>()?.kolbxyz.as_ref();
         Ok(KolbxyzSignIn {
-            enabled: ctx.data::<AppState>()?.kolbxyz.is_some(),
+            enabled: kolbxyz.is_some(),
+            account: kolbxyz.map(|kolbxyz| kolbxyz.account_address().to_string()),
             linked_to: db.kolbxyz_link(username)?.map(|link| link.name),
             link_by: link_by.map(|at| at.to_rfc3339()),
             has_passphrase: db.has_usable_passphrase(username)?,
@@ -74,17 +93,22 @@ impl KolbxyzQuery {
         })
     }
 
-    /// How to show the people behind these usernames.
+    /// How to show the people behind these usernames, or, when none are given, the caller, their
+    /// friends and whoever there is a friend request with.
     ///
     /// Leaves out, without a word, whoever has no kolbxyz account and whoever the caller could not
     /// look up with `profile`. An administrator sees everybody.
     async fn looks(
         &self,
         ctx: &Context<'_>,
-        usernames: Vec<String>,
+        usernames: Option<Vec<String>>,
     ) -> async_graphql::Result<Vec<KolbxyzLook>> {
         let authed = caller(ctx)?;
         let db = ctx.data::<Db>()?;
+        let usernames = match usernames {
+            Some(usernames) => usernames,
+            None => circle(db, authed.username())?,
+        };
         if usernames.len() > MAX_LOOKS {
             return Err(format!("At most {MAX_LOOKS} people at a time").into());
         }

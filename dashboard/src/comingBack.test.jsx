@@ -52,6 +52,9 @@ describe('the session', () => {
     await waitFor(() => expect(server.asked('signOut')).toBe(true));
     expect(server.calls.find((call) => /signOut/.test(call.query)).token).toBe(`Bearer ${MINE}`);
     expect(window.location.hash).toBe('');
+    // Straight in: the page is not loaded a second time.
+    expect(await screen.findByRole('button', { name: /Social/ })).toBeTruthy();
+    expect(server.calls.at(-1).token).toBe(`Bearer ${THEIRS}`);
   });
 
   it('stays as it was when nobody had just signed in', async () => {

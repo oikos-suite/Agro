@@ -15,6 +15,7 @@ mod friends;
 mod language;
 mod linking;
 mod newcomers;
+mod opening;
 mod proving;
 mod signing_in;
 mod wanda;

@@ -77,7 +77,7 @@ mod social_boundary_tests;
 mod vault_contract_tests;
 
 use async_graphql::Schema;
-use async_graphql_axum::{GraphQLRequest, GraphQLResponse};
+use async_graphql_axum::GraphQLResponse;
 use axum::{
     extract::{DefaultBodyLimit, State},
     http::HeaderValue,

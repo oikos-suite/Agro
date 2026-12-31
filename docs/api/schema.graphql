@@ -884,6 +884,10 @@ type KolbxyzSignIn {
 	"""
 	enabled: Boolean!
 	"""
+	Where people look after their kolbxyz account, on such a server.
+	"""
+	account: String
+	"""
 	The kolbxyz account this one belongs to, by the name it has there. Absent until linked.
 	"""
 	linkedTo: String
@@ -1953,9 +1957,10 @@ type Query {
 	
 	`excludeDevice` asks the question a client asks about *the rest of* its fleet: give me the
 	latest session that is not mine. Optional, so a client that only wants "where was I" —
-	which is most of them — is unchanged.
+	which is most of them — is unchanged. `userId` may be left out: it is the caller's own
+	either way.
 	"""
-	playbackHandoff(userId: String!, excludeDevice: String): HandoffState
+	playbackHandoff(userId: String, excludeDevice: String): HandoffState
 	"""
 	Every content hash a device has reported, for reconciling against what it actually holds.
 	"""
@@ -1977,12 +1982,13 @@ type Query {
 	"""
 	kolbxyzSignIn: KolbxyzSignIn!
 	"""
-	How to show the people behind these usernames.
+	How to show the people behind these usernames, or, when none are given, the caller, their
+	friends and whoever there is a friend request with.
 	
 	Leaves out, without a word, whoever has no kolbxyz account and whoever the caller could not
 	look up with `profile`. An administrator sees everybody.
 	"""
-	looks(usernames: [String!]!): [KolbxyzLook!]!
+	looks(usernames: [String!]): [KolbxyzLook!]!
 	"""
 	Every account that is linked. Administrators only.
 	"""
@@ -2026,7 +2032,10 @@ type Query {
 	implementation detail they should not have to know to find it again.
 	"""
 	links(userId: String!): [ShareLink!]!
-	activeNodes(userId: String!): [NodePayload!]!
+	"""
+	The account's devices. `userId` may be left out: it is the caller's own either way.
+	"""
+	activeNodes(userId: String): [NodePayload!]!
 	"""
 	The plugin registry. Administrators only, and described from the caller's own account:
 	`plugin_context` used to read whichever account owned the first registered node, so this
