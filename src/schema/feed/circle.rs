@@ -51,65 +51,30 @@ pub(super) fn to_feed_payload(item: crate::db::feed::FeedItem) -> FeedItemPayloa
     }
 }
 
-pub(super) fn track_key(row: &crate::db::ScrobbleRow) -> String {
-    format!("{} — {}", row.track_title.trim(), row.artist_name.trim())
-}
-
-pub(super) fn artist_key(row: &crate::db::ScrobbleRow) -> String {
-    row.artist_name.trim().to_string()
-}
-
-/// The circle's most-played, by whatever key is asked for.
-pub(super) fn circle_top(
-    histories: &[(String, Vec<crate::db::ScrobbleRow>)],
-    key: fn(&crate::db::ScrobbleRow) -> String,
-    top_n: usize,
-) -> Vec<StatEntry> {
-    let mut counts: HashMap<String, i64> = HashMap::new();
-    for (_, rows) in histories {
-        for row in rows {
-            let name = key(row);
-            if name.trim().is_empty() {
-                continue;
-            }
-            *counts.entry(name).or_default() += 1;
-        }
-    }
-    let mut ranked: Vec<(String, i64)> = counts.into_iter().collect();
-    // Plays first, then name — so a tie has one answer rather than whichever the hash map felt
-    // like, and two reads of unchanged data agree.
-    ranked.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
-    ranked.truncate(top_n);
-    ranked
-        .into_iter()
-        .map(|(name, value)| StatEntry { name, value })
-        .collect()
-}
-
 /// The one track the circle played most, and who was responsible.
-pub(super) fn anthem(histories: &[(String, Vec<crate::db::ScrobbleRow>)]) -> Option<AnthemPayload> {
-    let top = circle_top(histories, track_key, 1).into_iter().next()?;
+pub(super) fn anthem(circle: &[Heard], tracks: &[(String, i64)]) -> Option<AnthemPayload> {
+    let (name, plays) = tracks.first()?;
 
-    let mut by_member: Vec<StatEntry> = histories
+    let mut by_member: Vec<StatEntry> = circle
         .iter()
-        .map(|(member, rows)| StatEntry {
-            name: member.clone(),
-            value: rows.iter().filter(|row| track_key(row) == top.name).count() as i64,
+        .map(|heard| StatEntry {
+            name: heard.member.clone(),
+            value: heard.tracks.get(name).map_or(0, |plays| plays.count),
         })
         .filter(|entry| entry.value > 0)
         .collect();
     by_member.sort_by(|a, b| b.value.cmp(&a.value).then_with(|| a.name.cmp(&b.name)));
 
     // The key is "Title — Artist"; split it back apart so a client does not have to.
-    let (title, artist) = match top.name.split_once(" — ") {
+    let (title, artist) = match name.split_once(" — ") {
         Some((title, artist)) => (title.to_string(), artist.to_string()),
-        None => (top.name.clone(), String::new()),
+        None => (name.clone(), String::new()),
     };
 
     Some(AnthemPayload {
         title,
         artist,
-        plays: top.value,
+        plays: *plays,
         by_member,
     })
 }
@@ -128,21 +93,19 @@ pub(super) fn anthem(histories: &[(String, Vec<crate::db::ScrobbleRow>)]) -> Opt
 /// alphabet, every time. There is no answer in the data, so the honest output is no winner for
 /// that track rather than a confident wrong one.
 pub(super) fn trendsetter(
-    histories: &[(String, Vec<crate::db::ScrobbleRow>)],
+    circle: &[Heard],
+    tracks: &[(String, i64)],
 ) -> Option<TrendsetterPayload> {
-    let top = circle_top(histories, track_key, TRENDSETTER_DEPTH);
     let mut wins: HashMap<&str, Vec<String>> = HashMap::new();
 
-    for entry in &top {
+    for (name, _) in tracks {
         let mut earliest: Option<(&str, i64)> = None;
         let mut tied = false;
-        for (member, rows) in histories {
-            let first = rows
-                .iter()
-                .filter(|row| track_key(row) == entry.name)
-                .filter_map(|row| crate::stats::parse_time(&row.played_at))
-                .min();
-            let Some(at) = first else { continue };
+        for heard in circle {
+            let member = &heard.member;
+            let Some(at) = heard.tracks.get(name).and_then(|plays| plays.first) else {
+                continue;
+            };
             match earliest {
                 None => earliest = Some((member.as_str(), at)),
                 Some((_, held_at)) if at < held_at => {
@@ -155,7 +118,7 @@ pub(super) fn trendsetter(
         }
         if let Some((member, _)) = earliest {
             if !tied {
-                wins.entry(member).or_default().push(entry.name.clone());
+                wins.entry(member).or_default().push(name.clone());
             }
         }
     }
@@ -175,22 +138,14 @@ pub(super) fn trendsetter(
 ///
 /// Reuses `schema::social::taste_match` rather than scoring again here. Two overlap rules that were
 /// meant to be the same rule is exactly the kind of thing that drifts.
-pub(super) fn matrix(
-    histories: &[(String, Vec<crate::db::ScrobbleRow>)],
-    now: i64,
-) -> Vec<TasteMatrixEntry> {
-    let computed: Vec<(&str, crate::stats::Stats)> = histories
-        .iter()
-        .map(|(member, rows)| (member.as_str(), crate::stats::compute(rows, 50, now)))
-        .collect();
-
+pub(super) fn matrix(circle: &[Heard]) -> Vec<TasteMatrixEntry> {
     let mut entries = Vec::new();
-    for (i, (a, stats_a)) in computed.iter().enumerate() {
-        for (b, stats_b) in computed.iter().skip(i + 1) {
+    for (i, a) in circle.iter().enumerate() {
+        for b in circle.iter().skip(i + 1) {
             entries.push(TasteMatrixEntry {
-                a: a.to_string(),
-                b: b.to_string(),
-                score: crate::schema::social::taste_match(stats_a, stats_b).score,
+                a: a.member.clone(),
+                b: b.member.clone(),
+                score: crate::schema::social::taste_match(&a.taste, &b.taste).score,
             });
         }
     }

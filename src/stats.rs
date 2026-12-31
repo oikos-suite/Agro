@@ -8,8 +8,8 @@
 //! The one thing that is genuinely different is the input. Locally it is one machine's JSONL file;
 //! here it is every device's reported plays, which is the whole point.
 
-use crate::db::ScrobbleRow;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
+use std::fmt::Write;
 
 const DAY: i64 = 86_400;
 
@@ -45,89 +45,28 @@ pub struct Stats {
     pub first_played_at: Option<i64>,
 }
 
-pub fn compute(rows: &[ScrobbleRow], top_n: usize, now: i64) -> Stats {
-    // Local midnight is not knowable without knowing each device's timezone, so "today" means the
-    // last 24 hours — which is the number a listener actually wants anyway.
-    let day_ago = now - DAY;
-    let week_ago = now - 7 * DAY;
+/// The statistics of plays held in a list.
+#[cfg(test)]
+pub(crate) fn compute(rows: &[crate::db::ScrobbleRow], top_n: usize, now: i64) -> Stats {
+    let mut tally = Tally::new(now);
+    rows.iter().for_each(|row| tally.add(row.as_play()));
+    tally.finish(top_n)
+}
 
-    let mut stats = Stats {
-        plays_total: rows.len() as i64,
-        by_day: vec![0; SPARKLINE_DAYS],
-        heatmap: vec![0; HEATMAP_DAYS],
-        by_hour: vec![0; 24],
-        ..Default::default()
-    };
+/// Writes "Title — Artist" over whatever `name` held.
+pub(crate) fn listed_as(name: &mut String, title: &str, artist: &str) {
+    name.clear();
+    // Writing to a `String` cannot fail.
+    let _ = write!(name, "{title} — {artist}");
+}
 
-    let mut artists: HashMap<&str, i64> = HashMap::new();
-    let mut albums: HashMap<String, i64> = HashMap::new();
-    let mut tracks: HashMap<String, i64> = HashMap::new();
-    let mut genres: HashMap<&str, i64> = HashMap::new();
-    let mut devices: HashMap<&str, i64> = HashMap::new();
-    let mut played_days: HashSet<i64> = HashSet::new();
-
-    for row in rows {
-        let secs = row.duration_secs.max(0);
-        // A row whose timestamp will not parse is counted in the totals but cannot be placed on any
-        // timeline. Dropping it entirely would make the headline number disagree with the bars for
-        // no reason the viewer could see.
-        let at = parse_time(&row.played_at);
-
-        stats.secs_total += secs;
-        if let Some(at) = at {
-            stats.first_played_at = Some(stats.first_played_at.map_or(at, |first| first.min(at)));
-            if at >= day_ago {
-                stats.secs_today += secs;
-            }
-            if at >= week_ago {
-                stats.secs_week += secs;
-            }
-
-            let days_ago = (now - at).div_euclid(DAY);
-            if days_ago >= 0 {
-                played_days.insert(days_ago);
-                if (days_ago as usize) < SPARKLINE_DAYS {
-                    stats.by_day[SPARKLINE_DAYS - 1 - days_ago as usize] += secs;
-                }
-                if (days_ago as usize) < HEATMAP_DAYS {
-                    stats.heatmap[HEATMAP_DAYS - 1 - days_ago as usize] += secs;
-                }
-            }
-            stats.by_hour[(at.rem_euclid(DAY) / 3600) as usize] += secs;
+pub(crate) fn bump(counts: &mut HashMap<String, i64>, name: &str, by: i64) {
+    match counts.get_mut(name) {
+        Some(count) => *count += by,
+        None => {
+            counts.insert(name.to_string(), by);
         }
-
-        *artists.entry(row.artist_name.as_str()).or_default() += 1;
-        *albums
-            .entry(format!(
-                "{} — {}",
-                row.album_name.as_deref().unwrap_or("Unknown Album"),
-                row.artist_name
-            ))
-            .or_default() += 1;
-        *tracks
-            .entry(format!("{} — {}", row.track_title, row.artist_name))
-            .or_default() += 1;
-        if let Some(genre) = row.genre.as_deref().filter(|g| !g.trim().is_empty()) {
-            *genres.entry(genre).or_default() += 1;
-        }
-        *devices.entry(row.device_name.as_str()).or_default() += secs;
     }
-
-    stats.top_artists = rank(artists.into_iter().map(owned), top_n);
-    stats.top_albums = rank(albums.into_iter(), top_n);
-    stats.top_tracks = rank(tracks.into_iter(), top_n);
-    stats.top_genres = rank(genres.into_iter().map(owned), top_n);
-    // Every device, not a top-N: a fleet is a handful of machines and the interesting one is often
-    // the least used.
-    stats.by_device = rank(devices.into_iter().map(owned), usize::MAX);
-
-    let mut streak = 0;
-    while played_days.contains(&streak) {
-        streak += 1;
-    }
-    stats.streak = streak;
-
-    stats
 }
 
 pub(crate) fn owned((name, count): (&str, i64)) -> (String, i64) {
@@ -166,6 +105,23 @@ pub fn period_start(period: &str, now: i64) -> Option<String> {
     chrono::DateTime::from_timestamp(now - days * DAY, 0).map(|dt| dt.to_rfc3339())
 }
 
+/// The date `days` away from an instant's, as the text a play time starts with. `None`, which is no
+/// bound at all, for a year that RFC3339 cannot write.
+///
+/// Play times are compared as text but written in the device's own offset, up to a day from UTC. A
+/// bound two days out therefore keeps every play that could belong, whatever clock it was read on.
+pub fn day_text(at: i64, days: i64) -> Option<String> {
+    let date = chrono::DateTime::from_timestamp(at.checked_add(days * DAY)?, 0)?;
+    (0..=9999)
+        .contains(&chrono::Datelike::year(&date))
+        .then(|| date.format("%Y-%m-%d").to_string())
+}
+
+mod tally;
+mod taste;
 #[cfg(test)]
 mod tests;
 pub(crate) mod wrapped;
+
+pub use tally::Tally;
+pub use taste::Taste;

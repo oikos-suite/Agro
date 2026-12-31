@@ -71,6 +71,9 @@ pub(crate) fn require_visible(
     }
 }
 
+/// How many of a listener's top artists and tracks stand for their taste.
+pub(crate) const TASTE_DEPTH: usize = 50;
+
 /// Scores the overlap between two listeners.
 ///
 /// The score is the share of the *smaller* history that both accounts have in common, by artist —
@@ -80,7 +83,7 @@ pub(crate) fn require_visible(
 ///
 /// Play counts are deliberately ignored. Whether two people share a taste is a question about
 /// which artists they both listen to, not about who listens more.
-pub(crate) fn taste_match(mine: &crate::stats::Stats, theirs: &crate::stats::Stats) -> TasteMatch {
+pub(crate) fn taste_match(mine: &crate::stats::Taste, theirs: &crate::stats::Taste) -> TasteMatch {
     let shared_artists = shared(&mine.top_artists, &theirs.top_artists);
     let shared_tracks = shared(&mine.top_tracks, &theirs.top_tracks);
 

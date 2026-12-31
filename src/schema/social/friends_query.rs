@@ -130,12 +130,9 @@ impl SocialFriendsQuery {
         let authed = caller(ctx)?;
         let subject = require_visible(ctx, &username, Surface::Stats)?;
         let db = ctx.data::<Db>()?;
-        let now = chrono::Utc::now().timestamp();
 
-        let mine =
-            crate::stats::compute(&db.scrobble_rows(authed.username(), None, None)?, 50, now);
-        let theirs =
-            crate::stats::compute(&db.scrobble_rows(&subject.username, None, None)?, 50, now);
+        let mine = db.taste_of(authed.username(), TASTE_DEPTH)?;
+        let theirs = db.taste_of(&subject.username, TASTE_DEPTH)?;
 
         Ok(taste_match(&mine, &theirs))
     }

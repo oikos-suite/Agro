@@ -293,6 +293,7 @@ mod jam_skip;
 mod kolbxyz_people;
 mod libraries;
 mod name_case;
+mod partial_reads;
 mod recaps;
 mod replay_offsets;
 mod sealed_copies;

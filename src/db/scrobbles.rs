@@ -6,6 +6,10 @@ use rusqlite::{params, Result};
 
 use super::Db;
 
+mod read;
+
+pub use read::{Play, ScrobbleRow};
+
 impl Db {
     /// Rounds a play time down to the hour it fell in.
     ///
@@ -16,7 +20,7 @@ impl Db {
     /// seconds are precision nobody reads.
     ///
     /// An unparseable timestamp is returned untouched. It is already excluded from every timeline
-    /// (`stats::compute` counts it in totals but cannot place it), and inventing an hour for it
+    /// (`stats::Tally` counts it in totals but cannot place it), and inventing an hour for it
     /// would be worse than leaving it alone.
     fn to_hour(played_at: &str) -> String {
         match chrono::DateTime::parse_from_rfc3339(played_at) {
@@ -81,49 +85,6 @@ impl Db {
         Ok(inserted)
     }
 
-    /// Raw plays for an account, newest last.
-    ///
-    /// Deliberately returns rows rather than aggregates. The desktop client already computes a
-    /// specific set of statistics from a local history file, and the numbers here have to agree
-    /// with those exactly or switching a device between local and centralised stats looks like data
-    /// loss. Sharing the *shape* of the computation is how that is guaranteed, so the aggregation
-    /// lives in one place (`stats.rs`) rather than being re-expressed in SQL.
-    pub fn scrobble_rows(
-        &self,
-        user_id: &str,
-        device_name: Option<&str>,
-        since: Option<&str>,
-    ) -> Result<Vec<ScrobbleRow>> {
-        let conn = self.read();
-        let mut stmt = conn.prepare(
-            "SELECT s.track_title, s.artist_name, s.album_name, s.genre, s.duration_secs,
-                    COALESCE(NULLIF(rn.petname, ''), s.device_name) AS device_name,
-                    s.played_at
-             FROM scrobbles s
-             LEFT JOIN registered_nodes rn
-                    ON rn.user_id = s.user_id COLLATE NOCASE
-                   AND (rn.device_id = s.device_name OR rn.petname = s.device_name)
-             WHERE s.user_id = ?1
-               AND (?2 IS NULL OR s.device_name = ?2 OR rn.petname = ?2 OR rn.device_id = ?2)
-               AND (?3 IS NULL OR s.played_at >= ?3)
-             ORDER BY s.played_at",
-        )?;
-        let mut rows = stmt.query(params![user_id, device_name, since])?;
-        let mut out = Vec::new();
-        while let Some(row) = rows.next()? {
-            out.push(ScrobbleRow {
-                track_title: row.get(0)?,
-                artist_name: row.get(1)?,
-                album_name: row.get(2)?,
-                genre: row.get(3)?,
-                duration_secs: row.get(4)?,
-                device_name: row.get(5)?,
-                played_at: row.get(6)?,
-            });
-        }
-        Ok(out)
-    }
-
     /// Purges scrobbles for an account, optionally restricted by year or before a given timestamp.
     ///
     /// Allows users to actively wipe listening history (e.g. at the conclusion of viewing a Rewind).
@@ -175,15 +136,4 @@ pub struct ScrobbleEntry {
     /// outbox, so the same play re-sent carries the same id however many times it is offered.
     /// `None` from a client that predates this, which falls back to the timestamp rule.
     pub play_uid: Option<String>,
-}
-
-/// One play, as stored.
-pub struct ScrobbleRow {
-    pub track_title: String,
-    pub artist_name: String,
-    pub album_name: Option<String>,
-    pub genre: Option<String>,
-    pub duration_secs: i64,
-    pub device_name: String,
-    pub played_at: String,
 }
