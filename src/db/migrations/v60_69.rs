@@ -41,4 +41,19 @@ pub(super) const ENTRIES: &[&str] = &[
          files       INTEGER NOT NULL,
          writable    INTEGER NOT NULL
      );",
+    // 61 — a holding belongs to an account's device. Device ids are chosen by the clients, so
+    // two accounts may have picked the same one; `registered_nodes` has always allowed for it.
+    "CREATE TABLE device_holdings_by_account (
+         user_id      TEXT NOT NULL,
+         device_id    TEXT NOT NULL,
+         content_hash TEXT NOT NULL,
+         local_ref    TEXT,
+         reported_at  TEXT NOT NULL,
+         PRIMARY KEY (user_id, device_id, content_hash)
+     );
+     INSERT INTO device_holdings_by_account (user_id, device_id, content_hash, local_ref, reported_at)
+         SELECT user_id, device_id, content_hash, local_ref, reported_at FROM device_holdings;
+     DROP TABLE device_holdings;
+     ALTER TABLE device_holdings_by_account RENAME TO device_holdings;
+     CREATE INDEX idx_holdings_user ON device_holdings(user_id, content_hash);",
 ];

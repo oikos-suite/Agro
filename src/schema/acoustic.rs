@@ -1,7 +1,7 @@
 //! GraphQL for the crowd-averaged acoustic index.
 //!
 //! Clients measure their own audio and contribute the six numbers; anyone can ask what sits near
-//! what. See [`crate::db_acoustic`] for why there is no submitter column, and why this end is
+//! what. See [`crate::db::acoustic`] for why there is no submitter column, and why this end is
 //! forbidden from knowing anything about popularity.
 
 use async_graphql::{Context, InputObject, Object, Result, SimpleObject};

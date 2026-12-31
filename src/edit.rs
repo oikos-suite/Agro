@@ -10,7 +10,7 @@
 //! [`unlock`]); the server answers, Agro keeps no password, and the grant it hands back lives in
 //! memory only.
 //!
-//! Every batch is journaled before anything is touched ([`crate::db_edits`]), applied in the order
+//! Every batch is journaled before anything is touched ([`crate::db::edits`]), applied in the order
 //! Navidrome asks for (moves, rescan, tags, rescan, see [`apply`]), and can be undone.
 
 use crate::auth::AuthedUser;

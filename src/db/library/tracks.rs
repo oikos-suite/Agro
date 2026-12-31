@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::db::Db;
+use crate::db::identity::{Account, Role};
 use crate::lock::LockExt;
 use crate::norm::recording_key;
 use rusqlite::{params, OptionalExtension, Result};
@@ -23,8 +24,22 @@ impl Db {
     ///
     /// `norm_artist`/`norm_title` are computed here, from the metadata as given, so the whole
     /// index shares one convention no matter which client or which version reported it.
-    #[allow(clippy::too_many_arguments)]
     pub fn upsert_library_track(&self, track: &LibraryTrack) -> Result<()> {
+        self.index_track(track, None)
+    }
+
+    /// The same for what an account says of a file of its own.
+    ///
+    /// The row is shared by everyone who holds the file, so a report refreshes it only while
+    /// nobody else does and the server has not filed it. The archive is the operator's: an
+    /// administrator's report always refreshes.
+    pub fn report_library_track(&self, track: &LibraryTrack, by: &Account) -> Result<()> {
+        let reporter = (by.role != Role::Admin).then_some(by.username.as_str());
+        self.index_track(track, reporter)
+    }
+
+    /// `reporter` is the account whose word this is, when it only speaks for itself.
+    fn index_track(&self, track: &LibraryTrack, reporter: Option<&str>) -> Result<()> {
         let key = recording_key(&track.artist, &track.title);
         let now = chrono::Utc::now().to_rfc3339();
         let conn = self.conn.lock_recover();
@@ -45,7 +60,12 @@ impl Db {
                  -- An existing archive location is never cleared by a later report from a device
                  -- that only holds its own copy.
                  archived_path=COALESCE(excluded.archived_path, library_tracks.archived_path),
-                 updated_at=excluded.updated_at",
+                 updated_at=excluded.updated_at
+             WHERE ?19 IS NULL
+                OR (library_tracks.archived_path IS NULL
+                    AND NOT EXISTS (SELECT 1 FROM device_holdings h
+                                    WHERE h.content_hash = library_tracks.content_hash
+                                      AND h.user_id <> ?19))",
             params![
                 track.content_hash,
                 track.title,
@@ -65,6 +85,7 @@ impl Db {
                 key.variants,
                 track.archived_path,
                 now,
+                reporter,
             ],
         )?;
         Ok(())

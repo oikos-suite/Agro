@@ -1,6 +1,6 @@
 //! Accounts, roles and bearer tokens.
 //!
-//! A second `impl Db` block, the way [`crate::db_library`] is one, so `db.rs` does not grow another
+//! A second `impl Db` block, the way [`crate::db::library`] is one, so `db.rs` does not grow another
 //! few hundred lines of unrelated SQL.
 //!
 //! The model this replaces had exactly one kind of account. Every token could do everything, the

@@ -2,7 +2,7 @@
 //!
 //! Two operations: a client adds what it played since it last synced, and asks what the fleet has
 //! been playing. Neither carries an account id past the authentication check — see
-//! [`crate::db_popularity`] for what that does and does not buy, including why this is deliberately
+//! [`crate::db::popularity`] for what that does and does not buy, including why this is deliberately
 //! not called zero-knowledge.
 
 use async_graphql::{Context, InputObject, Object, Result, SimpleObject};
