@@ -8,7 +8,7 @@ use async_graphql::{Context, Object, SimpleObject};
 use crate::auth::AuthedUser;
 use crate::db::jam::Jam;
 use crate::db::Db;
-use crate::jam_recap::JamRecap;
+use crate::jam::recap::JamRecap;
 use crate::ws::WsHub;
 
 fn caller<'a>(ctx: &'a Context<'_>) -> async_graphql::Result<&'a AuthedUser> {

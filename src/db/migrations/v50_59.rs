@@ -7,7 +7,7 @@ pub(super) const ENTRIES: &[&str] = &[
     // made against and the server can refuse one made against a version that has since moved on.
     // `edit_access` is who besides the owner may change it: 0 nobody, 1 friends, 2 anyone who can
     // open it. Defaults to 0, so every playlist that existed stays owner-only — see
-    // `playlist_access`. Each item now records who added it and when; the ones that predate this
+    // `playlists::access`. Each item now records who added it and when; the ones that predate this
     // were all added by the owner, so that is what they are given.
     //
     // `playlist_followers` is who keeps a live copy, which is who to tell when it changes.

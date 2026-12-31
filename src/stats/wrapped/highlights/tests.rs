@@ -1,5 +1,5 @@
 use super::*;
-use crate::stats_wrapped::{compute_wrapped, listener_zone};
+use crate::stats::wrapped::{compute_wrapped, listener_zone};
 
 fn row(artist: &str, title: &str, played_at: &str) -> ScrobbleRow {
     ScrobbleRow {

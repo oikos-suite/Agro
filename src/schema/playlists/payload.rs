@@ -6,8 +6,8 @@ use crate::db::library::album_key;
 use crate::db::playlist_items::{NewPlaylistItem, PlaylistItem};
 use crate::db::playlists::Playlist;
 use crate::db::Db;
-use crate::playlist_access::{EditAccess, PlaylistRole};
-use crate::playlist_visibility::PlaylistVisibility;
+use crate::playlists::access::{EditAccess, PlaylistRole};
+use crate::playlists::visibility::PlaylistVisibility;
 use crate::schema::bounded;
 
 #[derive(SimpleObject, Clone)]

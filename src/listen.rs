@@ -46,10 +46,10 @@ pub async fn listen_handler(
     // Exactly one target (§3.1): a playlist id beside a track target is refused, not picked from.
     if let Some(playlist) = params.pl.as_deref() {
         let alone = params.id.is_none() && params.v.is_none() && params.u.is_none();
-        return if alone && crate::listen_playlist::is_playlist_id(playlist) {
-            crate::listen_playlist::page(
+        return if alone && crate::listen::playlist::is_playlist_id(playlist) {
+            crate::listen::playlist::page(
                 playlist,
-                &crate::listen_playlist::preview(&state, playlist),
+                &crate::listen::playlist::preview(&state, playlist),
             )
         } else {
             refusal()
@@ -68,7 +68,7 @@ pub async fn listen_handler(
                 })
             });
             return if retired {
-                crate::listen_retired::page()
+                crate::listen::retired::page()
             } else {
                 refusal()
             };
@@ -136,8 +136,10 @@ mod preview_tests;
 mod escaping;
 mod page;
 mod params;
+pub(crate) mod playlist;
 pub(crate) mod preview;
 mod refusal;
+pub(crate) mod retired;
 mod target;
 pub(crate) use escaping::escape_html;
 use escaping::escape_script_json;

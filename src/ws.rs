@@ -71,8 +71,8 @@ const P2P_GRANT_TTL: std::time::Duration = std::time::Duration::from_secs(10 * 6
 const P2P_GRANT_MIN_REMAINING: std::time::Duration = std::time::Duration::from_secs(60);
 
 pub struct WsHub {
-    /// Per-account routing and the replay buffers. See [`crate::ws_channels`].
-    pub(crate) channels: crate::ws_channels::Channels,
+    /// Per-account routing and the replay buffers. See [`crate::ws::channels`].
+    pub(crate) channels: crate::ws::channels::Channels,
     /// Live network facts about actively connected devices, held strictly in memory.
     ///
     /// Keyed by `(user_id, device_id)`. Volatile on purpose: when a device disconnects or the
@@ -93,6 +93,7 @@ pub struct WsHub {
     pub(crate) credential_changes: tokio::sync::watch::Sender<()>,
 }
 
+pub(crate) mod channels;
 mod credential;
 mod handshake;
 mod hub;

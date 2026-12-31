@@ -50,7 +50,7 @@ pub(super) async fn a_jam_moves_on_from_a_track_with_no_duration() {
 
     // Straight away, the zero-duration track is still the room's — a lease is a backstop, not an
     // excuse to cut every unmeasured track off the moment it starts.
-    crate::jam_clock::tick(&h.db, &hub);
+    crate::jam::clock::tick(&h.db, &hub);
     let live = h.db.jam_by_id(&jam.id).unwrap().unwrap();
     assert_eq!(
         live.now_playing_id.as_deref(),
@@ -69,7 +69,7 @@ pub(super) async fn a_jam_moves_on_from_a_track_with_no_duration() {
         )
         .unwrap();
 
-    crate::jam_clock::tick(&h.db, &hub);
+    crate::jam::clock::tick(&h.db, &hub);
     let moved = h.db.jam_by_id(&jam.id).unwrap().unwrap();
     assert_eq!(
         moved.now_playing_id.as_deref(),
@@ -133,7 +133,7 @@ pub(super) async fn a_live_track_holds_a_jam_until_it_is_skipped() {
         )
         .unwrap();
 
-    crate::jam_clock::tick(&h.db, &hub);
+    crate::jam::clock::tick(&h.db, &hub);
     assert_eq!(
         h.db.jam_by_id(&jam.id)
             .unwrap()
@@ -149,7 +149,7 @@ pub(super) async fn a_live_track_holds_a_jam_until_it_is_skipped() {
     h.db.mark_jam_track_played(&jam.id, &radio).unwrap();
     h.db.clear_jam_now_playing(&jam.id).unwrap();
 
-    crate::jam_clock::tick(&h.db, &hub);
+    crate::jam::clock::tick(&h.db, &hub);
     assert_eq!(
         h.db.jam_by_id(&jam.id)
             .unwrap()

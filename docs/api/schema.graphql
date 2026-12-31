@@ -107,7 +107,7 @@ type AgroWrappedPayload {
 	firstPlay: String
 	lastPlay: String
 	"""
-	The year's very first song. See [`crate::stats_wrapped::highlights`] for this and below.
+	The year's very first song. See [`crate::stats::wrapped::highlights`] for this and below.
 	"""
 	firstTrack: ReplayPlay
 	"""
@@ -2068,7 +2068,7 @@ type Query {
 	UTC+1, -300 for UTC-5. Anything beyond ±1080 is refused, since it is almost always an
 	offset in seconds or milliseconds. It defaults to zero, which is what this query did before
 	the argument existed, so an older client keeps the answer it used to get. A recap that omits
-	it buckets by UTC hours and days — see [`crate::stats_wrapped`] for why that is wrong for
+	it buckets by UTC hours and days — see [`crate::stats::wrapped`] for why that is wrong for
 	everyone who does not live on the meridian.
 	
 	`top_n` sets the length of the top lists, ten by default and at most fifty, for the

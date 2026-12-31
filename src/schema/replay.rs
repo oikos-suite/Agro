@@ -47,9 +47,9 @@ impl ReplayQuery {
         let authed = caller(ctx)?;
         let db = ctx.data::<Db>()?;
 
-        let zone = crate::stats_wrapped::listener_zone(utc_offset_minutes.unwrap_or(0))
+        let zone = crate::stats::wrapped::listener_zone(utc_offset_minutes.unwrap_or(0))
             .map_err(async_graphql::Error::new)?;
-        let (since, until) = crate::stats_wrapped::year_bounds(year, zone)
+        let (since, until) = crate::stats::wrapped::year_bounds(year, zone)
             .ok_or_else(|| async_graphql::Error::new("That is not a year Agro can read"))?;
 
         let standing = db.standing_in(authed.username(), &since, &until)?;

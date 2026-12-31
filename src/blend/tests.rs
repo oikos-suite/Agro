@@ -1,6 +1,5 @@
 //! How a Blend chooses: shared taste first, everyone's share of the rest, and no one artist
 //! running away with it.
-#![cfg(test)]
 
 use crate::blend::{generate, MemberTaste, Recipe, TasteTrack};
 

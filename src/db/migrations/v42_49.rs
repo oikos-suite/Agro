@@ -142,6 +142,6 @@ pub(super) const ENTRIES: &[&str] = &[
     //
     // `is_public` stays the answer to "can every account open this"; this is the step between that
     // and owner-only. Defaults to 0, so every playlist that existed keeps exactly the audience it
-    // had, and a new one is closed until someone opens it — see `playlist_visibility`.
+    // had, and a new one is closed until someone opens it — see `playlists::visibility`.
     "ALTER TABLE playlists ADD COLUMN friends_only INTEGER NOT NULL DEFAULT 0;",
 ];

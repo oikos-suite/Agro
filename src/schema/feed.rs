@@ -104,9 +104,9 @@ impl FeedQuery {
         // far edge is now — which is why `until` is an `Option` rather than a very large date.
         let (period, since, until) = match year {
             Some(year) => {
-                let zone = crate::stats_wrapped::listener_zone(utc_offset_minutes.unwrap_or(0))
+                let zone = crate::stats::wrapped::listener_zone(utc_offset_minutes.unwrap_or(0))
                     .map_err(async_graphql::Error::new)?;
-                let (start, end) = crate::stats_wrapped::year_bounds(year, zone)
+                let (start, end) = crate::stats::wrapped::year_bounds(year, zone)
                     .ok_or_else(|| async_graphql::Error::new("That is not a year Agro can read"))?;
                 (
                     year.to_string(),

@@ -7,7 +7,7 @@
 
 use async_graphql::{Context, Object};
 
-use crate::blend_recipe::{BlendRefresh, BlendWindow};
+use crate::blend::recipe::{BlendRefresh, BlendWindow};
 use crate::db::Db;
 use crate::features::Feature;
 use crate::schema::{caller, forbidden};

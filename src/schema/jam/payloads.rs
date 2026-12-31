@@ -118,7 +118,7 @@ pub(super) fn peer_route(
     let Some(address) = ws_hub.get_lan_address(holder, device) else {
         return (None, None);
     };
-    let viewer_keys = crate::schema::social::published_keys(db, viewer);
+    let viewer_keys = db.published_keys(viewer);
     match ws_hub.grant_p2p_token(holder, device, viewer, &viewer_keys) {
         Some(token) => (Some(address), Some(token)),
         None => (None, None),

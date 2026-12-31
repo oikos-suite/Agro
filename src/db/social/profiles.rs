@@ -118,6 +118,18 @@ impl Db {
         Ok(keys)
     }
 
+    /// The identity keys an account has published, for binding into a P2P grant.
+    ///
+    /// Answers an empty list when the lookup fails rather than propagating. A grant that cannot
+    /// name the listener's keys is the pre-registry behaviour — the host falls back to the request
+    /// header — and losing the ability to listen along because a key lookup errored would be the
+    /// worse failure.
+    pub(crate) fn published_keys(&self, username: &str) -> Vec<String> {
+        self.device_keys_for(username)
+            .map(|keys| keys.into_iter().map(|k| k.public_key).collect())
+            .unwrap_or_default()
+    }
+
     /// Removes one device's key, so a phone that is signed out stops being sealed to.
     ///
     /// Anything already sealed to it goes with it. A ciphertext addressed to a key that has been

@@ -1,6 +1,6 @@
 //! Who besides its owner may change a playlist, and how much.
 //!
-//! Opening and editing are separate questions: `playlist_visibility` answers the first, this the
+//! Opening and editing are separate questions: `playlists::visibility` answers the first, this the
 //! second, and the answer here never exceeds the answer there. An owner chooses an [`EditAccess`];
 //! what any one account may then do is its [`PlaylistRole`]:
 //!
@@ -18,7 +18,7 @@ use rusqlite::Result;
 use crate::db::playlists::Playlist;
 use crate::db::social::FriendState;
 use crate::db::Db;
-use crate::playlist_visibility::PlaylistVisibility;
+use crate::playlists::visibility::PlaylistVisibility;
 
 #[derive(Enum, Copy, Clone, Debug, PartialEq, Eq)]
 pub enum EditAccess {

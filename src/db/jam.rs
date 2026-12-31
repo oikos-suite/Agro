@@ -72,7 +72,7 @@ pub struct JamNowPlaying {
     pub content_hash: Option<String>,
     pub artwork_url: Option<String>,
     pub duration_ms: i64,
-    /// A stream with no end. It plays until the room skips it — see `jam_clock`.
+    /// A stream with no end. It plays until the room skips it — see `jam::clock`.
     pub is_live: bool,
     pub started_at: String,
     /// How far in the room is, derived from `started_at` rather than reported by anyone.

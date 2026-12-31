@@ -1,4 +1,4 @@
-//! Public, unauthenticated mirror of `popularTracks` — see [`crate::schema_popularity`].
+//! Public, unauthenticated mirror of `popularTracks` — see [`crate::schema::popularity`].
 //!
 //! The GraphQL query sits behind a bearer token only because `/graphql` itself does (opening it
 //! to the world would expose the whole schema, parser and executor — see `crate::login`'s module

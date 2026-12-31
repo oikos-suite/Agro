@@ -10,6 +10,10 @@
 //! so everyone gets the same share. `mix` sets the split, and either pool tops up the other when it
 //! runs dry, so a blend of two people with nothing in common is still full.
 
+pub(crate) mod recipe;
+#[cfg(test)]
+mod tests;
+
 use std::collections::{HashMap, HashSet};
 
 use crate::norm::{normalize_artist, recording_key};

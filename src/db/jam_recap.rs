@@ -9,7 +9,7 @@ use rusqlite::{params, Result};
 
 use crate::db::jam::Jam;
 use crate::db::Db;
-use crate::jam_recap::{JamRecap, RecapTrack};
+use crate::jam::recap::{JamRecap, RecapTrack};
 
 /// One stored recap, as its owner reads it back.
 #[derive(Clone, Debug)]

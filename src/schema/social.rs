@@ -146,8 +146,6 @@ use presence::live_now_playing;
 
 use presence::now_playing_for_viewer;
 
-pub(crate) use presence::published_keys;
-
 pub(crate) use profile_query::card;
 pub use profile_query::SocialProfileQuery;
 

@@ -23,7 +23,7 @@ pub struct ListenParams {
     pub(super) v: Option<String>,
     /// Any other track link, percent-encoded. Checked against the allowlist before it is used.
     pub(super) u: Option<String>,
-    /// A playlist published to this server, by id. See `listen_playlist`.
+    /// A playlist published to this server, by id. See `listen::playlist`.
     pub(super) pl: Option<String>,
     /// Playback rate the sharer was listening at, so the link plays what they meant.
     pub(super) s: Option<f32>,

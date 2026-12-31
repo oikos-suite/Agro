@@ -16,7 +16,7 @@ use rusqlite::{params, OptionalExtension};
 use crate::db::playlist_items::{insert_item, item_ids, renumber, NewPlaylistItem};
 use crate::db::playlists::bump_revision;
 use crate::db::Db;
-use crate::playlist_access::{EditAccess, PlaylistRole};
+use crate::playlists::access::{EditAccess, PlaylistRole};
 
 /// The most operations one request may carry. A whole playlist's worth of adds fits; anything
 /// larger is either a bug or an attempt to hold the database lock.

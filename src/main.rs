@@ -2,72 +2,79 @@
 // merge over twenty each. The default limit of 128 is not deep enough to lay those futures out.
 #![recursion_limit = "256"]
 
+// What the server speaks: GraphQL, REST and the WebSocket.
 mod app_schema;
-mod audit;
-mod auth;
-mod blend;
-mod blend_boundary_tests;
-mod blend_contract_tests;
-mod blend_recipe;
-mod blend_tests;
-mod catalog_boundary_tests;
-mod command;
-mod cover_lookup;
-mod credentials;
-mod db;
-mod edit;
-mod embedded_dashboard;
-mod feature_toggle_tests;
-mod features;
 mod graphql_http;
-mod guest_boundary_tests;
-mod importer;
-mod jam_clock;
-mod jam_recap;
-mod jam_recap_forget;
-mod kolbxyz;
-mod library;
-mod listen;
-mod listen_playlist;
-mod listen_retired;
-mod lock;
-mod login;
-mod norm;
-mod offers;
-mod oidc;
 mod openapi;
-mod passphrase;
-mod pending;
-mod playlist_access;
-mod playlist_boundary_tests;
-mod playlist_edit_tests;
-mod playlist_visibility;
-mod plugins;
-mod popular;
-#[cfg(test)]
-mod property_tests;
-mod proxy;
-mod rate_limit;
-mod relay;
 mod routes;
 mod schema;
+mod ws;
+
+// What it stores: the database, the music, and its own copies of the database.
+mod db;
+mod library;
+mod snapshots;
+mod storage;
+
+// Who is asking, and what that lets them do.
+mod auth;
+mod credentials;
+mod kolbxyz;
+mod login;
+mod oidc;
+mod passphrase;
+mod pending;
+mod rate_limit;
 mod sealing;
 mod secret_key_file;
 mod security_headers;
 mod setup_status;
-mod share;
-mod snapshots;
-mod social_boundary_tests;
-mod stats;
-mod stats_wrapped;
-mod storage;
-mod sweeper;
 mod totp;
 mod trust;
-mod vault_contract_tests;
+
+// Music: recognising it, editing it, and moving it between devices.
+mod cover_lookup;
+mod edit;
+mod importer;
+mod norm;
+mod offers;
+mod relay;
+
+// Listening, alone and with others.
+mod blend;
+mod jam;
+mod listen;
+mod playlists;
+mod popular;
+mod share;
+mod stats;
+
+// A phone's sealed copies, which this server keeps and cannot read.
 mod vault_http;
-mod ws;
-mod ws_channels;
+
+// Running the server.
+mod audit;
+mod command;
+mod embedded_dashboard;
+mod features;
+mod lock;
+mod plugins;
+mod proxy;
+mod sweeper;
+
+// What the server promises, checked through the API it serves.
+mod blend_boundary_tests;
+mod blend_contract_tests;
+mod catalog_boundary_tests;
+mod feature_toggle_tests;
+mod guest_boundary_tests;
+mod layer_tests;
+mod playlist_boundary_tests;
+mod playlist_edit_tests;
+#[cfg(test)]
+mod property_tests;
+mod social_boundary_tests;
+mod vault_contract_tests;
 
 use async_graphql::Schema;
 use async_graphql_axum::{GraphQLRequest, GraphQLResponse};

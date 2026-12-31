@@ -5,7 +5,7 @@ use async_graphql::{Context, Object};
 
 use crate::db::Db;
 use crate::importer;
-use crate::playlist_visibility::PlaylistVisibility;
+use crate::playlists::visibility::PlaylistVisibility;
 use crate::schema::{bounded, caller, forbidden};
 
 use super::generated::refuse_generated;

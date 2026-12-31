@@ -41,7 +41,7 @@ pub(super) async fn a_majority_skips_the_playing_track() {
         None,
     )
     .unwrap();
-    crate::jam_clock::tick(&h.db, &hub);
+    crate::jam::clock::tick(&h.db, &hub);
     assert_eq!(
         h.db.jam_by_id(&jam.id)
             .unwrap()
@@ -76,7 +76,7 @@ pub(super) async fn a_majority_skips_the_playing_track() {
     assert_allowed(&skipped, "voting to skip");
 
     // The clock takes the next one, and the skipped track does not come back.
-    crate::jam_clock::tick(&h.db, &hub);
+    crate::jam::clock::tick(&h.db, &hub);
     let live = h.db.jam_by_id(&jam.id).unwrap().unwrap();
     let now = h.db.jam_now_playing(&live).unwrap().unwrap();
     assert_eq!(now.title, "Next", "the room stayed on the skipped track");

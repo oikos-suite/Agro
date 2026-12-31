@@ -4,7 +4,7 @@
 //! `norm_title`, `duration_ms`) rather than a hardcoded backend reference. Clients resolve each
 //! track against their own local storage, Navidrome instance, or streaming fallbacks.
 //!
-//! Who can open one is `playlist_visibility`; who can change it is `playlist_access`. Its items
+//! Who can open one is `playlists::visibility`; who can change it is `playlists::access`. Its items
 //! are `db::playlist_items`, edits to them `db::playlist_edits`, and who keeps a live copy
 //! `db::playlist_followers`.
 
@@ -12,8 +12,8 @@ use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
 
 use crate::db::Db;
-use crate::playlist_access::EditAccess;
-use crate::playlist_visibility::PlaylistVisibility;
+use crate::playlists::access::EditAccess;
+use crate::playlists::visibility::PlaylistVisibility;
 
 #[derive(Clone, Debug)]
 pub struct Playlist {

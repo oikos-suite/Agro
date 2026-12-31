@@ -9,7 +9,7 @@ use crate::db::identity::{AccountState, Role};
 use crate::db::jam::JamMode;
 use crate::db::playlist_items::NewPlaylistItem;
 use crate::db::*;
-use crate::playlist_visibility::PlaylistVisibility;
+use crate::playlists::visibility::PlaylistVisibility;
 use rusqlite::params;
 
 const GONE: &str = "zoltan";
@@ -173,11 +173,11 @@ fn a_deleted_account_leaves_no_trace_and_others_keep_what_is_theirs() {
         play_uid: None,
     };
     db.record_scrobbles(GONE, "phone", None, &[play]).unwrap();
-    let recipe = crate::blend_recipe::BlendSettings {
+    let recipe = crate::blend::recipe::BlendSettings {
         size: 25,
         mix: 50,
-        window: crate::blend_recipe::BlendWindow::AllTime,
-        refresh: crate::blend_recipe::BlendRefresh::Weekly,
+        window: crate::blend::recipe::BlendWindow::AllTime,
+        refresh: crate::blend::recipe::BlendRefresh::Weekly,
     };
     let made = db
         .create_blend(GONE, "Their blend", &["alpha".to_string()], recipe)
@@ -255,11 +255,11 @@ fn a_blend_they_were_in_is_rewritten_without_them() {
         };
         db.record_scrobbles(who, "phone", None, &[play]).unwrap();
     }
-    let recipe = crate::blend_recipe::BlendSettings {
+    let recipe = crate::blend::recipe::BlendSettings {
         size: 25,
         mix: 50,
-        window: crate::blend_recipe::BlendWindow::AllTime,
-        refresh: crate::blend_recipe::BlendRefresh::Frozen,
+        window: crate::blend::recipe::BlendWindow::AllTime,
+        refresh: crate::blend::recipe::BlendRefresh::Frozen,
     };
     let blend = db
         .create_blend("alpha", "Ours", &[GONE.to_string()], recipe)

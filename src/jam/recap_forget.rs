@@ -4,7 +4,7 @@
 //! account — but their name does not. Deleting an account removes every mention of it, and a recap
 //! names people twice over: in who was there, and in who queued each track.
 
-use crate::jam_recap::{top_contributor, JamRecap, RecapTrack};
+use crate::jam::recap::{top_contributor, JamRecap, RecapTrack};
 
 impl JamRecap {
     /// Strikes `username` from this recap. Returns whether anything changed.
@@ -44,7 +44,7 @@ fn unname(track: &mut RecapTrack, name: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use crate::jam_recap::{JamRecap, RecapTrack};
+    use crate::jam::recap::{JamRecap, RecapTrack};
 
     fn track(title: &str, by: &str, approvals: i64) -> RecapTrack {
         RecapTrack {

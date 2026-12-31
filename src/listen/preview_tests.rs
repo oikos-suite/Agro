@@ -1,7 +1,7 @@
 use super::preview::youtube_video_id;
 use super::*;
 use crate::db::playlist_items::NewPlaylistItem;
-use crate::playlist_visibility::PlaylistVisibility;
+use crate::playlists::visibility::PlaylistVisibility;
 
 fn params(id: Option<&str>, pl: Option<&str>) -> ListenParams {
     ListenParams {

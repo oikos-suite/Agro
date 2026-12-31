@@ -67,23 +67,6 @@ pub(super) fn now_playing_of(
     }))
 }
 
-/// The same, answered for a specific viewer on a specific device.
-///
-/// The direct-transfer fields are pairwise — they depend on where *both* devices are — so they can
-/// only be filled in once the asker is known. Everything else is identical, and a viewer who
-/// cannot be told about this host never reaches here: the caller has already applied the
-/// friendship and visibility gates.
-/// The identity keys an account has published, for binding into a P2P grant.
-///
-/// Answers an empty list when the lookup fails rather than propagating. A grant that cannot name
-/// the listener's keys is the pre-registry behaviour — the host falls back to the request header —
-/// and losing the ability to listen along because a key lookup errored would be the worse failure.
-pub(crate) fn published_keys(db: &Db, username: &str) -> Vec<String> {
-    db.device_keys_for(username)
-        .map(|keys| keys.into_iter().map(|k| k.public_key).collect())
-        .unwrap_or_default()
-}
-
 /// Hands `now` the sealed copy this viewer's device can open, if there is one.
 ///
 /// Looked up by the exact `(host device, viewer, viewer device)` the row was sealed for, so there
@@ -109,6 +92,12 @@ pub(super) fn attach_sealed_presence(
         .unwrap_or(None);
 }
 
+/// [`now_playing_of`], answered for a specific viewer on a specific device.
+///
+/// The direct-transfer fields are pairwise — they depend on where *both* devices are — so they can
+/// only be filled in once the asker is known. Everything else is identical, and a viewer who
+/// cannot be told about this host never reaches here: the caller has already applied the
+/// friendship and visibility gates.
 pub(super) fn now_playing_for_viewer(
     db: &Db,
     ws_hub: &crate::ws::WsHub,
@@ -122,7 +111,7 @@ pub(super) fn now_playing_for_viewer(
     attach_sealed_presence(db, &mut now, host, viewer, viewer_device);
     if ws_hub.shares_network_with_user(host, &now.device_id, viewer) {
         if let Some(lan) = ws_hub.get_lan_address(host, &now.device_id) {
-            let viewer_keys = published_keys(db, viewer);
+            let viewer_keys = db.published_keys(viewer);
             now.peer_lan_token = ws_hub.grant_p2p_token(host, &now.device_id, viewer, &viewer_keys);
             // The address is only worth handing over alongside a token to use it with.
             if now.peer_lan_token.is_some() {
@@ -215,7 +204,7 @@ pub fn fan_out_presence(db: &Db, ws_hub: &crate::ws::WsHub, user: &str) {
             let mut peer_lan_token = None;
             if ws_hub.shares_network_with_user(user, &now.device_id, &listener) {
                 if let Some(lan) = ws_hub.get_lan_address(user, &now.device_id) {
-                    let listener_keys = published_keys(db, &listener);
+                    let listener_keys = db.published_keys(&listener);
                     peer_lan_token =
                         ws_hub.grant_p2p_token(user, &now.device_id, &listener, &listener_keys);
                     if peer_lan_token.is_some() {

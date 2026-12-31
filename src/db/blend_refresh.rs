@@ -6,8 +6,8 @@
 use crate::lock::LockExt;
 use rusqlite::{params, Result};
 
+use crate::blend::recipe::{DAY, TASTE_DEPTH};
 use crate::blend::{generate, MemberTaste, Recipe, TasteTrack};
-use crate::blend_recipe::{DAY, TASTE_DEPTH};
 use crate::db::playlist_items::{insert_item, NewPlaylistItem};
 use crate::db::playlists::bump_revision;
 use crate::db::Db;

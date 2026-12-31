@@ -215,7 +215,7 @@ pub(super) async fn the_server_advances_the_room_on_its_own() {
         .unwrap();
 
     // Nobody has asked for anything: the clock starts the room.
-    crate::jam_clock::tick(&h.db, &hub);
+    crate::jam::clock::tick(&h.db, &hub);
     let live = h.db.jam_by_id(&jam.id).unwrap().unwrap();
     let now =
         h.db.jam_now_playing(&live)
@@ -224,13 +224,13 @@ pub(super) async fn the_server_advances_the_room_on_its_own() {
     assert_eq!(now.track_id, first);
 
     // Still inside its duration, so the room stays put.
-    crate::jam_clock::tick(&h.db, &hub);
+    crate::jam::clock::tick(&h.db, &hub);
     let live = h.db.jam_by_id(&jam.id).unwrap().unwrap();
     assert_eq!(live.now_playing_id.as_deref(), Some(first.as_str()));
 
     // Past it, and the room moves on without any client saying so.
     tokio::time::sleep(std::time::Duration::from_millis(60)).await;
-    crate::jam_clock::tick(&h.db, &hub);
+    crate::jam::clock::tick(&h.db, &hub);
     let live = h.db.jam_by_id(&jam.id).unwrap().unwrap();
     assert_eq!(live.now_playing_id.as_deref(), Some(second.as_str()));
 
@@ -265,7 +265,7 @@ pub(super) async fn now_playing_reports_the_rooms_position() {
     )
     .unwrap();
 
-    crate::jam_clock::tick(&h.db, &hub);
+    crate::jam::clock::tick(&h.db, &hub);
     tokio::time::sleep(std::time::Duration::from_millis(50)).await;
 
     let live = h.db.jam_by_id(&jam.id).unwrap().unwrap();

@@ -5,7 +5,7 @@ use async_graphql::{Context, ErrorExtensions, InputObject, Object, OneofObject};
 
 use crate::db::playlist_edits::{EditError, PlaylistEdit};
 use crate::db::Db;
-use crate::playlist_access::EditAccess;
+use crate::playlists::access::EditAccess;
 use crate::schema::{bounded, caller, forbidden};
 
 use super::generated::refuse_generated;

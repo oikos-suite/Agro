@@ -19,10 +19,10 @@ pub fn spawn(state: &AppState) {
         let hub = ws_hub.clone();
         tokio::spawn(async move {
             let mut ticker =
-                tokio::time::interval(std::time::Duration::from_secs(jam_clock::TICK_SECS));
+                tokio::time::interval(std::time::Duration::from_secs(crate::jam::clock::TICK_SECS));
             loop {
                 ticker.tick().await;
-                jam_clock::tick(&db, &hub);
+                crate::jam::clock::tick(&db, &hub);
             }
         });
     }
@@ -33,7 +33,7 @@ pub fn spawn(state: &AppState) {
     {
         let hub = ws_hub.clone();
         tokio::spawn(async move {
-            let mut ticker = tokio::time::interval(ws_channels::REPLAY_TTL);
+            let mut ticker = tokio::time::interval(crate::ws::channels::REPLAY_TTL);
             loop {
                 ticker.tick().await;
                 hub.channels.sweep();

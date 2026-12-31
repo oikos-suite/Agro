@@ -206,7 +206,7 @@ Copies you take yourself, `deploy.sh`'s included, are yours to delete.
 | Variable | Default | Why you care |
 |---|---|---|
 | `AGRO_SECRET_KEY` | unset | Required for TOTP. Without it, enrolment refuses rather than storing secrets in the clear. |
-| `AGRO_REQUIRE_TOTP_ADMIN` | **on** | Administrators must enrol a second factor before using the API. Set to `0` only to recover from a lockout. |
+| `AGRO_REQUIRE_TOTP_ADMIN` | off | `1` makes administrators enrol a second factor before using the API. Recommended; set it back to `0` to recover from a lockout. |
 | `AGRO_ALLOWED_ORIGIN` | unset (no CORS) | A wildcard here would let any page make authenticated requests from a visitor's browser. |
 | `AGRO_TRUSTED_PROXY` | private ranges | Who may set `X-Forwarded-For`. Wrong value = rate-limit evasion. |
 | `AGRO_SIGNUP` | `approval` | `invite` or `closed` on a public bind. Also governs SSO account creation. |

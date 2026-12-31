@@ -8,7 +8,7 @@
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
 
-use crate::blend_recipe::{Blend, BlendMember, BlendRefresh, BlendSettings, BlendWindow};
+use crate::blend::recipe::{Blend, BlendMember, BlendRefresh, BlendSettings, BlendWindow};
 use crate::db::playlists::{bump_revision, Playlist};
 use crate::db::Db;
 

@@ -155,7 +155,7 @@ impl JamQueueMutation {
     }
 
     // `advanceJam` used to live here. It is gone: the server advances the room on its own clock
-    // (see `jam_clock.rs`), which is the only way every device can be hearing the same thing at the
+    // (see `jam/clock.rs`), which is the only way every device can be hearing the same thing at the
     // same moment. Letting clients advance made whoever finished first decide for everybody, and a
     // client comparing the wrong two ids once drained an entire queue in a single pass.
 }

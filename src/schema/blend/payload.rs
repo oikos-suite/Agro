@@ -2,7 +2,7 @@
 
 use async_graphql::SimpleObject;
 
-use crate::blend_recipe::{Blend, BlendRefresh, BlendSettings, BlendWindow};
+use crate::blend::recipe::{Blend, BlendRefresh, BlendSettings, BlendWindow};
 use crate::db::playlists::Playlist;
 use crate::db::Db;
 use crate::schema::{bounded, forbidden};
