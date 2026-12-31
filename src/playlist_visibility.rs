@@ -10,8 +10,8 @@
 use async_graphql::Enum;
 use rusqlite::Result;
 
+use crate::db::playlists::Playlist;
 use crate::db::Db;
-use crate::db_playlists::Playlist;
 
 /// Private is the owner alone. Friends adds the owner's accepted friends. Public is every
 /// signed-in account on this server.

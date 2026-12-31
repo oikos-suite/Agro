@@ -12,8 +12,8 @@ use rusqlite::Connection;
 
 use super::shelf::{self, Kind, Snapshot};
 use super::Config;
+use crate::db::identity::{AccountState, Role};
 use crate::db::{old_database, schema_version, Db};
-use crate::db_identity::{AccountState, Role};
 
 /// The schema from before passphrases were hashed, which the most migrations have to run on.
 const OLD: i64 = 8;

@@ -11,16 +11,16 @@ fn db() -> Db {
 #[test]
 fn a_drop_keeps_every_sealed_copy_including_the_senders() {
     let db = db();
-    let new_drop = crate::db_drops::NewDrop {
+    let new_drop = crate::db::drops::NewDrop {
         track_title: "Secret Track".to_string(),
         artist_name: "Secret Artist".to_string(),
         note_ciphertext: Some("sealed-to-recipient".to_string()),
         note_ciphertexts: vec![
-            crate::db_drops::DeviceCiphertext {
+            crate::db::drops::DeviceCiphertext {
                 device_id: "beta-phone".to_string(),
                 ciphertext: "sealed-to-recipient".to_string(),
             },
-            crate::db_drops::DeviceCiphertext {
+            crate::db::drops::DeviceCiphertext {
                 device_id: "alpha-phone".to_string(),
                 ciphertext: "sealed-to-sender".to_string(),
             },
@@ -56,11 +56,11 @@ fn a_drop_keeps_every_sealed_copy_including_the_senders() {
 #[test]
 fn a_conversation_carries_sealed_copies_in_both_directions() {
     let db = db();
-    let sealed = |device: &str, text: &str| crate::db_drops::DeviceCiphertext {
+    let sealed = |device: &str, text: &str| crate::db::drops::DeviceCiphertext {
         device_id: device.to_string(),
         ciphertext: text.to_string(),
     };
-    let outgoing = crate::db_drops::NewDrop {
+    let outgoing = crate::db::drops::NewDrop {
         track_title: "Mine".to_string(),
         artist_name: "A".to_string(),
         note_ciphertexts: vec![
@@ -70,7 +70,7 @@ fn a_conversation_carries_sealed_copies_in_both_directions() {
         is_encrypted: true,
         ..Default::default()
     };
-    let incoming = crate::db_drops::NewDrop {
+    let incoming = crate::db::drops::NewDrop {
         track_title: "Theirs".to_string(),
         artist_name: "B".to_string(),
         note_ciphertexts: vec![
@@ -99,7 +99,7 @@ fn a_conversation_carries_sealed_copies_in_both_directions() {
 #[test]
 fn e2ee_encrypted_drop_stores_and_reads_ciphertext() {
     let db = db();
-    let new_drop = crate::db_drops::NewDrop {
+    let new_drop = crate::db::drops::NewDrop {
         track_title: "Secret Track".to_string(),
         artist_name: "Secret Artist".to_string(),
         note: None,

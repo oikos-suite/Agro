@@ -122,7 +122,7 @@ impl HoldingsMutation {
             {
                 continue;
             }
-            let track = crate::db_library::LibraryTrack {
+            let track = crate::db::library::LibraryTrack {
                 content_hash: input.content_hash.clone(),
                 title: input.title,
                 artist: input.artist,

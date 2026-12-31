@@ -1,8 +1,8 @@
 //! Importing an Apple Music playlist.
 
 use super::*;
+use crate::db::playlist_items::NewPlaylistItem;
 use crate::db::Db;
-use crate::db_playlist_items::NewPlaylistItem;
 use regex::Regex;
 use std::sync::LazyLock;
 

@@ -1,7 +1,7 @@
 //! Choosing a Blend's tracks from its members' listening.
 //!
 //! Pure: [`generate`] takes each member's most-played tracks and a recipe and returns the picks.
-//! Reading the history and writing the playlist are `db_blend`'s, so the rules here are tested
+//! Reading the history and writing the playlist are `db::blend`'s, so the rules here are tested
 //! without a database.
 //!
 //! Two pools. **Common ground** is what members share: a track two or more of them play, ranked

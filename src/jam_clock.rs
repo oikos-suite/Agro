@@ -17,8 +17,8 @@
 
 use std::sync::Arc;
 
+use crate::db::jam::{Jam, JamTrackState};
 use crate::db::Db;
-use crate::db_jam::{Jam, JamTrackState};
 use crate::ws::WsHub;
 
 /// How often the clock looks. Two seconds is far below anything a listener notices at a track
@@ -123,7 +123,7 @@ fn advance(db: &Db, hub: &Arc<WsHub>, jam: &Jam) -> rusqlite::Result<()> {
                 let (peer_lan_address, peer_lan_token) = match holder_device.as_deref() {
                     Some(device) if !holder.eq_ignore_ascii_case(member) => {
                         if hub.shares_network_with_user(&holder, device, member) {
-                            let member_keys = crate::schema_social::published_keys(db, member);
+                            let member_keys = crate::schema::social::published_keys(db, member);
                             match (
                                 hub.get_lan_address(&holder, device),
                                 hub.grant_p2p_token(&holder, device, member, &member_keys),

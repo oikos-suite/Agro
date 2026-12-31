@@ -2,9 +2,9 @@
 
 use super::*;
 
+use crate::db::identity::{AccountState, Role};
+use crate::db::jam::JamMode;
 use crate::db::{Db, NodeName};
-use crate::db_identity::{AccountState, Role};
-use crate::db_jam::JamMode;
 use axum::body::Body;
 use axum::extract::Path;
 use axum::response::Response;
@@ -192,7 +192,7 @@ async fn a_new_account_runs_out_sooner() {
     let state = friends();
     state
         .db
-        .set_account_trust("guest", crate::db_identity::Trust::New)
+        .set_account_trust("guest", crate::db::identity::Trust::New)
         .unwrap();
     let quarter = (LIMIT / 4) as usize;
     let spends = |bytes| {
@@ -203,7 +203,7 @@ async fn a_new_account_runs_out_sooner() {
     assert!(!spends(1024));
     state
         .db
-        .set_account_trust("guest", crate::db_identity::Trust::Trusted)
+        .set_account_trust("guest", crate::db::identity::Trust::Trusted)
         .unwrap();
     assert!(spends(quarter));
 }

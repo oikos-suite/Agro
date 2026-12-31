@@ -14,7 +14,7 @@
 use super::escape_html;
 use super::target::{is_video_id, url_host};
 use super::ListenParams;
-use crate::db_short_link_preview::LinkPreview;
+use crate::db::short_link_preview::LinkPreview;
 use crate::AppState;
 
 /// What the page and its preview show. Plain text: every accessor's caller escapes it.

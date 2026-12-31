@@ -1,7 +1,7 @@
 //! Identity boundary tests.
 
 use super::*;
-use crate::db_identity::{AccountState, Role};
+use crate::db::identity::{AccountState, Role};
 
 #[tokio::test]
 pub(super) async fn a_guest_cannot_enumerate_the_other_accounts() {
@@ -67,7 +67,7 @@ pub(super) async fn a_guest_cannot_suspend_or_requota_anyone() {
     assert_forbidden(&quota, "setAccountQuota");
     assert_eq!(
         h.db.account("mallory").unwrap().unwrap().effective_quota(),
-        Some(crate::db_identity::DEFAULT_GUEST_QUOTA),
+        Some(crate::db::identity::DEFAULT_GUEST_QUOTA),
         "a guest raised its own quota"
     );
 }

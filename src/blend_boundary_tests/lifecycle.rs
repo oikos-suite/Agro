@@ -119,12 +119,12 @@ pub(super) fn a_blend_written_before_everyone_answered_is_emptied_until_they_hav
     // What a server before this rule left behind: alpha's half, stamped as written this week.
     {
         let conn = h.db.conn.lock().unwrap();
-        crate::db_playlist_items::insert_item(
+        crate::db::playlist_items::insert_item(
             &conn,
             &blend.id,
             0,
             "alpha",
-            &crate::db_playlist_items::NewPlaylistItem {
+            &crate::db::playlist_items::NewPlaylistItem {
                 title: "alpha song 0".into(),
                 artist: "alpha artist 0".into(),
                 album: None,

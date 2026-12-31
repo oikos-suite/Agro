@@ -1,7 +1,7 @@
 //! A jam leaves a recap behind for the people who were in it, and for nobody else.
 
+use crate::db::jam::{Jam, JamMode};
 use crate::db::*;
-use crate::db_jam::{Jam, JamMode};
 use rusqlite::params;
 
 fn db() -> Db {

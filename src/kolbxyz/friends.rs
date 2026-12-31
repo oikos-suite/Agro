@@ -1,7 +1,7 @@
 //! Friends, for people who have a kolbxyz account: they are that account's, and the same everywhere.
 //!
 //! What somebody does here about somebody else is done over there first, and what the account makes
-//! of it is then copied here ([`crate::db_kolbxyz::Friends`]). When it does not answer, nothing has
+//! of it is then copied here ([`crate::db::kolbxyz::Friends`]). When it does not answer, nothing has
 //! been done and the person is told so. What happens over there arrives as every change does, through
 //! [`super::watch`].
 //!
@@ -10,8 +10,8 @@
 
 use super::account::No;
 use super::*;
-use crate::db_kolbxyz::{FriendNews, HandOver};
-use crate::db_social::FriendState;
+use crate::db::kolbxyz::{FriendNews, HandOver};
+use crate::db::social::FriendState;
 use crate::ws::WsHub;
 use async_graphql::Context;
 

@@ -1,5 +1,5 @@
 //! A blend's recipe: how far back it reads, how often it is rewritten, and how big and how mixed
-//! it is. Plain values, so `db_blend` and the API share one definition of each.
+//! it is. Plain values, so `db::blend` and the API share one definition of each.
 
 /// How far back a member's listening is read.
 #[derive(async_graphql::Enum, Copy, Clone, Debug, PartialEq, Eq)]

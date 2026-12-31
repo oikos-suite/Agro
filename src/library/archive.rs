@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 /// file is the thing Navidrome will scan, so the shelf position should agree with it.
 pub(super) async fn archive(
     state: &AppState,
-    session: &crate::db_library::UploadSession,
+    session: &crate::db::library::UploadSession,
     part_path: &PathBuf,
 ) -> Response {
     let content_hash = session.content_hash.as_str();

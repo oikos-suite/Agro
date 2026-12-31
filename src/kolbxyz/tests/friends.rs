@@ -45,7 +45,7 @@ impl Server {
 
     /// Their lists here, as the stand-in writes its own: `friends / asked / asking`.
     fn friends_of(&self, who: &str) -> String {
-        let names = |edges: Vec<crate::db_social::FriendEdge>| {
+        let names = |edges: Vec<crate::db::social::FriendEdge>| {
             let names: Vec<String> = edges.into_iter().map(|e| e.profile.username).collect();
             names.join(",")
         };

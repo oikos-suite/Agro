@@ -1,7 +1,7 @@
 //! Passphrase sign-in.
 
 use super::*;
-use crate::db_identity::Account;
+use crate::db::identity::Account;
 use crate::AppState;
 use axum::{
     extract::{ConnectInfo, State},

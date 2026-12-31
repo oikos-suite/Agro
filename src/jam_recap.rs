@@ -1,6 +1,6 @@
 //! What a jam was, worked out from what it played.
 //!
-//! Pure: [`JamRecap::build`] takes the rows `db_jam_recap` read and decides nothing about storage
+//! Pure: [`JamRecap::build`] takes the rows `db::jam_recap` read and decides nothing about storage
 //! or delivery, so the rules — who counts as having been there, which track the room loved, which
 //! it could not get rid of fast enough — are tested here without a database.
 //!

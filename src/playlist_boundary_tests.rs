@@ -7,8 +7,8 @@
 #![cfg(test)]
 
 use crate::auth::{AuthedUser, SetupToken};
+use crate::db::identity::{Account, AccountState, Role};
 use crate::db::Db;
-use crate::db_identity::{Account, AccountState, Role};
 use crate::playlist_visibility::PlaylistVisibility;
 use crate::schema::{AgroSchema, Mutation, Query};
 use crate::storage::Storage;

@@ -1,7 +1,7 @@
 //! Readers on a file-backed database see what the writer committed.
 
+use crate::db::identity::{AccountState, Role};
 use crate::db::*;
-use crate::db_identity::{AccountState, Role};
 
 fn file_db(name: &str) -> (Db, std::path::PathBuf) {
     let dir = std::env::temp_dir().join(format!("agro-{name}-{}", std::process::id()));

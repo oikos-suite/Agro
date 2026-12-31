@@ -5,7 +5,7 @@ use super::arrival::Arrival;
 use super::browser::{carries, marking_cookie};
 use super::start::Errand;
 use super::*;
-use crate::db_kolbxyz::Person;
+use crate::db::kolbxyz::Person;
 use crate::oidc::random_token;
 use axum::extract::{ConnectInfo, Query, State};
 use axum::http::header;

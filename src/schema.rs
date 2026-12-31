@@ -1,18 +1,26 @@
 //! The GraphQL schema: its two roots, and the checks every resolver shares.
 //!
-//! The resolvers themselves live under `schema/`, one file per subject, and in the `schema_*` files
-//! beside this one. Each defines its own `Query` and `Mutation` objects, merged into the roots here.
+//! The resolvers themselves live under `schema/`, one file per subject. Each defines its own `Query`
+//! and `Mutation` objects, merged into the roots here.
 
 use crate::auth::AuthedUser;
 use crate::db::Db;
 use async_graphql::{Context, ErrorExtensions, Object, Schema};
 
 mod accounts;
+pub(crate) mod acoustic;
 mod administration;
 mod app_passwords;
+pub(crate) mod artists;
+pub(crate) mod blend;
+pub(crate) mod catalog;
+pub(crate) mod drops;
+pub(crate) mod feed;
 mod handoff;
 mod handoff_input;
 mod holdings;
+pub(crate) mod jam;
+pub(crate) mod jam_recap;
 mod kolbxyz;
 mod library;
 mod library_album;
@@ -22,20 +30,26 @@ mod links;
 mod lyrics;
 mod nodes;
 mod pairing;
+pub(crate) mod playlists;
 mod plugins;
+pub(crate) mod popularity;
+pub(crate) mod replay;
 mod scrobbles;
 mod security;
 mod settings;
+#[cfg(test)]
+mod snapshot_tests;
+pub(crate) mod social;
 mod stats;
 mod sync_offers;
+pub(crate) mod vault;
 
 pub use stats::StatEntry;
 
 /// The schema roots, merged from one object per subject.
 ///
-/// `MergedObject` lets each subject's resolvers live in their own file — under `schema/`, or in a
-/// `schema_*` file beside this one — without becoming a separate top-level field that clients would
-/// have to reach through.
+/// `MergedObject` lets each subject's resolvers live in their own file under `schema/` without
+/// becoming a separate top-level field that clients would have to reach through.
 #[derive(async_graphql::MergedObject, Default)]
 pub struct Query(
     HealthQuery,
@@ -54,20 +68,20 @@ pub struct Query(
     settings::SettingsQuery,
     stats::StatsQuery,
     sync_offers::SyncOffersQuery,
-    crate::schema_social::SocialProfileQuery,
-    crate::schema_social::SocialFriendsQuery,
-    crate::schema_jam::JamQuery,
-    crate::schema_jam_recap::JamRecapQuery,
-    crate::schema_blend::BlendQuery,
-    crate::schema_vault::VaultQuery,
-    crate::schema_feed::FeedQuery,
-    crate::schema_drops::DropsQuery,
-    crate::schema_playlists::PlaylistsQuery,
-    crate::schema_catalog::CatalogQuery,
-    crate::schema_artists::ArtistQuery,
-    crate::schema_popularity::PopularityQuery,
-    crate::schema_acoustic::AcousticQuery,
-    crate::schema_replay::ReplayQuery,
+    social::SocialProfileQuery,
+    social::SocialFriendsQuery,
+    jam::JamQuery,
+    jam_recap::JamRecapQuery,
+    blend::BlendQuery,
+    vault::VaultQuery,
+    feed::FeedQuery,
+    drops::DropsQuery,
+    playlists::PlaylistsQuery,
+    catalog::CatalogQuery,
+    artists::ArtistQuery,
+    popularity::PopularityQuery,
+    acoustic::AcousticQuery,
+    replay::ReplayQuery,
 );
 
 #[derive(async_graphql::MergedObject, Default)]
@@ -88,21 +102,21 @@ pub struct Mutation(
     security::SecurityMutation,
     settings::SettingsMutation,
     sync_offers::SyncOffersMutation,
-    crate::schema_social::SocialProfileMutation,
-    crate::schema_social::SocialSecondFactorMutation,
-    crate::schema_social::SocialFriendsMutation,
-    crate::schema_social::SocialSharingMutation,
-    crate::schema_jam::JamLifecycleMutation,
-    crate::schema_jam::JamQueueMutation,
-    crate::schema_jam_recap::JamRecapMutation,
-    crate::schema_blend::BlendMutation,
-    crate::schema_vault::VaultMutation,
-    crate::schema_drops::DropsMutation,
-    crate::schema_playlists::PlaylistsMutation,
-    crate::schema_catalog::CatalogMutation,
-    crate::schema_artists::ArtistMutation,
-    crate::schema_popularity::PopularityMutation,
-    crate::schema_acoustic::AcousticMutation,
+    social::SocialProfileMutation,
+    social::SocialSecondFactorMutation,
+    social::SocialFriendsMutation,
+    social::SocialSharingMutation,
+    jam::JamLifecycleMutation,
+    jam::JamQueueMutation,
+    jam_recap::JamRecapMutation,
+    blend::BlendMutation,
+    vault::VaultMutation,
+    drops::DropsMutation,
+    playlists::PlaylistsMutation,
+    catalog::CatalogMutation,
+    artists::ArtistMutation,
+    popularity::PopularityMutation,
+    acoustic::AcousticMutation,
 );
 
 pub type AgroSchema = Schema<Query, Mutation, async_graphql::EmptySubscription>;

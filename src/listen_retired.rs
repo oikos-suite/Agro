@@ -10,7 +10,7 @@ use axum::{
     response::{Html, IntoResponse, Response},
 };
 
-use crate::db_short_links::IDLE_DAYS;
+use crate::db::short_links::IDLE_DAYS;
 
 /// The page. `410 Gone` rather than the refusal's `404`: the link did exist and will not return.
 pub(crate) fn page() -> Response {

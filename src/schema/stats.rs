@@ -133,10 +133,10 @@ impl StatsQuery {
         //
         // Read under the stored name, not the argument: the gate matches names in any case, but
         // plays are keyed on the exact username, so `Demo` used to pass here and then find nothing.
-        let subject = crate::schema_social::require_visible(
+        let subject = crate::schema::social::require_visible(
             ctx,
             &user_id,
-            crate::schema_social::Surface::Stats,
+            crate::schema::social::Surface::Stats,
         )?;
         let db = ctx.data::<Db>()?;
         let now = chrono::Utc::now().timestamp();
@@ -171,10 +171,10 @@ impl StatsQuery {
         top_n: Option<i32>,
     ) -> async_graphql::Result<AgroWrappedPayload> {
         // The stored name, for the same reason as in `listening_stats`.
-        let subject = crate::schema_social::require_visible(
+        let subject = crate::schema::social::require_visible(
             ctx,
             &user_id,
-            crate::schema_social::Surface::Stats,
+            crate::schema::social::Surface::Stats,
         )?;
         let db = ctx.data::<Db>()?;
         crate::features::Feature::Wrapped.require(db)?;

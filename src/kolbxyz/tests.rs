@@ -2,8 +2,8 @@
 //! kolbxyz account on the other, and a browser that keeps its one cookie.
 
 use super::*;
+use crate::db::identity::{AccountState, Role};
 use crate::db::Db;
-use crate::db_identity::{AccountState, Role};
 use crate::sealing::Sealer;
 use fake::{FakeAccount, NOW};
 use serde_json::Value;
@@ -82,7 +82,7 @@ impl Server {
     /// A person whose account here, `username`, is already linked.
     fn linked(&self, username: &str) -> String {
         let id = self.account.knows(username);
-        let person = crate::db_kolbxyz::Person::for_tests(&id, username);
+        let person = crate::db::kolbxyz::Person::for_tests(&id, username);
         self.db.link_kolbxyz(username, &person).unwrap();
         id
     }

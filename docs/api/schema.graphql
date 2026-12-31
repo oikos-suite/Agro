@@ -1147,7 +1147,7 @@ type Mutation {
 	reindexNormalisation(batch: Int! = 500): ReindexPayload!
 	"""
 	Creates a short UID for a share URL. Returns the short link UID (e.g. "aB3x9Q"), or the
-	account's existing open-ended link to the same target — see `db_short_links`.
+	account's existing open-ended link to the same target — see `db::short_links`.
 	
 	`source` records which backend minted the underlying share — `"navidrome"` or `"subsonic"` when the
 	link points at a share on the music server, so deleting it later can also revoke it there.
@@ -1916,9 +1916,8 @@ type PurgeScrobblesPayload {
 """
 The schema roots, merged from one object per subject.
 
-`MergedObject` lets each subject's resolvers live in their own file — under `schema/`, or in a
-`schema_*` file beside this one — without becoming a separate top-level field that clients would
-have to reach through.
+`MergedObject` lets each subject's resolvers live in their own file under `schema/` without
+becoming a separate top-level field that clients would have to reach through.
 """
 type Query {
 	health: String!
@@ -2341,7 +2340,7 @@ type Query {
 	check, and "what percentile is my friend in" is a question nobody asked to have answered
 	about them. The caller can only ever ask about themselves.
 	
-	Answers `suppressed` on a server with fewer than [`crate::db_replay::MIN_COHORT`] listeners
+	Answers `suppressed` on a server with fewer than [`crate::db::replay::MIN_COHORT`] listeners
 	that year, where a ranking would describe identifiable people rather than a crowd.
 	
 	`utc_offset_minutes` is in minutes east of UTC, as for `agroWrapped`: 60 for UTC+1.

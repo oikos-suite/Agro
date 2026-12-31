@@ -140,7 +140,7 @@ impl HandoffMutation {
                     if device.is_empty() {
                         return Err("A sealed copy must name the device it was sealed to".into());
                     }
-                    sealed.push(crate::db_presence::PresenceCiphertext {
+                    sealed.push(crate::db::presence::PresenceCiphertext {
                         recipient_user_id: recipient,
                         recipient_device_id: device,
                         ciphertext: bounded(
@@ -201,7 +201,7 @@ impl HandoffMutation {
                     "encryptedPayload": input.encrypted_payload,
                 }),
             );
-            crate::schema_social::fan_out_presence(db, ws_hub, &input.user_id);
+            crate::schema::social::fan_out_presence(db, ws_hub, &input.user_id);
         }
 
         Ok(true)

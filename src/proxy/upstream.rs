@@ -1,7 +1,7 @@
 //! The relay's way out: its own HTTP client, and the limits on what one account can ask of it.
 
 use super::is_allowed_proxy_domain;
-use crate::db_identity::Account;
+use crate::db::identity::Account;
 use crate::rate_limit::FixedWindow;
 use axum::body::Bytes;
 use axum::http::{header, HeaderMap, HeaderName, HeaderValue, Method, StatusCode};

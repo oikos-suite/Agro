@@ -133,7 +133,7 @@ pub async fn refresh_cached(state: &AppState, root: &Path, changes: &[Change]) {
         let Ok(Some((album_artist, album, bytes, extension))) = found else {
             continue;
         };
-        let key = crate::db_library::album_key(&album_artist, &album);
+        let key = crate::db::library::album_key(&album_artist, &album);
         for stale in ["jpg", "png"] {
             let _ = tokio::fs::remove_file(state.storage.cover_file(&key, stale)).await;
         }

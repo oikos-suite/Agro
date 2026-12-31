@@ -15,9 +15,9 @@
 use async_graphql::Enum;
 use rusqlite::Result;
 
+use crate::db::playlists::Playlist;
+use crate::db::social::FriendState;
 use crate::db::Db;
-use crate::db_playlists::Playlist;
-use crate::db_social::FriendState;
 use crate::playlist_visibility::PlaylistVisibility;
 
 #[derive(Enum, Copy, Clone, Debug, PartialEq, Eq)]

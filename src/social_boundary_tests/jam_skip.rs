@@ -95,7 +95,7 @@ pub(super) async fn only_friends_see_a_jam_that_was_opened_up() {
         "a code-only jam was advertised"
     );
 
-    h.db.set_jam_visibility(&jam.id, crate::db_jam::JamVisibility::Friends)
+    h.db.set_jam_visibility(&jam.id, crate::db::jam::JamVisibility::Friends)
         .unwrap();
     let seen = h.db.friend_jams("beta").unwrap();
     assert_eq!(seen.len(), 1, "an opened jam was not offered to a friend");
