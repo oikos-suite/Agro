@@ -1,6 +1,6 @@
 //! Keeping short links few and alive: one per target, and none that nobody uses.
 //!
-//! A second `impl Db` block, the way [`crate::db_identity`] is one. Minting a link used to add a
+//! A second `impl Db` block, the way [`crate::db::identity`] is one. Minting a link used to add a
 //! row every time, and a row without a deadline stayed for good — so the same track shared ten
 //! times was ten links, all kept. Two rules replace that, both stated in `SHARE_LINKS.md` §6a:
 //!

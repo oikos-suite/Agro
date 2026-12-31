@@ -4,7 +4,7 @@
 //! [`require_visible`](crate::schema::social::require_visible) — the feed on `Surface::Activity`,
 //! the recap on `Surface::Stats`, because the recap is an aggregate and the feed is a timeline.
 //!
-//! Neither has storage of its own. The feed is derived by [`crate::db_feed`] and the recap by
+//! Neither has storage of its own. The feed is derived by [`crate::db::feed`] and the recap by
 //! [`crate::stats`], both from the same `scrobbles` rows the statistics page already reads. That
 //! keeps the visibility rules in one place: there is no second copy of anybody's history here that
 //! could outlive the switch that permitted it.

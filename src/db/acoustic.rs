@@ -8,7 +8,7 @@
 //! `popularity_counters`, from `norm.rs`, so two spellings of one song are one row.
 //!
 //! **No account column, and there must never be one.** Same structural guarantee as
-//! [`crate::db_popularity`]: this table cannot say who owns a recording, because the fact is not
+//! [`crate::db::popularity`]: this table cannot say who owns a recording, because the fact is not
 //! in it. What a person's library *contains* is at least as revealing as what they play, and a
 //! contribution table with a submitter column would be exactly that list.
 //!

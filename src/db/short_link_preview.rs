@@ -1,6 +1,6 @@
 //! What a short link is *of*: the title and subtitle a chat's link preview shows.
 //!
-//! A third `impl Db` block for short links, beside [`crate::db_short_links`]. The sharer's app
+//! A third `impl Db` block for short links, beside [`crate::db::short_links`]. The sharer's app
 //! sends these with the link; `/listen` puts them in its Open Graph tags (see `listen::preview`).
 //! They are library metadata the sharer chose to put on a public link — never anything about
 //! whoever opens it.

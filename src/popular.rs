@@ -3,7 +3,7 @@
 //! The GraphQL query sits behind a bearer token only because `/graphql` itself does (opening it
 //! to the world would expose the whole schema, parser and executor — see `crate::login`'s module
 //! doc). The data underneath is already structurally anonymous, with an exposure floor applied
-//! before anything is named (see `crate::db_popularity`'s module doc), so a REST mirror with no
+//! before anything is named (see `crate::db::popularity`'s module doc), so a REST mirror with no
 //! auth check discloses nothing that authentication was protecting. This is what a logged-out
 //! caller — chiefly the docs site's static Charts page — fetches instead.
 
