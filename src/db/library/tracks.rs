@@ -1,8 +1,8 @@
 //! The library index: one row per recording, and the stats over it.
 
 use super::*;
-use crate::db::Db;
 use crate::db::identity::{Account, Role};
+use crate::db::Db;
 use crate::lock::LockExt;
 use crate::norm::recording_key;
 use rusqlite::{params, OptionalExtension, Result};
