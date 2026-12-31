@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use super::library_payload::{to_library_payload, LibraryTrackPayload};
 use super::sync_offers::MAX_MISSING;
-use super::{authorize, require_own_device};
+use super::{authorize, caller, require_own_device};
 
 /// What a device reports it holds. Metadata travels with it so the server can index a file it has
 /// never been sent — an index-only library still answers "who has what".
@@ -112,6 +112,7 @@ impl HoldingsMutation {
         tracks: Vec<HoldingInput>,
     ) -> async_graphql::Result<i32> {
         authorize(ctx, &user_id)?;
+        let by = caller(ctx)?;
         let db = ctx.data::<Db>()?;
 
         let mut accepted = 0;
@@ -139,7 +140,7 @@ impl HoldingsMutation {
                 // Never cleared by a report: only the server decides where it filed something.
                 archived_path: None,
             };
-            db.upsert_library_track(&track)?;
+            db.report_library_track(&track, &by.account)?;
             db.upsert_holding(
                 &user_id,
                 &device_id,

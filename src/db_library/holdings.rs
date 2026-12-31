@@ -18,7 +18,7 @@ impl Db {
         conn.execute(
             "INSERT INTO device_holdings (device_id, user_id, content_hash, local_ref, reported_at)
              VALUES (?1,?2,?3,?4,?5)
-             ON CONFLICT(device_id, content_hash) DO UPDATE SET
+             ON CONFLICT(user_id, device_id, content_hash) DO UPDATE SET
                  local_ref = excluded.local_ref, reported_at = excluded.reported_at",
             params![
                 device_id,
@@ -123,11 +123,12 @@ impl Db {
              WHERE 1=1 
                AND NOT EXISTS (
                  SELECT 1 FROM device_holdings mine
-                 WHERE mine.device_id = ?2 AND mine.content_hash = t.content_hash)
+                 WHERE mine.user_id = ?1 AND mine.device_id = ?2
+                   AND mine.content_hash = t.content_hash)
                AND NOT EXISTS (
                  SELECT 1 FROM device_holdings mine
                  JOIN library_tracks mt ON mt.content_hash = mine.content_hash
-                 WHERE mine.device_id = ?2
+                 WHERE mine.user_id = ?1 AND mine.device_id = ?2
                    AND mt.norm_artist   = t.norm_artist
                    AND mt.norm_title    = t.norm_title
                    AND mt.norm_variants = t.norm_variants

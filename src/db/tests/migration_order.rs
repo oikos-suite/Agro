@@ -129,6 +129,8 @@ const SHIPPED: &[&str] = &[
     "99fd9bc8277f2cd5",
     // What "Tidy up" found in the library folder.
     "a81d6ce293753a30",
+    // A holding belongs to an account's device.
+    "63811e5c06511096",
 ];
 
 fn digest(migration: &str) -> String {
@@ -192,6 +194,25 @@ fn upgrading_from_any_earlier_version_reaches_the_same_schema() {
             "a database that had applied {applied} migrations did not reach the current schema"
         );
     }
+}
+
+/// What devices had reported is still theirs once holdings are kept by account.
+#[test]
+fn holdings_survive_being_kept_by_account() {
+    let db = stopped_after(60);
+    db.conn
+        .lock()
+        .unwrap()
+        .execute_batch(
+            "INSERT INTO device_holdings (device_id, user_id, content_hash, local_ref, reported_at)
+             VALUES ('phone', 'alpha', 'h1', 'a-file', '2026-01-01T00:00:00Z')",
+        )
+        .unwrap();
+    db.migrate().unwrap();
+    assert_eq!(
+        db.device_holding_hashes("alpha", "phone").unwrap(),
+        vec!["h1".to_string()]
+    );
 }
 
 /// The column the sealed handoff depends on, checked by name on an upgraded database.

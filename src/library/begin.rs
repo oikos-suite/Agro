@@ -108,7 +108,7 @@ pub async fn begin_upload(
         bitrate_kbps: body.bitrate_kbps,
         archived_path: None,
     };
-    if let Err(err) = state.db.upsert_library_track(&track) {
+    if let Err(err) = state.db.report_library_track(&track, &user.account) {
         return server_error(&format!("could not index that track: {err}"));
     }
     if let Err(err) = state.db.upsert_holding(

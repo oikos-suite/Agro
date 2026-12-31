@@ -281,6 +281,7 @@ mod drops_access;
 mod drops_receipts;
 mod friend_codes;
 mod friendship;
+mod holdings;
 mod incognito;
 mod invite_spend;
 mod invites_and_profile;
