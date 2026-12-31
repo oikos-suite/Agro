@@ -1,8 +1,9 @@
 //! The library index: one row per recording, and the stats over it.
 
 use super::*;
-use crate::db::Db;
+use crate::db::cached::CachedStatements;
 use crate::db::identity::{Account, Role};
+use crate::db::Db;
 use crate::lock::LockExt;
 use crate::norm::recording_key;
 use rusqlite::{params, OptionalExtension, Result};
@@ -10,7 +11,7 @@ use rusqlite::{params, OptionalExtension, Result};
 impl Db {
     pub fn library_track(&self, content_hash: &str) -> Result<Option<LibraryTrack>> {
         let conn = self.read();
-        conn.query_row(
+        conn.query_row_cached(
             "SELECT content_hash, title, artist, album, album_artist, track_no, disc_no, year,
                     genre, duration_ms, size_bytes, format, bitrate_kbps, archived_path
              FROM library_tracks WHERE content_hash = ?1",
@@ -43,7 +44,7 @@ impl Db {
         let key = recording_key(&track.artist, &track.title);
         let now = chrono::Utc::now().to_rfc3339();
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "INSERT INTO library_tracks (
                  content_hash, title, artist, album, album_artist, track_no, disc_no, year, genre,
                  duration_ms, size_bytes, format, bitrate_kbps, norm_artist, norm_title,
@@ -93,7 +94,7 @@ impl Db {
 
     pub fn set_archived_path(&self, content_hash: &str, path: &str) -> Result<()> {
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "UPDATE library_tracks SET archived_path = ?2, updated_at = ?3 WHERE content_hash = ?1",
             params![content_hash, path, chrono::Utc::now().to_rfc3339()],
         )?;
@@ -109,7 +110,7 @@ impl Db {
     /// operator's whole archive as their own fleet total.
     pub fn library_stats(&self, user_id: &str, include_archive: bool) -> Result<LibraryStats> {
         let conn = self.read();
-        let (track_count, archived_count, total_bytes) = conn.query_row(
+        let (track_count, archived_count, total_bytes) = conn.query_row_cached(
             "SELECT COUNT(*),
                     COALESCE(SUM(CASE WHEN t.archived_path IS NOT NULL THEN 1 ELSE 0 END), 0),
                     COALESCE(SUM(t.size_bytes), 0)
@@ -120,7 +121,7 @@ impl Db {
             params![user_id, include_archive],
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )?;
-        let spool_bytes: i64 = conn.query_row(
+        let spool_bytes: i64 = conn.query_row_cached(
             "SELECT COALESCE(SUM(size_bytes), 0) FROM spool_items WHERE user_id = ?1",
             params![user_id],
             |row| row.get(0),
@@ -140,11 +141,11 @@ impl Db {
         let conn = self.conn.lock_recover();
         match kind {
             BrowseKind::Track => {
-                conn.execute(
+                conn.execute_cached(
                     "DELETE FROM device_holdings WHERE content_hash = ?1",
                     rusqlite::params![id],
                 )?;
-                let deleted = conn.execute(
+                let deleted = conn.execute_cached(
                     "DELETE FROM library_tracks WHERE content_hash = ?1",
                     rusqlite::params![id],
                 )?;
@@ -154,22 +155,22 @@ impl Db {
                 let mut parts = id.splitn(2, '');
                 let album_artist = parts.next().unwrap_or("");
                 let album = parts.next().unwrap_or("");
-                conn.execute(
+                conn.execute_cached(
                     "DELETE FROM device_holdings WHERE content_hash IN (SELECT content_hash FROM library_tracks WHERE COALESCE(album_artist, artist) = ?1 AND COALESCE(album, '') = ?2)",
                     rusqlite::params![album_artist, album]
                 )?;
-                let deleted = conn.execute(
+                let deleted = conn.execute_cached(
                     "DELETE FROM library_tracks WHERE COALESCE(album_artist, artist) = ?1 AND COALESCE(album, '') = ?2",
                     rusqlite::params![album_artist, album]
                 )?;
                 Ok(deleted > 0)
             }
             BrowseKind::Artist => {
-                conn.execute(
+                conn.execute_cached(
                     "DELETE FROM device_holdings WHERE content_hash IN (SELECT content_hash FROM library_tracks WHERE COALESCE(album_artist, artist) = ?1)",
                     rusqlite::params![id]
                 )?;
-                let deleted = conn.execute(
+                let deleted = conn.execute_cached(
                     "DELETE FROM library_tracks WHERE COALESCE(album_artist, artist) = ?1",
                     rusqlite::params![id],
                 )?;
@@ -180,11 +181,11 @@ impl Db {
 
     pub fn delete_library_track(&self, content_hash: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "DELETE FROM device_holdings WHERE content_hash = ?1",
             params![content_hash],
         )?;
-        let deleted = conn.execute(
+        let deleted = conn.execute_cached(
             "DELETE FROM library_tracks WHERE content_hash = ?1",
             params![content_hash],
         )?;

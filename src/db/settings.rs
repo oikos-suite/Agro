@@ -1,5 +1,6 @@
 //! Settings an account syncs across its devices, sealed where they say anything about the user.
 
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, Result};
 
@@ -17,7 +18,7 @@ impl Db {
     ) -> Result<()> {
         let conn = self.conn.lock_recover();
         let now = chrono::Utc::now().to_rfc3339();
-        conn.execute(
+        conn.execute_cached(
             "INSERT INTO synced_settings (user_id, settings_blob, has_server_url, lyrics_fetch_online, stream_format, share_domain, share_hosts, share_enabled, updated_at)
              VALUES (?1, ?2, COALESCE(?3, 0), ?4, ?5, ?6, ?7, ?8, ?9)
              ON CONFLICT(user_id) DO UPDATE SET
@@ -46,7 +47,7 @@ impl Db {
 
     pub fn get_synced_settings(&self, user_id: &str) -> Result<Option<SyncedSettingsRecord>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT settings_blob, has_server_url, lyrics_fetch_online, stream_format,
                     share_domain, share_hosts, share_enabled, updated_at
              FROM synced_settings WHERE user_id = ?1",

@@ -73,3 +73,5 @@ unwrap_used = "deny"
 # `jsonwebtoken` verifies with, so nothing more is compiled.
 aws-lc-rs = "1.20"
 proptest = "1"
+# Lets a test see what SQLite compiles and runs: `db::tests::query_cost`.
+rusqlite = { version = "0.43", features = ["hooks", "trace"] }

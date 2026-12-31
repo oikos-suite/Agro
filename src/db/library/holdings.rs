@@ -1,6 +1,7 @@
 //! Which device holds which recording, and what is missing where.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::lock::LockExt;
 use crate::norm::DURATION_TOLERANCE_MS;
@@ -15,7 +16,7 @@ impl Db {
         local_ref: Option<&str>,
     ) -> Result<()> {
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "INSERT INTO device_holdings (device_id, user_id, content_hash, local_ref, reported_at)
              VALUES (?1,?2,?3,?4,?5)
              ON CONFLICT(user_id, device_id, content_hash) DO UPDATE SET
@@ -46,7 +47,7 @@ impl Db {
         let conn = self.conn.lock_recover();
         let mut removed = 0;
         for hash in hashes {
-            removed += conn.execute(
+            removed += conn.execute_cached(
                 "DELETE FROM device_holdings
                   WHERE user_id = ?1 AND device_id = ?2 AND content_hash = ?3",
                 params![user_id, device_id, hash],
@@ -58,7 +59,7 @@ impl Db {
     /// What a device holds. Scoped by account for the same reason [`Self::forget_holdings`] is.
     pub fn device_holding_hashes(&self, user_id: &str, device_id: &str) -> Result<Vec<String>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT content_hash FROM device_holdings
               WHERE user_id = ?1 AND device_id = ?2 ORDER BY content_hash",
         )?;
@@ -69,7 +70,7 @@ impl Db {
     /// Whether this account registered this device. Backs `require_own_device`.
     pub fn device_belongs_to(&self, user_id: &str, device_id: &str) -> Result<bool> {
         let conn = self.read();
-        let count: i64 = conn.query_row(
+        let count: i64 = conn.query_row_cached(
             "SELECT COUNT(*) FROM registered_nodes WHERE user_id = ?1 AND device_id = ?2",
             params![user_id, device_id],
             |row| row.get(0),
@@ -80,8 +81,8 @@ impl Db {
     /// Looks up the username that registered a device.
     pub fn owner_of_device(&self, device_id: &str) -> Result<Option<String>> {
         let conn = self.read();
-        let mut stmt =
-            conn.prepare("SELECT user_id FROM registered_nodes WHERE device_id = ?1 LIMIT 1")?;
+        let mut stmt = conn
+            .prepare_cached("SELECT user_id FROM registered_nodes WHERE device_id = ?1 LIMIT 1")?;
         let mut rows = stmt.query(params![device_id])?;
         if let Some(row) = rows.next()? {
             Ok(Some(row.get(0)?))
@@ -109,7 +110,7 @@ impl Db {
         limit: i64,
     ) -> Result<Vec<LibraryTrack>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT DISTINCT t.content_hash, t.title, t.artist, t.album, t.album_artist,
                     t.track_no, t.disc_no, t.year, t.genre, t.duration_ms, t.size_bytes,
                     t.format, t.bitrate_kbps, t.archived_path
@@ -151,7 +152,7 @@ impl Db {
         content_hash: &str,
     ) -> Result<Vec<PeerSourceInfo>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             // An inner join, and no `COALESCE` on `last_seen_at`. A holding whose device is gone
             // is not a source that happens to be offline — it is not a source at all. The old
             // left join listed it anyway and, worse, substituted `datetime('now')` for the missing
@@ -191,7 +192,7 @@ impl Db {
         limit: i64,
     ) -> Result<Vec<LibraryTrack>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT t.content_hash, t.title, t.artist, t.album, t.album_artist,
                     t.track_no, t.disc_no, t.year, t.genre, t.duration_ms, t.size_bytes,
                     t.format, t.bitrate_kbps, t.archived_path

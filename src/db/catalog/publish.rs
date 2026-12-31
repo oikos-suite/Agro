@@ -1,6 +1,7 @@
 //! Publishing a recording and matching it against the catalogue.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
@@ -29,7 +30,7 @@ impl Db {
                 // Metadata is filled in, never overwritten. The first client to supply a title
                 // usually had tags worth having; a later one may be the source with none.
                 let conn = self.conn.lock_recover();
-                conn.execute(
+                conn.execute_cached(
                     // `lyrics_source` is filled in only alongside the lyrics it describes: a row
                     // that already holds text keeps the attribution that came with it, and a row
                     // that gains text now gains this client's attribution with it.
@@ -58,7 +59,7 @@ impl Db {
                 let id = uuid::Uuid::new_v4().to_string();
                 let mean = quantise(&mean_vector(&vectors));
                 let conn = self.conn.lock_recover();
-                conn.execute(
+                conn.execute_cached(
                     "INSERT INTO catalog_recordings
                          (recording_id, duration_ms, title, artist, album, lyrics, lyrics_source,
                           updated_at)
@@ -77,7 +78,7 @@ impl Db {
                         now
                     ],
                 )?;
-                conn.execute(
+                conn.execute_cached(
                     "INSERT INTO catalog_embeddings
                          (recording_id, embedding, mean, dim, segments, model, version, updated_at)
                      VALUES (?1,?2,?3,?4,?5,?6,?7,?8)",
@@ -99,7 +100,7 @@ impl Db {
         if let Some(source_uri) = published.source_uri.as_deref().map(str::trim) {
             if !source_uri.is_empty() {
                 let conn = self.conn.lock_recover();
-                conn.execute(
+                conn.execute_cached(
                     "INSERT INTO catalog_sources (source_uri, recording_id, updated_at)
                      VALUES (?1, ?2, ?3)
                      ON CONFLICT(source_uri) DO UPDATE SET
@@ -120,7 +121,7 @@ impl Db {
         let artist: Option<String> = self
             .conn
             .lock_recover()
-            .query_row(
+            .query_row_cached(
                 "SELECT artist FROM catalog_recordings WHERE recording_id = ?1",
                 params![recording_id],
                 |row| row.get(0),
@@ -174,7 +175,7 @@ impl Db {
         version: i64,
     ) -> Result<Vec<(String, Vec<f32>, usize)>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT e.recording_id, e.mean, e.dim
              FROM catalog_embeddings e
              JOIN catalog_recordings r ON r.recording_id = e.recording_id
@@ -201,7 +202,7 @@ impl Db {
 
     pub(super) fn embedding_blob(&self, recording_id: &str) -> Result<Option<Vec<u8>>> {
         let conn = self.read();
-        conn.query_row(
+        conn.query_row_cached(
             "SELECT embedding FROM catalog_embeddings WHERE recording_id = ?1",
             params![recording_id],
             |row| row.get(0),

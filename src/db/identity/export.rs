@@ -19,7 +19,7 @@ impl Db {
         let mut export = serde_json::Map::new();
 
         let mut dump = |label: &str, sql: &str| -> Result<()> {
-            let mut stmt = conn.prepare(sql)?;
+            let mut stmt = conn.prepare_cached(sql)?;
             let columns: Vec<String> = stmt.column_names().map(str::to_string).collect();
             let rows = stmt
                 .query_map(params![username.trim()], |row| {

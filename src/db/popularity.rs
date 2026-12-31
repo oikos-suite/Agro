@@ -27,6 +27,7 @@
 //! Counted per *recording* via `norm.rs`, so two encodings of one song are one row and
 //! `reindex_normalisation` keeps this table's convention identical to the library index's.
 
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::lock::LockExt;
 use crate::norm::recording_key;
@@ -98,7 +99,7 @@ impl Db {
                 continue;
             }
             let key = recording_key(&entry.artist, &entry.title);
-            tx.execute(
+            tx.execute_cached(
                 "INSERT INTO popularity_counters
                      (bucket_day, norm_artist, norm_title, norm_variants, title, artist, album, count)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
@@ -121,7 +122,7 @@ impl Db {
         // Pruned on write rather than on a timer: there is no scheduler in this process, and a
         // server nobody is listening on does not need its old buckets deleted on schedule — it has
         // stopped gaining new ones.
-        tx.execute(
+        tx.execute_cached(
             "DELETE FROM popularity_counters WHERE bucket_day < ?1",
             params![today - RETENTION_DAYS],
         )?;
@@ -137,7 +138,7 @@ impl Db {
     pub fn popular_tracks(&self, today: i64, days: i64, limit: usize) -> Result<Vec<PopularTrack>> {
         let since = today - days.max(1) + 1;
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT MIN(title), MIN(artist), MIN(album), SUM(count) AS total
              FROM popularity_counters
              WHERE bucket_day >= ?1

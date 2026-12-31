@@ -5,6 +5,7 @@
 //! accept; once they have, their listening counts only while their stats are open and they are not
 //! incognito — the same consent their profile already states — checked at every refresh.
 
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
 
@@ -27,21 +28,21 @@ impl Db {
         let tx = conn.transaction()?;
         // Private as a playlist: who may open a blend is its joined members, which
         // `can_view_playlist` answers from `blend_members`, never the owner's friends at large.
-        tx.execute(
+        tx.execute_cached(
             "INSERT INTO playlists (id, user_id, title, is_public, friends_only, created_at, updated_at, kind)
              VALUES (?1, ?2, ?3, 0, 0, ?4, ?4, 'blend')",
             params![id, owner, title, now],
         )?;
-        tx.execute(
+        tx.execute_cached(
             "INSERT INTO blends (playlist_id, size, mix, time_window, refresh) VALUES (?1, ?2, ?3, ?4, ?5)",
             params![id, settings.size, settings.mix, settings.window.stored(), settings.refresh.stored()],
         )?;
-        tx.execute(
+        tx.execute_cached(
             "INSERT INTO blend_members (playlist_id, username, state, invited_at) VALUES (?1, ?2, 'joined', ?3)",
             params![id, owner, now],
         )?;
         for name in invited {
-            tx.execute(
+            tx.execute_cached(
                 "INSERT OR IGNORE INTO blend_members (playlist_id, username, state, invited_at)
                  VALUES (?1, ?2, 'invited', ?3)",
                 params![id, name.trim().to_lowercase(), now],
@@ -55,7 +56,7 @@ impl Db {
 
     pub fn blend(&self, playlist_id: &str) -> Result<Option<Blend>> {
         self.read()
-            .query_row(
+            .query_row_cached(
                 "SELECT playlist_id, size, mix, time_window, refresh, refreshed_at FROM blends WHERE playlist_id = ?1",
                 params![playlist_id],
                 |row| {
@@ -75,7 +76,7 @@ impl Db {
     /// Everyone in a blend or asked to be, joined first, in the order they were asked.
     pub fn blend_members(&self, playlist_id: &str) -> Result<Vec<BlendMember>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT username, state = 'joined' FROM blend_members WHERE playlist_id = ?1
               ORDER BY state = 'joined' DESC, invited_at, username",
         )?;
@@ -92,7 +93,7 @@ impl Db {
     pub fn is_blend_member(&self, playlist_id: &str, username: &str) -> Result<bool> {
         Ok(self
             .read()
-            .query_row(
+            .query_row_cached(
                 "SELECT 1 FROM blend_members
                   WHERE playlist_id = ?1 AND username = ?2 COLLATE NOCASE AND state = 'joined'",
                 params![playlist_id, username.trim()],
@@ -106,7 +107,7 @@ impl Db {
     pub fn blend_invites(&self, username: &str) -> Result<Vec<Playlist>> {
         let ids: Vec<String> = {
             let conn = self.read();
-            let mut stmt = conn.prepare(
+            let mut stmt = conn.prepare_cached(
                 "SELECT playlist_id FROM blend_members
                   WHERE username = ?1 COLLATE NOCASE AND state = 'invited' ORDER BY invited_at DESC",
             )?;
@@ -134,19 +135,19 @@ impl Db {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
         let changed = if accept {
-            tx.execute(
+            tx.execute_cached(
                 "UPDATE blend_members SET state = 'joined'
                   WHERE playlist_id = ?1 AND username = ?2 AND state = 'invited'",
                 params![playlist_id, name],
             )?
         } else {
-            tx.execute(
+            tx.execute_cached(
                 "DELETE FROM blend_members WHERE playlist_id = ?1 AND username = ?2 AND state = 'invited'",
                 params![playlist_id, name],
             )?
         };
         if changed > 0 && accept {
-            tx.execute(
+            tx.execute_cached(
                 "INSERT OR IGNORE INTO playlist_followers (playlist_id, user_id, followed_at) VALUES (?1, ?2, ?3)",
                 params![playlist_id, name, chrono::Utc::now().to_rfc3339()],
             )?;
@@ -160,11 +161,11 @@ impl Db {
     pub fn leave_blend(&self, playlist_id: &str, username: &str) -> Result<bool> {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        let removed = tx.execute(
+        let removed = tx.execute_cached(
             "DELETE FROM blend_members WHERE playlist_id = ?1 AND username = ?2 COLLATE NOCASE",
             params![playlist_id, username.trim()],
         )?;
-        tx.execute(
+        tx.execute_cached(
             "DELETE FROM playlist_followers WHERE playlist_id = ?1 AND user_id = ?2 COLLATE NOCASE",
             params![playlist_id, username.trim()],
         )?;
@@ -182,11 +183,11 @@ impl Db {
     ) -> Result<()> {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        tx.execute(
+        tx.execute_cached(
             "UPDATE blends SET size = ?2, mix = ?3, time_window = ?4, refresh = ?5 WHERE playlist_id = ?1",
             params![playlist_id, settings.size, settings.mix, settings.window.stored(), settings.refresh.stored()],
         )?;
-        tx.execute(
+        tx.execute_cached(
             "UPDATE playlists SET title = ?2 WHERE id = ?1",
             params![playlist_id, title],
         )?;
@@ -198,7 +199,7 @@ impl Db {
 
 /// Marks a blend to be written again the next time anyone reads it.
 pub(crate) fn mark_due(conn: &rusqlite::Connection, playlist_id: &str) -> Result<()> {
-    conn.execute(
+    conn.execute_cached(
         "UPDATE blends SET refreshed_at = NULL WHERE playlist_id = ?1",
         params![playlist_id],
     )?;

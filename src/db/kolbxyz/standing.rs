@@ -1,6 +1,7 @@
 //! How each person stands with the kolbxyz account, as last heard.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
 
@@ -16,7 +17,7 @@ impl Db {
 
     /// Has somebody asked about in the next round.
     pub fn kolbxyz_ask_about(&self, subject: &str) -> Result<()> {
-        self.conn.lock_recover().execute(
+        self.conn.lock_recover().execute_cached(
             "UPDATE kolbxyz_links SET asked_at = 0 WHERE subject = ?1",
             params![subject],
         )?;
@@ -28,13 +29,13 @@ impl Db {
         let now = chrono::Utc::now().timestamp();
         let conn = self.conn.lock_recover();
         let before: Option<String> = conn
-            .query_row(
+            .query_row_cached(
                 "SELECT standing FROM kolbxyz_links WHERE subject = ?1",
                 params![subject],
                 |row| row.get(0),
             )
             .optional()?;
-        conn.execute(
+        conn.execute_cached(
             "UPDATE kolbxyz_links
                 SET standing_since = CASE WHEN standing = ?2 THEN standing_since ELSE ?4 END,
                     standing = ?2, standing_until = ?3, asked_at = ?4
@@ -47,7 +48,7 @@ impl Db {
     /// The people to ask about: whoever changed, and whoever's suspension should have ended.
     pub fn kolbxyz_people_to_ask(&self, now: i64, limit: usize) -> Result<Vec<String>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT subject FROM kolbxyz_links
               WHERE asked_at = 0 OR (standing_until IS NOT NULL AND standing_until <= ?1)
               ORDER BY asked_at LIMIT ?2",
@@ -59,7 +60,7 @@ impl Db {
     /// The accounts of people deleted before `then`, whose data is due to go.
     pub fn kolbxyz_deleted_before(&self, then: i64) -> Result<Vec<String>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT u.username FROM kolbxyz_links l JOIN users u ON u.id = l.user_id
               WHERE l.standing = 'deleted' AND l.standing_since < ?1",
         )?;

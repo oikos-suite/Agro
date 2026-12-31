@@ -1,6 +1,7 @@
 //! Creating, reading, archiving and reacting to drops.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::lock::LockExt;
 use rusqlite::{params, Result};
@@ -15,7 +16,7 @@ impl Db {
         let id = uuid::Uuid::new_v4().to_string();
         let now = chrono::Utc::now().to_rfc3339();
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "INSERT INTO track_drops
                  (id, from_user, to_user, track_title, artist_name, album_name, artwork_url,
                   content_hash, track_uri, note, note_ciphertext, is_encrypted, created_at)
@@ -39,7 +40,7 @@ impl Db {
         // Written in the same lock as the drop itself: a drop whose sealed copies did not land is
         // a message nobody can open, which is worse than one that was never recorded.
         for copy in &drop.note_ciphertexts {
-            conn.execute(
+            conn.execute_cached(
                 "INSERT OR REPLACE INTO drop_note_ciphertexts (drop_id, device_id, ciphertext)
                       VALUES (?1, ?2, ?3)",
                 params![id, copy.device_id.trim(), copy.ciphertext.trim()],
@@ -53,7 +54,7 @@ impl Db {
     pub fn mark_drop_read(&self, user: &str, id: &str) -> Result<bool> {
         let now = chrono::Utc::now().to_rfc3339();
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE track_drops SET read_at = ?1
               WHERE id = ?2 AND to_user = ?3 COLLATE NOCASE AND read_at IS NULL",
             params![now, id, user.trim()],
@@ -65,7 +66,7 @@ impl Db {
     /// survives. Only the recipient may do this.
     pub fn archive_drop(&self, user: &str, id: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE track_drops SET archived = 1
               WHERE id = ?1 AND to_user = ?2 COLLATE NOCASE",
             params![id, user.trim()],
@@ -80,7 +81,7 @@ impl Db {
     /// Passing `None` removes the reaction, so tapping the same emoji twice can undo it.
     pub fn react_to_drop(&self, user: &str, id: &str, reaction: Option<&str>) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE track_drops SET reaction = ?1
               WHERE id = ?2 AND to_user = ?3 COLLATE NOCASE",
             params![reaction.map(str::trim), id, user.trim()],

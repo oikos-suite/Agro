@@ -1,6 +1,7 @@
 //! The list of problems. Every read goes to the newest finished list, so a check that is writing
 //! the next one, or that was stopped halfway, never shows.
 
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::edit::{FileEdit, Finding, Found};
 use crate::lock::LockExt;
@@ -32,7 +33,7 @@ fn parsed<T: serde::de::DeserializeOwned>(row: &Row<'_>, column: usize) -> Resul
 impl Db {
     pub fn tidy_scan(&self) -> Result<Option<TidyScan>> {
         self.read()
-            .query_row(
+            .query_row_cached(
                 "SELECT finished_at, files, writable FROM tidy_scan WHERE id = 1",
                 [],
                 |row| {
@@ -49,11 +50,11 @@ impl Db {
     /// Opens a new list beside the one shown, clearing what an unfinished one left.
     pub fn begin_tidy_run(&self) -> Result<i64> {
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "DELETE FROM tidy_findings WHERE run NOT IN (SELECT run FROM tidy_scan)",
             [],
         )?;
-        conn.query_row(
+        conn.query_row_cached(
             "SELECT COALESCE(MAX(run), 0) + 1 FROM tidy_scan",
             [],
             |row| row.get(0),
@@ -89,18 +90,18 @@ impl Db {
     pub fn finish_tidy_run(&self, run: i64, scan: &TidyScan) -> Result<()> {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        tx.execute(
+        tx.execute_cached(
             "INSERT OR REPLACE INTO tidy_scan (id, run, finished_at, files, writable)
              VALUES (1, ?1, ?2, ?3, ?4)",
             params![run, scan.finished_at, scan.files as i64, scan.writable],
         )?;
-        tx.execute("DELETE FROM tidy_findings WHERE run <> ?1", params![run])?;
+        tx.execute_cached("DELETE FROM tidy_findings WHERE run <> ?1", params![run])?;
         tx.commit()
     }
 
     pub fn tidy_counts(&self) -> Result<Vec<KindCount>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(&format!(
+        let mut stmt = conn.prepare_cached(&format!(
             "SELECT kind, COUNT(*), SUM(fixable) FROM tidy_findings WHERE {CURRENT} GROUP BY kind"
         ))?;
         let rows = stmt.query_map([], |row| {
@@ -116,7 +117,7 @@ impl Db {
     /// One page of a kind, the problems with a suggested fix first.
     pub fn tidy_findings(&self, kind: &str, offset: u32, limit: u32) -> Result<Vec<Finding>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(&format!(
+        let mut stmt = conn.prepare_cached(&format!(
             "SELECT finding_json FROM tidy_findings WHERE {CURRENT} AND kind = ?1
              ORDER BY fixable DESC, seq LIMIT ?2 OFFSET ?3"
         ))?;
@@ -127,7 +128,7 @@ impl Db {
     /// The ids of a kind's problems that have a suggested fix.
     pub fn tidy_fixable_ids(&self, kind: &str) -> Result<Vec<String>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(&format!(
+        let mut stmt = conn.prepare_cached(&format!(
             "SELECT id FROM tidy_findings WHERE {CURRENT} AND kind = ?1 AND fixable = 1 ORDER BY seq"
         ))?;
         let rows = stmt.query_map(params![kind], |row| row.get(0))?;

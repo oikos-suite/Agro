@@ -18,6 +18,7 @@
 //! ever *returned* for the exact `(recipient, device)` pair that asked for it, so a caller that
 //! forgets a gate leaks a ciphertext addressed to somebody else's key rather than plaintext.
 
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
 
@@ -60,13 +61,13 @@ impl Db {
         device_id: &str,
         copies: &[PresenceCiphertext],
     ) -> Result<()> {
-        conn.execute(
+        conn.execute_cached(
             "DELETE FROM handoff_presence_ciphertexts WHERE user_id = ?1 AND device_id = ?2",
             params![user_id, device_id],
         )?;
         let now = chrono::Utc::now().to_rfc3339();
         for copy in copies {
-            conn.execute(
+            conn.execute_cached(
                 "INSERT OR REPLACE INTO handoff_presence_ciphertexts
                      (user_id, device_id, recipient_user_id, recipient_device_id, ciphertext, created_at)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
@@ -97,7 +98,7 @@ impl Db {
         viewer_device: &str,
     ) -> Result<Option<String>> {
         let conn = self.read();
-        conn.query_row(
+        conn.query_row_cached(
             "SELECT ciphertext
                FROM handoff_presence_ciphertexts
               WHERE user_id = ?1 AND device_id = ?2
@@ -118,7 +119,7 @@ impl Db {
         recipient: &str,
     ) -> Result<Vec<PresenceCiphertext>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT recipient_user_id, recipient_device_id, ciphertext
                FROM handoff_presence_ciphertexts
               WHERE user_id = ?1 AND recipient_user_id = ?2
@@ -148,7 +149,7 @@ impl Db {
         one: &str,
         other: &str,
     ) -> Result<usize> {
-        conn.execute(
+        conn.execute_cached(
             "DELETE FROM handoff_presence_ciphertexts
               WHERE (user_id = ?1 COLLATE NOCASE AND recipient_user_id = ?2 COLLATE NOCASE)
                  OR (user_id = ?2 COLLATE NOCASE AND recipient_user_id = ?1 COLLATE NOCASE)",
@@ -165,7 +166,7 @@ impl Db {
         user_id: &str,
         device_id: &str,
     ) -> Result<usize> {
-        conn.execute(
+        conn.execute_cached(
             "DELETE FROM handoff_presence_ciphertexts
               WHERE (recipient_user_id = ?1 COLLATE NOCASE AND recipient_device_id = ?2)
                  OR (user_id = ?1 COLLATE NOCASE AND device_id = ?2)",

@@ -1,6 +1,7 @@
 //! Resumable upload sessions.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
@@ -20,7 +21,7 @@ impl Db {
     ) -> Result<()> {
         let now = chrono::Utc::now();
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "INSERT INTO upload_sessions
                  (upload_id, user_id, device_id, content_hash, size_bytes, received_bytes,
                   target, created_at, expires_at, extension)
@@ -48,7 +49,7 @@ impl Db {
         content_hash: &str,
     ) -> Result<Option<UploadSession>> {
         let conn = self.read();
-        conn.query_row(
+        conn.query_row_cached(
             "SELECT upload_id, user_id, device_id, content_hash, size_bytes, received_bytes, target,
                     extension
              FROM upload_sessions
@@ -68,7 +69,7 @@ impl Db {
 
     pub fn upload_session(&self, upload_id: &str) -> Result<Option<UploadSession>> {
         let conn = self.read();
-        conn.query_row(
+        conn.query_row_cached(
             "SELECT upload_id, user_id, device_id, content_hash, size_bytes, received_bytes, target,
                     extension
              FROM upload_sessions WHERE upload_id = ?1",
@@ -80,7 +81,7 @@ impl Db {
 
     pub fn set_upload_received(&self, upload_id: &str, received: i64) -> Result<()> {
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "UPDATE upload_sessions SET received_bytes = ?2 WHERE upload_id = ?1",
             params![upload_id, received],
         )?;
@@ -89,7 +90,7 @@ impl Db {
 
     pub fn delete_upload(&self, upload_id: &str) -> Result<()> {
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "DELETE FROM upload_sessions WHERE upload_id = ?1",
             params![upload_id],
         )?;
@@ -100,7 +101,7 @@ impl Db {
     pub fn expired_uploads(&self) -> Result<Vec<String>> {
         let conn = self.read();
         let mut stmt =
-            conn.prepare("SELECT upload_id FROM upload_sessions WHERE expires_at <= ?1")?;
+            conn.prepare_cached("SELECT upload_id FROM upload_sessions WHERE expires_at <= ?1")?;
         let rows = stmt.query_map(params![chrono::Utc::now().to_rfc3339()], |row| row.get(0))?;
         rows.collect()
     }

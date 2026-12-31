@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::credentials;
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, Connection, OptionalExtension, Result};
 
@@ -36,7 +37,7 @@ impl Db {
         );
         let candidates: Vec<Candidate> = {
             let conn = self.read();
-            let mut stmt = conn.prepare(
+            let mut stmt = conn.prepare_cached(
                 "SELECT a.token_hash, u.username, a.last_used_at, a.label, a.expires_at,
                         a.created_at, a.rescue
                    FROM app_passwords a
@@ -99,7 +100,7 @@ impl Db {
         );
         let found: Option<Row> = self
             .read()
-            .query_row(
+            .query_row_cached(
                 // `token` holds the same hash and is the primary key, so this is an indexed read.
                 &format!(
                     "SELECT users.state, CASE WHEN a.rescue = 0 THEN {HOLD} END,
@@ -144,7 +145,7 @@ impl Db {
     pub fn revoke_all_tokens(&self, username: &str, except: Option<&str>) -> Result<usize> {
         let spare = except.unwrap_or_default();
         let conn = self.conn.lock_recover();
-        let removed = conn.execute(
+        let removed = conn.execute_cached(
             "DELETE FROM app_passwords
               WHERE user_id = (SELECT id FROM users WHERE username = ?1 COLLATE NOCASE)
                 AND token_hash <> ?2",
@@ -155,7 +156,7 @@ impl Db {
 
     /// Revokes one device by its own stored hash, which only that device's requests carry.
     pub fn revoke_token(&self, token_hash: &str) -> Result<bool> {
-        let removed = self.conn.lock_recover().execute(
+        let removed = self.conn.lock_recover().execute_cached(
             "DELETE FROM app_passwords WHERE token_hash = ?1",
             params![token_hash],
         )?;
@@ -172,7 +173,7 @@ impl Db {
         let idle_days = token_idle_days();
         let conn = self.conn.lock_recover();
 
-        let mut removed = conn.execute(
+        let mut removed = conn.execute_cached(
             "DELETE FROM app_passwords WHERE expires_at IS NOT NULL AND expires_at < ?1",
             params![now.to_rfc3339()],
         )?;
@@ -181,7 +182,7 @@ impl Db {
             let cutoff = (now - chrono::Duration::days(idle_days)).to_rfc3339();
             // `created_at` stands in for a token that has never been presented, so a token minted
             // and forgotten is swept on the same schedule as one that was used and abandoned.
-            removed += conn.execute(
+            removed += conn.execute_cached(
                 "DELETE FROM app_passwords WHERE COALESCE(last_used_at, created_at) < ?1",
                 params![cutoff],
             )?;
@@ -204,7 +205,7 @@ impl Db {
             return;
         }
         let conn = self.conn.lock_recover();
-        let _ = conn.execute(
+        let _ = conn.execute_cached(
             "UPDATE app_passwords SET last_used_at = ?1 WHERE token_hash = ?2",
             params![now.to_rfc3339(), token_hash],
         );
@@ -218,14 +219,14 @@ pub(crate) fn insert_device_token(
     label: &str,
 ) -> Result<String> {
     let minted = credentials::mint_token();
-    let user_id: String = conn.query_row(
+    let user_id: String = conn.query_row_cached(
         "SELECT id FROM users WHERE username = ?1 COLLATE NOCASE",
         params![username.trim()],
         |row| row.get(0),
     )?;
     let expires_at = token_ttl_days()
         .map(|days| (chrono::Utc::now() + chrono::Duration::days(days)).to_rfc3339());
-    conn.execute(
+    conn.execute_cached(
         "INSERT INTO app_passwords
              (token, user_id, label, created_at, token_prefix, token_hash, expires_at)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",

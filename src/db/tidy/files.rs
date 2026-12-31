@@ -1,5 +1,6 @@
 //! The files as they were last read.
 
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::edit::{Entry, EntryKind, Keys};
 use crate::lock::LockExt;
@@ -35,7 +36,7 @@ impl Db {
 
     fn tidy_texts(&self, sql: &str) -> Result<Vec<String>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(sql)?;
+        let mut stmt = conn.prepare_cached(sql)?;
         let rows = stmt.query_map([], |row| row.get(0))?;
         rows.collect()
     }
@@ -77,7 +78,7 @@ impl Db {
     }
 
     pub fn tidy_track_count(&self) -> Result<u64> {
-        self.read().query_row(
+        self.read().query_row_cached(
             "SELECT COUNT(*) FROM tidy_files WHERE kind = 'track'",
             [],
             |row| row.get::<_, i64>(0).map(|n| n as u64),
@@ -126,7 +127,7 @@ impl Db {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
         for folder in left {
-            tx.execute("DELETE FROM tidy_files WHERE folder = ?1", params![folder])?;
+            tx.execute_cached("DELETE FROM tidy_files WHERE folder = ?1", params![folder])?;
         }
         tx.commit()
     }

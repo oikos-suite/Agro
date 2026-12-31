@@ -1,5 +1,6 @@
 //! The relay spool: what is staged on the server, and who owns it.
 
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
@@ -12,7 +13,7 @@ impl Db {
     /// total, so it reads the same for a guest holding nothing as for the admin.
     pub fn spool_bytes_for(&self, user_id: &str) -> Result<i64> {
         let conn = self.read();
-        conn.query_row(
+        conn.query_row_cached(
             "SELECT COALESCE(SUM(size_bytes), 0) FROM spool_items WHERE user_id = ?1",
             params![user_id],
             |row| row.get(0),
@@ -29,7 +30,7 @@ impl Db {
     ) -> Result<()> {
         let now = chrono::Utc::now();
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "INSERT INTO spool_items (content_hash, size_bytes, from_device, user_id,
                                       created_at, expires_at)
              VALUES (?1,?2,?3,?4,?5,?6)
@@ -49,7 +50,7 @@ impl Db {
 
     pub fn spool_total_bytes(&self) -> Result<i64> {
         let conn = self.read();
-        conn.query_row(
+        conn.query_row_cached(
             "SELECT COALESCE(SUM(size_bytes),0) FROM spool_items",
             [],
             |r| r.get(0),
@@ -59,7 +60,7 @@ impl Db {
     pub fn spool_contains(&self, content_hash: &str) -> Result<bool> {
         let conn = self.read();
         let found: Option<i64> = conn
-            .query_row(
+            .query_row_cached(
                 "SELECT 1 FROM spool_items WHERE content_hash = ?1",
                 params![content_hash],
                 |r| r.get(0),
@@ -79,7 +80,7 @@ impl Db {
     /// Expired rows go regardless of the budget; that is the TTL, not the quota.
     pub fn spool_evictable_for(&self, user_id: &str, budget: i64) -> Result<Vec<(String, i64)>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT content_hash, size_bytes, expires_at FROM spool_items
               WHERE user_id = ?1 ORDER BY created_at ASC",
         )?;
@@ -104,7 +105,7 @@ impl Db {
     /// Every account with something in the spool, for the periodic sweep.
     pub fn spool_users(&self) -> Result<Vec<String>> {
         let conn = self.read();
-        let mut stmt = conn.prepare("SELECT DISTINCT user_id FROM spool_items")?;
+        let mut stmt = conn.prepare_cached("SELECT DISTINCT user_id FROM spool_items")?;
         let rows = stmt.query_map([], |row| row.get(0))?;
         rows.collect()
     }
@@ -112,7 +113,7 @@ impl Db {
     /// Which account spooled a file, so a fetch can be scoped to it.
     pub fn spool_owner(&self, content_hash: &str) -> Result<Option<String>> {
         let conn = self.read();
-        conn.query_row(
+        conn.query_row_cached(
             "SELECT user_id FROM spool_items WHERE content_hash = ?1",
             params![content_hash],
             |row| row.get(0),
@@ -122,7 +123,7 @@ impl Db {
 
     pub fn spool_delete(&self, content_hash: &str) -> Result<()> {
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "DELETE FROM spool_items WHERE content_hash = ?1",
             params![content_hash],
         )?;

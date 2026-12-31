@@ -8,6 +8,7 @@
 //! - A link nobody has opened or re-shared for [`IDLE_DAYS`] is deleted, and its id is kept as a
 //!   tombstone so `/listen` can tell the visitor it was deleted rather than that it never existed.
 
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
 
@@ -36,7 +37,7 @@ impl Db {
     ) -> Result<Option<String>> {
         let conn = self.conn.lock_recover();
         let id: Option<String> = conn
-            .query_row(
+            .query_row_cached(
                 "SELECT id FROM short_links
                   WHERE user_id = ?1 AND target_url = ?2 AND source IS ?3 AND expires_at IS NULL
                   ORDER BY created_at DESC LIMIT 1",
@@ -45,7 +46,7 @@ impl Db {
             )
             .optional()?;
         if let Some(id) = &id {
-            conn.execute(
+            conn.execute_cached(
                 "UPDATE short_links SET last_shared_at = ?2 WHERE id = ?1",
                 params![id, chrono::Utc::now().timestamp()],
             )?;
@@ -56,7 +57,7 @@ impl Db {
     /// Whether `id` was a link deleted for going unused, as opposed to one that never existed.
     pub fn short_link_retired(&self, id: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        conn.query_row(
+        conn.query_row_cached(
             "SELECT 1 FROM retired_short_links WHERE id = ?1",
             params![id],
             |_| Ok(()),
@@ -77,18 +78,18 @@ impl Db {
         let tx = conn.transaction()?;
         const IDLE: &str =
             "max(created_at, coalesce(last_clicked_at, 0), coalesce(last_shared_at, 0)) < ?1";
-        tx.execute(
+        tx.execute_cached(
             &format!(
                 "INSERT OR REPLACE INTO retired_short_links (id, retired_at)
                  SELECT id, ?2 FROM short_links WHERE {IDLE}"
             ),
             params![idle_before, now],
         )?;
-        let removed = tx.execute(
+        let removed = tx.execute_cached(
             &format!("DELETE FROM short_links WHERE {IDLE}"),
             params![idle_before],
         )?;
-        tx.execute(
+        tx.execute_cached(
             "DELETE FROM retired_short_links WHERE retired_at < ?1",
             params![now - TOMBSTONE_DAYS * DAY_SECS],
         )?;

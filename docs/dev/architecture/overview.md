@@ -42,3 +42,4 @@ reaches into `schema`, and a `db_*` or `schema_*` file beside the folder it belo
 - **The Dashboard Is Sent Once**: Files under `assets/` carry a hash in their name and are kept by the browser for good; everything else is asked about again and answered `304` when it has not changed. Text is sent compressed. See `src/embedded_dashboard.rs`.
 - **Privacy by Default**: Every social feature defaults to disabled (`off`).
 - **Realtime Synchronization**: WebSockets (`/ws/sync`) push cross-device playback handoff, peer presence, synchronized listening jams, and inbox notifications.
+- **A Query Is Compiled Once**: Code in `db/` runs its SQL through `prepare_cached`, or `execute_cached` and `query_row_cached` from `src/db/cached.rs`, so that a connection keeps the compiled statement. A name compared with `COLLATE NOCASE` needs an index with that collation, and SQLite uses none across an `OR` of two such comparisons. `src/db/tests/query_cost.rs` checks both.

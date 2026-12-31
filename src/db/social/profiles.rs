@@ -1,6 +1,7 @@
 //! Profiles, device keys and discovery.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::db::kolbxyz::{NOT_HELD, SHOWN_NAME};
 use crate::db::Db;
 use crate::lock::LockExt;
@@ -10,7 +11,7 @@ impl Db {
     pub fn profile(&self, username: &str) -> Result<Option<Profile>> {
         let conn = self.read();
         let profile = conn
-            .query_row(
+            .query_row_cached(
                 &format!(
                     "SELECT {} FROM users
                       WHERE username = ?1 COLLATE NOCASE AND state = 'active'
@@ -34,7 +35,7 @@ impl Db {
         let conn = self.conn.lock_recover();
         // `COALESCE(?, column)` so omitting a field leaves it alone rather than blanking it — the
         // clients send partial updates and a null must not be a deletion.
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE users
                 SET display_name = COALESCE(?1, display_name),
                     bio          = COALESCE(?2, bio),
@@ -52,7 +53,7 @@ impl Db {
     /// seals a message should read this. Use [`device_keys_for`](Self::device_keys_for).
     pub fn set_public_key(&self, username: &str, public_key: Option<&str>) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE users SET public_key = ?1 WHERE username = ?2 COLLATE NOCASE",
             params![public_key, username.trim()],
         )?;
@@ -78,7 +79,7 @@ impl Db {
         let user = username.trim();
         let device = device_id.trim();
         let key = public_key.trim();
-        conn.execute(
+        conn.execute_cached(
             "INSERT INTO user_device_keys (user_id, device_id, public_key, registered_at)
                   VALUES (?1, ?2, ?3, ?4)
              ON CONFLICT(user_id, device_id) DO UPDATE
@@ -86,7 +87,7 @@ impl Db {
             params![user, device, key, chrono::Utc::now().to_rfc3339()],
         )?;
         if device != LEGACY_DEVICE_ID {
-            conn.execute(
+            conn.execute_cached(
                 "DELETE FROM user_device_keys
                    WHERE user_id = ?1 COLLATE NOCASE AND device_id = ?2 AND public_key = ?3",
                 params![user, LEGACY_DEVICE_ID, key],
@@ -102,7 +103,7 @@ impl Db {
     /// list cannot be used to probe for accounts.
     pub fn device_keys_for(&self, username: &str) -> Result<Vec<DeviceKey>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT device_id, public_key FROM user_device_keys
               WHERE user_id = ?1 COLLATE NOCASE
               ORDER BY registered_at ASC, device_id ASC",
@@ -137,12 +138,12 @@ impl Db {
     /// might still come back for — it is a secret being stored on nobody's behalf.
     pub fn forget_device_key(&self, username: &str, device_id: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let removed = conn.execute(
+        let removed = conn.execute_cached(
             "DELETE FROM user_device_keys WHERE user_id = ?1 COLLATE NOCASE AND device_id = ?2",
             params![username.trim(), device_id.trim()],
         )?;
         Db::forget_presence_for_device_in(&conn, username, device_id.trim())?;
-        conn.execute(
+        conn.execute_cached(
             "DELETE FROM drop_note_ciphertexts WHERE device_id = ?1",
             params![device_id.trim()],
         )?;
@@ -151,7 +152,7 @@ impl Db {
 
     pub fn set_discoverable(&self, username: &str, discoverable: bool) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE users SET discoverable = ?1 WHERE username = ?2 COLLATE NOCASE",
             params![discoverable as i64, username.trim()],
         )?;
@@ -174,7 +175,7 @@ impl Db {
         }
         let pattern = format!("{}%", term.replace(['%', '_'], ""));
         let conn = self.conn.lock_recover();
-        let mut stmt = conn.prepare(&format!(
+        let mut stmt = conn.prepare_cached(&format!(
             "SELECT {} FROM users
               WHERE state = 'active' AND id {NOT_HELD} AND discoverable = 1
                 AND username <> ?1 COLLATE NOCASE
@@ -195,7 +196,7 @@ impl Db {
     /// Accounts waiting to be let in.
     pub fn pending_accounts(&self) -> Result<Vec<Profile>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(&format!(
+        let mut stmt = conn.prepare_cached(&format!(
             "SELECT {} FROM users WHERE state = 'pending' ORDER BY created_at",
             profile_columns()
         ))?;

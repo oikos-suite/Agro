@@ -131,6 +131,8 @@ const SHIPPED: &[&str] = &[
     "a81d6ce293753a30",
     // A holding belongs to an account's device.
     "63811e5c06511096",
+    // Looking names up whatever their case.
+    "b8c4705a804f5c4b",
 ];
 
 fn digest(migration: &str) -> String {

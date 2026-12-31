@@ -1,6 +1,7 @@
 //! The friend graph, blocks and friend codes.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::db::kolbxyz::NOT_HELD;
 use crate::db::Db;
 use crate::lock::LockExt;
@@ -16,11 +17,15 @@ impl Db {
     /// Nor may they see that `subject` is here because of a request they made in another service.
     pub fn friend_state(&self, viewer: &str, subject: &str) -> Result<Option<FriendState>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
+            // Two lookups and not one `OR`, for which SQLite would read the whole table: it does not
+            // use an index across an `OR` that names a collation.
             "SELECT state FROM friendships
-              WHERE (user_id = ?1 COLLATE NOCASE AND friend_id = ?2 COLLATE NOCASE
-                     AND asked_elsewhere = 0)
-                 OR (user_id = ?2 COLLATE NOCASE AND friend_id = ?1 COLLATE NOCASE)",
+              WHERE user_id = ?1 COLLATE NOCASE AND friend_id = ?2 COLLATE NOCASE
+                AND asked_elsewhere = 0
+             UNION ALL
+             SELECT state FROM friendships
+              WHERE user_id = ?2 COLLATE NOCASE AND friend_id = ?1 COLLATE NOCASE",
         )?;
         let states: Vec<FriendState> = stmt
             .query_map(params![viewer.trim(), subject.trim()], |row| {
@@ -55,7 +60,7 @@ impl Db {
             return Ok(false);
         }
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "INSERT OR IGNORE INTO friendships (user_id, friend_id, state, created_at)
              VALUES (?1, ?2, 'pending', ?3)",
             params![
@@ -77,7 +82,7 @@ impl Db {
         let (to, from) = (to.trim().to_lowercase(), from.trim().to_lowercase());
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        let promoted = tx.execute(
+        let promoted = tx.execute_cached(
             "UPDATE friendships SET state = 'accepted', at_kolbxyz = 0, asked_elsewhere = 0
               WHERE user_id = ?1 COLLATE NOCASE AND friend_id = ?2 COLLATE NOCASE
                 AND state = 'pending'",
@@ -86,7 +91,7 @@ impl Db {
         if promoted == 0 {
             return Ok(false);
         }
-        tx.execute(
+        tx.execute_cached(
             "INSERT OR REPLACE INTO friendships (user_id, friend_id, state, created_at)
              VALUES (?1, ?2, 'accepted', ?3)",
             params![to, from, chrono::Utc::now().to_rfc3339()],
@@ -101,7 +106,7 @@ impl Db {
     /// A block is neither: it stays until whoever made it lifts it ([`Self::unblock_user`]).
     pub fn remove_friend(&self, a: &str, b: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let removed = conn.execute(
+        let removed = conn.execute_cached(
             "DELETE FROM friendships
               WHERE state <> 'blocked'
                 AND ((user_id = ?1 COLLATE NOCASE AND friend_id = ?2 COLLATE NOCASE)
@@ -125,7 +130,7 @@ impl Db {
         }
         self.remove_friend(blocker, subject)?;
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "INSERT OR REPLACE INTO friendships (user_id, friend_id, state, created_at)
              VALUES (?1, ?2, 'blocked', ?3)",
             params![
@@ -139,7 +144,7 @@ impl Db {
 
     pub fn unblock_user(&self, blocker: &str, subject: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let removed = conn.execute(
+        let removed = conn.execute_cached(
             "DELETE FROM friendships
               WHERE user_id = ?1 COLLATE NOCASE AND friend_id = ?2 COLLATE NOCASE
                 AND state = 'blocked'",
@@ -203,7 +208,7 @@ impl Db {
               ORDER BY users.username",
             columns = profile_columns(),
         );
-        let mut stmt = conn.prepare(&sql)?;
+        let mut stmt = conn.prepare_cached(&sql)?;
         let edges = stmt
             .query_map(params![username.trim()], |row| {
                 Ok(FriendEdge {
@@ -238,11 +243,11 @@ impl Db {
                 .to_rfc3339(),
         };
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "DELETE FROM friend_codes WHERE user_id = ?1",
             params![owner],
         )?;
-        conn.execute(
+        conn.execute_cached(
             "INSERT INTO friend_codes (code, user_id, created_at, expires_at, used_at)
              VALUES (?1, ?2, ?3, ?4, NULL)",
             params![code.code, code.user_id, code.created_at, code.expires_at],
@@ -253,7 +258,7 @@ impl Db {
     /// Drops an account's outstanding code, for a sheet being closed or the app going away.
     pub fn revoke_friend_codes(&self, user_id: &str) -> Result<()> {
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "DELETE FROM friend_codes WHERE user_id = ?1",
             params![user_id.trim().to_lowercase()],
         )?;
@@ -270,13 +275,13 @@ impl Db {
         let now = chrono::Utc::now().to_rfc3339();
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        let claimed = tx.execute(
+        let claimed = tx.execute_cached(
             "UPDATE friend_codes SET used_at = ?1
               WHERE code = ?2 AND used_at IS NULL AND expires_at > ?1",
             params![now, code.trim()],
         )?;
         let owner = if claimed > 0 {
-            tx.query_row(
+            tx.query_row_cached(
                 "SELECT user_id FROM friend_codes WHERE code = ?1",
                 params![code.trim()],
                 |row| row.get::<_, String>(0),

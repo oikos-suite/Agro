@@ -1,6 +1,7 @@
 //! Reading the catalogue back: cursors and sources.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use rusqlite::{params, OptionalExtension, Result};
 
@@ -11,7 +12,7 @@ impl Db {
     /// audio, so a client that re-reads one it already has simply agrees with itself.
     pub fn catalog_since(&self, since: i64, limit: i64) -> Result<Vec<CatalogRecording>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT r.recording_id, e.embedding, e.dim, e.model, e.version,
                     r.duration_ms, r.title, r.artist, r.album, r.lyrics, r.lyrics_source,
                     r.updated_at
@@ -43,7 +44,7 @@ impl Db {
     /// The source ids known to hold one recording.
     pub fn sources_for_recording(&self, recording_id: &str) -> Result<Vec<String>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT source_uri FROM catalog_sources WHERE recording_id = ?1 ORDER BY source_uri",
         )?;
         let rows = stmt.query_map(params![recording_id], |row| row.get(0))?;
@@ -53,7 +54,7 @@ impl Db {
     /// The recording a source id is known to hold, if any.
     pub fn recording_for_source(&self, source_uri: &str) -> Result<Option<String>> {
         let conn = self.read();
-        conn.query_row(
+        conn.query_row_cached(
             "SELECT recording_id FROM catalog_sources WHERE source_uri = ?1",
             params![source_uri],
             |row| row.get(0),
