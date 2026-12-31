@@ -121,3 +121,22 @@ pub(super) async fn an_unnamed_account_is_the_callers_own() {
         "{activeNodes: [], playbackHandoff: null}"
     );
 }
+
+/// What is synced says when each device last spoke and what it played: its owner's business alone.
+#[tokio::test]
+pub(super) async fn what_is_synced_is_only_ever_the_callers_own() {
+    let h = harness();
+    let heartbeat = r#"mutation { updateHandoff(input: { userId: "alpha", trackUri: "t",
+        trackTitle: "T", artistName: "A", positionMs: 0, durationMs: 1000, isPlaying: true,
+        deviceId: "alpha-phone" }) }"#;
+    assert!(h.run_as(&h.admin, heartbeat).await.errors.is_empty());
+    let ask = "{ synced { devices { deviceId lastHeard { trackTitle } } plays { count } } }";
+
+    let own = h.run_as(&h.admin, ask).await.data.to_string();
+    assert!(own.contains(r#"trackTitle: "T""#), "{own}");
+    let theirs = h.run_as(&h.guest, ask).await;
+    assert_eq!(
+        theirs.data.to_string(),
+        "{synced: {devices: [], plays: {count: 0}}}"
+    );
+}

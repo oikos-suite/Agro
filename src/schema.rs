@@ -42,6 +42,7 @@ mod snapshot_tests;
 pub(crate) mod social;
 mod stats;
 mod sync_offers;
+mod synced;
 pub(crate) mod vault;
 
 pub use stats::StatEntry;
@@ -68,6 +69,7 @@ pub struct Query(
     settings::SettingsQuery,
     stats::StatsQuery,
     sync_offers::SyncOffersQuery,
+    synced::SyncedQuery,
     social::SocialProfileQuery,
     social::SocialFriendsQuery,
     jam::JamQuery,

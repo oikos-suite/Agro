@@ -12,7 +12,7 @@ const POLL_MS = 4000;
 const ACCOUNT = `query Account {
   me { username role }
   kolbxyzSignIn { language }
-  activeNodes { deviceId clientType petname isOnline lanAddress currentTrack }
+  activeNodes { deviceId clientType petname isOnline lastSeenAt lanAddress currentTrack }
   playbackHandoff { trackTitle artistName albumName artworkUrl positionMs durationMs isPlaying updatedAt deviceId encryptedPayload }
 }`;
 

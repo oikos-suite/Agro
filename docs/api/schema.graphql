@@ -907,6 +907,17 @@ type KolbxyzSignIn {
 	language: String
 }
 
+"""
+The last thing played on a device. `encryptedPayload` is as in `playbackHandoff`: when there is
+one, the names beside it are placeholders.
+"""
+type LastHeard {
+	trackTitle: String!
+	artistName: String!
+	at: String!
+	encryptedPayload: String
+}
+
 type LibraryAlbumPayload {
 	id: String!
 	title: String!
@@ -2100,6 +2111,10 @@ type Query {
 	"""
 	syncMode(userId: String!): SyncMode!
 	"""
+	What the caller keeps in step between their devices. Always their own: there is nobody to name.
+	"""
+	synced: Synced!
+	"""
 	Whether the signed-in account is currently quiet.
 	
 	Only ever answered for the caller. There is deliberately no version of this question about
@@ -2603,6 +2618,52 @@ enum SyncMode {
 	the bytes. It cannot be the durable copy, so it never suggests deleting one.
 	"""
 	INDEX_ONLY
+}
+
+"""
+What follows an account from one device to the next, and how fresh it is.
+"""
+type Synced {
+	"""
+	Whichever spoke last first. Their names are in `activeNodes`.
+	"""
+	devices: [SyncedDevice!]!
+	plays: SyncedKind!
+	playlists: SyncedKind!
+	"""
+	Absent when no device has sent any.
+	"""
+	settings: SyncedSettings
+	"""
+	Whether this server keeps backups at all.
+	"""
+	keepsBackups: Boolean!
+}
+
+type SyncedDevice {
+	deviceId: String!
+	"""
+	How many songs it has said it holds.
+	"""
+	tracks: Int!
+	lastBackupAt: String
+	lastHeard: LastHeard
+}
+
+type SyncedKind {
+	count: Int!
+	"""
+	When the last one came or changed. A play may be told to the hour only.
+	"""
+	at: String
+}
+
+type SyncedSettings {
+	at: String!
+	"""
+	Whether the address of a music server is among them, sealed.
+	"""
+	hasServerUrl: Boolean!
 }
 
 input SyncedSettingsInput {
