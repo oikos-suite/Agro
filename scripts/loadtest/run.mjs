@@ -4,6 +4,7 @@
 //   node run.mjs http://127.0.0.1:8700 1500 50 120
 //   (base, sockets, extra GraphQL queries per second, seconds, first account index)
 // LOADTEST_JSON=1 prints raw results instead, for merging several runner processes.
+import { randomInt } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 const [base = "http://127.0.0.1:8700", sockets = 1500, qps = 50, seconds = 120, offset = 0] = process.argv.slice(2);
@@ -50,7 +51,7 @@ function client(u, i) {
     positionMs: 1000 * i, durationMs: 200000, isPlaying: true, deviceId: u.device,
   } }, "heartbeat");
   // Spread the first beats over the interval, as real devices are.
-  setTimeout(() => { beat(); setInterval(beat, 30_000); }, Math.random() * 30_000);
+  setTimeout(() => { void beat(); setInterval(beat, 30_000); }, randomInt(30_000));
   return ws;
 }
 
@@ -61,8 +62,8 @@ for (let i = 0; i < Number(sockets); i++) {
 }
 const reads = setInterval(() => {
   for (let k = 0; k < Number(qps) / 10; k++) {
-    const u = tokens[Math.floor(Math.random() * tokens.length)];
-    gql(u.token, READS[k % READS.length], {}, "query");
+    const u = tokens[randomInt(tokens.length)];
+    void gql(u.token, READS[k % READS.length], {}, "query");
   }
 }, 100);
 
