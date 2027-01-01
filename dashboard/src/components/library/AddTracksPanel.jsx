@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
+import { takeFocus } from '../../focus.js';
 import { coverUrl, searchTracks } from '../../playlistApi.js';
 import { tr } from '../../language/tr.js';
 
@@ -40,7 +41,7 @@ export default function AddTracksPanel({ username, onAdd, onClose, onUnauthorize
       <label className="browse-search">
         <Search size={13} />
         <input
-          autoFocus
+          ref={takeFocus}
           value={search}
           placeholder={tr('Search your library')}
           onChange={(event) => setSearch(event.target.value)}

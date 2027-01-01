@@ -20,9 +20,9 @@ const NONCE_BYTES = 12;
 const INFO_PRESENCE = 'agro/v1/presence';
 
 const utf8 = (text) => new TextEncoder().encode(text);
-const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-const toBase64 = (bytes) => btoa(String.fromCharCode(...bytes));
-const fromHex = (hex) => Uint8Array.from(hex.trim().match(/../g) ?? [], (pair) => parseInt(pair, 16));
+const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.codePointAt(0));
+const toBase64 = (bytes) => btoa(String.fromCodePoint(...bytes));
+const fromHex = (hex) => Uint8Array.from(hex.trim().match(/../g) ?? [], (pair) => Number.parseInt(pair, 16));
 
 /** `nonce || ciphertext || tag`, as every sealed value from a device is laid out. */
 async function openSealed(sealed, rawKey) {

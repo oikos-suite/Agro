@@ -46,14 +46,20 @@ export default function AuthScreen({ onSignedIn, sso = { enabled: false }, ssoEr
     if (event.target.value) setTouched((prev) => ({ ...prev, [name]: true }));
   };
 
+  /** Another try: whatever the last one came back with is over. */
+  function begin() {
+    setBusy(true);
+    setError('');
+    onDismissSsoError?.();
+  }
+
   async function handleSignIn(event) {
     event.preventDefault();
     if (!username.trim() || !passphrase) {
       setTouched({ username: true, passphrase: true });
       return;
     }
-    setBusy(true);
-    setError('');
+    begin();
     try {
       const session = await login(username, passphrase, needsCode ? totpCode : undefined);
       // The passphrase is in hand only now, so this is when what your devices seal can be opened.
@@ -81,8 +87,7 @@ export default function AuthScreen({ onSignedIn, sso = { enabled: false }, ssoEr
 
   async function handleSignUp(event) {
     event.preventDefault();
-    setBusy(true);
-    setError('');
+    begin();
     try {
       const res = await fetch('/api/v1/signup', {
         method: 'POST',
@@ -238,11 +243,7 @@ export default function AuthScreen({ onSignedIn, sso = { enabled: false }, ssoEr
           </>
         )}
 
-        {ssoError && (
-          <p className="auth-error" role="alert" onClick={onDismissSsoError}>
-            {ssoError}
-          </p>
-        )}
+        {ssoError && <p className="auth-error" role="alert">{ssoError}</p>}
         {error && <p className="auth-error" role="alert">{error}</p>}
 
         <button type="submit" className="auth-submit" disabled={busy}>
