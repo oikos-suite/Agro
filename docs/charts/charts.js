@@ -1,5 +1,4 @@
 const DEFAULT_SERVER = 'https://agro.kolbxyz.xyz';
-const STORAGE_KEY = 'agro_charts_server';
 const TOP_N = 20;
 const SKELETON_ROWS = 12;
 // The server only knows whole UTC days, so "last day" is today plus yesterday: a single bucket
@@ -13,31 +12,7 @@ const WINDOWS = [
 let days = 7;
 let requestId = 0;
 
-function readStoredServer() {
-  try {
-    return localStorage.getItem(STORAGE_KEY);
-  } catch (e) {
-    return null;
-  }
-}
-function writeStoredServer(value) {
-  try {
-    localStorage.setItem(STORAGE_KEY, value);
-  } catch (e) {
-    // Private browsing, blocked storage, etc. — the ?server= override or the default still
-    // work for this page load, so there is nothing to recover from here.
-  }
-}
-
-function resolveServer() {
-  const fromQuery = new URLSearchParams(window.location.search).get('server');
-  if (fromQuery) return fromQuery.replace(/\/$/, '');
-  const stored = readStoredServer();
-  if (stored) return stored.replace(/\/$/, '');
-  return DEFAULT_SERVER;
-}
-
-let server = resolveServer();
+let server = storedServer() ?? DEFAULT_SERVER;
 
 const serverDisplay = document.getElementById('server-display');
 const chartCard = document.getElementById('chart-card');
@@ -223,8 +198,9 @@ function loadChart() {
     });
 }
 
-function openServerModal() {
-  serverInput.value = server;
+function openServerModal(address = server) {
+  serverInput.value = address;
+  serverInput.setCustomValidity('');
   serverDialog.showModal();
   serverInput.focus();
 }
@@ -232,16 +208,24 @@ function closeServerModal() {
   serverDialog.close();
 }
 function saveServer() {
-  let val = serverInput.value.trim();
-  if (!val) return;
-  if (!/^https?:\/\//i.test(val)) val = 'https://' + val;
-  server = val.replace(/\/$/, '');
-  writeStoredServer(server);
+  const address = addressOf(serverInput.value);
+  if (!address) {
+    serverInput.setCustomValidity('Type the address of a server, such as agro.example.com.');
+    serverInput.reportValidity();
+    return;
+  }
+  server = address;
+  storeServer(server);
   renderServerDisplay();
   closeServerModal();
   loadChart();
 }
 
+serverInput.addEventListener('input', () => serverInput.setCustomValidity(''));
+
 renderServerDisplay();
 buildWindowSwitcher();
 loadChart();
+// A link may name a server. It is only shown: nothing is asked of it until the visitor says so.
+const named = addressOf(new URLSearchParams(window.location.search).get('server') ?? '');
+if (named && named !== server) openServerModal(named);
