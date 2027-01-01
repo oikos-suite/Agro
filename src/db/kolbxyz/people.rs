@@ -7,6 +7,7 @@
 
 use super::links::insert_link;
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::db::identity::{Account, AccountState, Role, Trust};
 use crate::lock::LockExt;
 use rusqlite::{params, Connection, OptionalExtension, Result};
@@ -24,7 +25,7 @@ impl Db {
     /// Who this account's person is over there, if it has one.
     pub fn kolbxyz_look(&self, username: &str) -> Result<Option<Person>> {
         self.read()
-            .query_row(
+            .query_row_cached(
                 "SELECT l.subject, l.name, l.picture, l.animal, l.coat, l.planet, l.colour, l.language
                    FROM kolbxyz_links l JOIN users u ON u.id = l.user_id
                   WHERE u.username = ?1 COLLATE NOCASE",
@@ -49,7 +50,7 @@ impl Db {
 
     /// Records which language a person has just chosen here, once their account has taken it.
     pub fn set_kolbxyz_language(&self, subject: &str, language: &str) -> Result<()> {
-        self.conn.lock_recover().execute(
+        self.conn.lock_recover().execute_cached(
             "UPDATE kolbxyz_links SET language = ?2 WHERE subject = ?1",
             params![subject, language],
         )?;
@@ -59,7 +60,7 @@ impl Db {
     /// Records what a person is called, looks like and speaks now.
     pub fn refresh_kolbxyz_person(&self, person: &Person) -> Result<()> {
         let look = &person.look;
-        self.conn.lock_recover().execute(
+        self.conn.lock_recover().execute_cached(
             "UPDATE kolbxyz_links
                 SET name = ?2, picture = ?3, animal = ?4, coat = ?5, planet = ?6, colour = ?7,
                     language = ?8
@@ -83,7 +84,7 @@ impl Db {
     /// Everyone from before who has not, and whoever lost the kolbxyz account it was tied to but
     /// has the passphrase. Not those the administrator closed, which no passphrase claims.
     pub fn has_unclaimed_accounts(&self) -> Result<bool> {
-        self.read().query_row(
+        self.read().query_row_cached(
             "SELECT EXISTS (
                  SELECT 1 FROM users u LEFT JOIN kolbxyz_links l ON l.user_id = u.id
                   WHERE u.state = 'active'
@@ -111,7 +112,7 @@ impl Db {
         let mut account =
             crate::db::identity::insert_account(&tx, &key, &hash, Role::Member, state)?;
         account.trust = Trust::New;
-        tx.execute(
+        tx.execute_cached(
             "UPDATE users SET trust = ?2, passphrase_is_usable = 0 WHERE id = ?1",
             params![account.id, Trust::New.as_str()],
         )?;
@@ -135,7 +136,8 @@ fn free_key(conn: &Connection, name: &str) -> Result<String> {
         "" => "someone",
         plain => plain,
     };
-    let mut taken = conn.prepare("SELECT 1 FROM users WHERE username = ?1 COLLATE NOCASE")?;
+    let mut taken =
+        conn.prepare_cached("SELECT 1 FROM users WHERE username = ?1 COLLATE NOCASE")?;
     let mut key = plain.to_string();
     let mut number = 1;
     while taken.exists(params![key])? {

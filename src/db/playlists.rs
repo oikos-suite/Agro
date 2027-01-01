@@ -8,6 +8,7 @@
 //! are `db::playlist_items`, edits to them `db::playlist_edits`, and who keeps a live copy
 //! `db::playlist_followers`.
 
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
 
@@ -64,7 +65,7 @@ pub(crate) fn playlist_from_row(row: &rusqlite::Row<'_>) -> Result<Playlist> {
 /// playlist or its items goes through here, inside the same transaction as the write itself.
 pub(crate) fn bump_revision(conn: &rusqlite::Connection, playlist_id: &str) -> Result<i64> {
     let now = chrono::Utc::now().to_rfc3339();
-    conn.query_row(
+    conn.query_row_cached(
         "UPDATE playlists SET revision = revision + 1, updated_at = ?1 WHERE id = ?2 RETURNING revision",
         params![now, playlist_id],
         |row| row.get(0),
@@ -85,7 +86,7 @@ impl Db {
         let now = chrono::Utc::now().to_rfc3339();
         let (is_public, friends_only) = visibility.flags();
 
-        conn.execute(
+        conn.execute_cached(
             "INSERT INTO playlists (id, user_id, title, description, is_public, friends_only, created_at, updated_at)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
             params![id, user_id, title, description, is_public as i32, friends_only as i32, now, now],
@@ -109,7 +110,7 @@ impl Db {
     /// Fetches a playlist by ID.
     pub fn get_playlist(&self, id: &str) -> Result<Option<Playlist>> {
         let conn = self.read();
-        conn.query_row(
+        conn.query_row_cached(
             &format!("SELECT {PLAYLIST_COLUMNS} FROM playlists WHERE id = ?1"),
             params![id],
             playlist_from_row,
@@ -144,7 +145,7 @@ impl Db {
         params: impl rusqlite::Params,
     ) -> Result<Vec<Playlist>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(&format!(
+        let mut stmt = conn.prepare_cached(&format!(
             "SELECT {PLAYLIST_COLUMNS} FROM playlists {clause}"
         ))?;
         let rows = stmt.query_map(params, playlist_from_row)?;
@@ -164,7 +165,7 @@ impl Db {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
         let current: Option<i32> = tx
-            .query_row(
+            .query_row_cached(
                 "SELECT edit_access FROM playlists WHERE id = ?1 AND user_id = ?2",
                 params![playlist_id, user_id],
                 |row| row.get(0),
@@ -175,7 +176,7 @@ impl Db {
         };
         let edit_access = EditAccess::from_stored(current).clamped_to(visibility);
         let (is_public, friends_only) = visibility.flags();
-        tx.execute(
+        tx.execute_cached(
             "UPDATE playlists SET is_public = ?1, friends_only = ?2, edit_access = ?3 WHERE id = ?4",
             params![
                 is_public as i32,
@@ -196,7 +197,7 @@ impl Db {
     pub fn delete_playlist(&self, playlist_id: &str, user_id: &str) -> Result<bool> {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        let count = tx.execute(
+        let count = tx.execute_cached(
             "DELETE FROM playlists WHERE id = ?1 AND user_id = ?2",
             params![playlist_id, user_id],
         )?;
@@ -207,7 +208,7 @@ impl Db {
                 "blends",
                 "blend_members",
             ] {
-                tx.execute(
+                tx.execute_cached(
                     &format!("DELETE FROM {table} WHERE playlist_id = ?1"),
                     params![playlist_id],
                 )?;

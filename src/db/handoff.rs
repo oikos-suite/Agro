@@ -1,5 +1,6 @@
 //! The handoff: what each device is playing, so another one can pick it up.
 
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, Result};
 
@@ -29,7 +30,7 @@ impl Db {
     ) -> Result<()> {
         let conn = self.conn.lock_recover();
         let now = chrono::Utc::now().to_rfc3339();
-        conn.execute(
+        conn.execute_cached(
             "INSERT INTO handoff_state (user_id, track_uri, track_title, artist_name, album_name, artwork_url, position_ms, is_playing, device_id, updated_at, queue_json, queue_index, duration_ms, content_hash, encrypted_payload)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
              ON CONFLICT(user_id, device_id) DO UPDATE SET
@@ -108,7 +109,7 @@ impl Db {
         // `updated_at` is an RFC 3339 stamp written by this process, always at the same offset, so
         // it orders lexicographically — no date parsing, which would fail silently to NULL and
         // scramble the order rather than erroring.
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT track_uri, track_title, artist_name, album_name, artwork_url, position_ms,
                     is_playing, device_id, updated_at, queue_json, queue_index, duration_ms,
                     content_hash, encrypted_payload

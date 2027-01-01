@@ -14,6 +14,7 @@
 //! overwrite it — an artist whose name flickers between two taggings would otherwise rewrite every
 //! subscriber's list on every publish, and neither spelling is more correct than the other.
 
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::lock::LockExt;
 use crate::norm::normalize_artist;
@@ -65,7 +66,7 @@ impl Db {
 
         let conn = self.conn.lock_recover();
         let existing: Option<(String, Option<String>)> = conn
-            .query_row(
+            .query_row_cached(
                 "SELECT artist_id, external_id FROM artists WHERE norm_name = ?1",
                 params![norm],
                 |row| Ok((row.get(0)?, row.get(1)?)),
@@ -75,7 +76,7 @@ impl Db {
         if let Some((id, current_external)) = existing {
             if current_external.is_none() {
                 if let Some(external) = external_id.filter(|e| !e.trim().is_empty()) {
-                    conn.execute(
+                    conn.execute_cached(
                         "UPDATE artists SET external_id = ?1 WHERE artist_id = ?2",
                         params![external.trim(), id],
                     )?;
@@ -85,7 +86,7 @@ impl Db {
         }
 
         let id = uuid::Uuid::new_v4().to_string();
-        conn.execute(
+        conn.execute_cached(
             "INSERT INTO artists (artist_id, norm_name, display_name, external_id, created_at)
              VALUES (?1, ?2, ?3, ?4, strftime('%s','now'))",
             params![
@@ -112,7 +113,7 @@ impl Db {
         let Some(id) = self.upsert_artist(name, None)? else {
             return Ok(None);
         };
-        self.conn.lock_recover().execute(
+        self.conn.lock_recover().execute_cached(
             "UPDATE catalog_recordings SET artist_id = ?1 WHERE recording_id = ?2",
             params![id, recording_id],
         )?;
@@ -122,7 +123,7 @@ impl Db {
     pub fn artist_by_id(&self, artist_id: &str) -> Result<Option<Artist>> {
         self.conn
             .lock_recover()
-            .query_row(
+            .query_row_cached(
                 "SELECT artist_id, norm_name, display_name, external_id
                    FROM artists WHERE artist_id = ?1",
                 params![artist_id],
@@ -153,7 +154,7 @@ impl Db {
         let Some(id) = self.upsert_artist(display_name, external_id)? else {
             return Ok(None);
         };
-        self.conn.lock_recover().execute(
+        self.conn.lock_recover().execute_cached(
             "INSERT OR IGNORE INTO artist_subscriptions (user_id, artist_id, since_at)
              VALUES (?1, ?2, strftime('%s','now'))",
             params![user_id, id],
@@ -162,7 +163,7 @@ impl Db {
     }
 
     pub fn unsubscribe_artist(&self, user_id: &str, artist_id: &str) -> Result<bool> {
-        let removed = self.conn.lock_recover().execute(
+        let removed = self.conn.lock_recover().execute_cached(
             "DELETE FROM artist_subscriptions WHERE user_id = ?1 AND artist_id = ?2",
             params![user_id, artist_id],
         )?;
@@ -171,7 +172,7 @@ impl Db {
 
     pub fn subscribed_artists(&self, user_id: &str) -> Result<Vec<Artist>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT a.artist_id, a.norm_name, a.display_name, a.external_id
                FROM artist_subscriptions s
                JOIN artists a ON a.artist_id = s.artist_id
@@ -201,7 +202,7 @@ impl Db {
         let found: Option<i64> = self
             .conn
             .lock_recover()
-            .query_row(
+            .query_row_cached(
                 "SELECT 1 FROM artist_subscriptions s
                    JOIN artists a ON a.artist_id = s.artist_id
                   WHERE s.user_id = ?1 AND a.norm_name = ?2",
@@ -228,7 +229,7 @@ impl Db {
         limit: i64,
     ) -> Result<Vec<ArtistRelease>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT r.recording_id, r.artist_id, a.display_name, r.title, r.album, r.updated_at
                FROM catalog_recordings r
                JOIN artist_subscriptions s ON s.artist_id = r.artist_id

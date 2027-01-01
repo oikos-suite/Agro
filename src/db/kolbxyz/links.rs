@@ -2,6 +2,7 @@
 
 use super::hand_over::friends_are_ours_again;
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::db::identity::Account;
 use crate::lock::LockExt;
 use rusqlite::{params, Connection, OptionalExtension, Result};
@@ -11,7 +12,7 @@ impl Db {
     pub fn account_for_kolbxyz(&self, subject: &str) -> Result<Option<Account>> {
         let username: Option<String> = self
             .read()
-            .query_row(
+            .query_row_cached(
                 "SELECT u.username FROM kolbxyz_links l JOIN users u ON u.id = l.user_id
                   WHERE l.subject = ?1",
                 params![subject],
@@ -26,7 +27,7 @@ impl Db {
 
     pub fn kolbxyz_link(&self, username: &str) -> Result<Option<Link>> {
         self.read()
-            .query_row(
+            .query_row_cached(
                 "SELECT l.subject, l.name, l.linked_at FROM kolbxyz_links l
                    JOIN users u ON u.id = l.user_id
                   WHERE u.username = ?1 COLLATE NOCASE",
@@ -45,7 +46,7 @@ impl Db {
     /// Every link, as username, kolbxyz name and standing.
     pub fn kolbxyz_links(&self) -> Result<Vec<(String, String, String)>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT u.username, l.name, l.standing FROM kolbxyz_links l
                JOIN users u ON u.id = l.user_id ORDER BY u.username",
         )?;
@@ -61,7 +62,7 @@ impl Db {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
         let user_id: String = tx
-            .query_row(
+            .query_row_cached(
                 "SELECT id FROM users WHERE username = ?1 COLLATE NOCASE",
                 params![username.trim()],
                 |row| row.get(0),
@@ -69,7 +70,7 @@ impl Db {
             .optional()?
             .ok_or(LinkRefused::NoSuchAccount)?;
         let standing: Option<String> = tx
-            .query_row(
+            .query_row_cached(
                 "SELECT standing FROM kolbxyz_links WHERE user_id = ?1",
                 params![user_id],
                 |row| row.get(0),
@@ -78,7 +79,7 @@ impl Db {
         match standing.as_deref() {
             None => {}
             Some("deleted" | "unknown") => {
-                tx.execute(
+                tx.execute_cached(
                     "DELETE FROM kolbxyz_links WHERE user_id = ?1",
                     params![user_id],
                 )?;
@@ -93,7 +94,7 @@ impl Db {
 
     /// Whether the administrator lets this account in, whatever kolbxyz has to say about it.
     pub fn may_link_kolbxyz(&self, username: &str) -> Result<bool> {
-        self.read().query_row(
+        self.read().query_row_cached(
             "SELECT EXISTS (SELECT 1 FROM users
                              WHERE username = ?1 COLLATE NOCASE AND state = 'active')",
             params![username.trim()],
@@ -110,11 +111,11 @@ impl Db {
         let tx = conn.transaction()?;
         let owner = "(SELECT id FROM users WHERE username = ?1 COLLATE NOCASE)";
         friends_are_ours_again(&tx, Some(username))?;
-        let unlinked = tx.execute(
+        let unlinked = tx.execute_cached(
             &format!("DELETE FROM kolbxyz_links WHERE user_id = {owner}"),
             params![username.trim()],
         )?;
-        tx.execute(
+        tx.execute_cached(
             &format!(
                 "DELETE FROM app_passwords WHERE user_id = {owner} AND kolbxyz_session IS NOT NULL"
             ),
@@ -131,7 +132,7 @@ pub(super) fn insert_link(
     person: &Person,
 ) -> Result<(), LinkRefused> {
     let taken = conn
-        .query_row(
+        .query_row_cached(
             "SELECT 1 FROM kolbxyz_links WHERE subject = ?1",
             params![person.id],
             |_| Ok(()),
@@ -141,7 +142,7 @@ pub(super) fn insert_link(
         return Err(LinkRefused::PersonTaken);
     }
     let now = chrono::Utc::now();
-    conn.execute(
+    conn.execute_cached(
         "INSERT INTO kolbxyz_links
              (user_id, subject, name, picture, animal, coat, planet, colour, language,
               linked_at, standing_since, asked_at)

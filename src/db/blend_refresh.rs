@@ -3,6 +3,7 @@
 //! Lazy on purpose: a blend nobody opens is never computed, and there is no timer to run. The read
 //! that finds one due pays for one aggregate query per member, over the scrobbles index.
 
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, Result};
 
@@ -62,7 +63,7 @@ impl Db {
 
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        tx.execute(
+        tx.execute_cached(
             "DELETE FROM playlist_items WHERE playlist_id = ?1",
             params![playlist_id],
         )?;
@@ -77,7 +78,7 @@ impl Db {
             };
             insert_item(&tx, playlist_id, position as i32, &pick.from[0], &item)?;
         }
-        tx.execute(
+        tx.execute_cached(
             "UPDATE blends SET refreshed_at = ?2 WHERE playlist_id = ?1",
             params![playlist_id, now.to_rfc3339()],
         )?;
@@ -91,14 +92,14 @@ impl Db {
     fn empty_waiting_blend(&self, playlist_id: &str) -> Result<Option<i64>> {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        let removed = tx.execute(
+        let removed = tx.execute_cached(
             "DELETE FROM playlist_items WHERE playlist_id = ?1",
             params![playlist_id],
         )?;
         if removed == 0 {
             return Ok(None);
         }
-        tx.execute(
+        tx.execute_cached(
             "UPDATE blends SET refreshed_at = NULL WHERE playlist_id = ?1",
             params![playlist_id],
         )?;
@@ -110,7 +111,7 @@ impl Db {
     /// One account's most-played tracks since `since`, most-played first.
     fn taste(&self, username: &str, since: Option<&str>) -> Result<Vec<TasteTrack>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT track_title, artist_name, MAX(album_name), MAX(duration_secs), COUNT(*) AS plays
                FROM scrobbles
               WHERE user_id = ?1 AND (?2 IS NULL OR played_at >= ?2)

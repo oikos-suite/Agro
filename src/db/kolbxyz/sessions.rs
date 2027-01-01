@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::credentials::hash_token;
+use crate::db::cached::CachedStatements;
 use crate::db::identity::insert_device_token;
 use crate::lock::LockExt;
 use rusqlite::{params, Result};
@@ -36,11 +37,11 @@ impl Db {
         // Together, because a sign-in no device depends on is one to close.
         let tx = conn.transaction()?;
         let token = insert_device_token(&tx, username, label)?;
-        tx.execute(
+        tx.execute_cached(
             "INSERT INTO kolbxyz_sessions (id, token_sealed, asked_at) VALUES (?1, ?2, 0)",
             params![id, token_sealed],
         )?;
-        tx.execute(
+        tx.execute_cached(
             "UPDATE app_passwords SET kolbxyz_session = ?2, proved_until = ?3 WHERE token = ?1",
             params![hash_token(&token), id, proved_until],
         )?;
@@ -61,7 +62,7 @@ impl Db {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
         let token = insert_device_token(&tx, username, label)?;
-        tx.execute(
+        tx.execute_cached(
             "UPDATE app_passwords
                 SET kolbxyz_session = (SELECT kolbxyz_session FROM app_passwords WHERE token = ?2)
               WHERE token = ?1",
@@ -84,7 +85,7 @@ impl Db {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
         let token = insert_device_token(&tx, username, "admin-link")?;
-        tx.execute(
+        tx.execute_cached(
             "UPDATE app_passwords SET rescue = 1, expires_at = ?2, proved_until = ?3
               WHERE token = ?1",
             params![hash_token(&token), until.to_rfc3339(), until.timestamp()],
@@ -97,18 +98,18 @@ impl Db {
     pub fn end_kolbxyz_session(&self, id: &str) -> Result<usize> {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        let devices = tx.execute(
+        let devices = tx.execute_cached(
             "DELETE FROM app_passwords WHERE kolbxyz_session = ?1",
             params![id],
         )?;
-        tx.execute("DELETE FROM kolbxyz_sessions WHERE id = ?1", params![id])?;
+        tx.execute_cached("DELETE FROM kolbxyz_sessions WHERE id = ?1", params![id])?;
         tx.commit()?;
         Ok(devices)
     }
 
     /// Records that a sign-in was asked about just now and still stands.
     pub fn kolbxyz_session_stands(&self, id: &str) -> Result<()> {
-        self.conn.lock_recover().execute(
+        self.conn.lock_recover().execute_cached(
             "UPDATE kolbxyz_sessions SET asked_at = ?2 WHERE id = ?1",
             params![id, chrono::Utc::now().timestamp()],
         )?;
@@ -134,7 +135,7 @@ impl Db {
 
     fn sessions_where(&self, rest: &str, params: impl rusqlite::Params) -> Result<Vec<Session>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(&format!(
+        let mut stmt = conn.prepare_cached(&format!(
             "SELECT id, token_sealed FROM kolbxyz_sessions WHERE {rest}"
         ))?;
         let rows = stmt.query_map(params, |row| {

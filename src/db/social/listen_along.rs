@@ -1,6 +1,7 @@
 //! Listen-along pairings between a listener and a host.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
@@ -9,7 +10,7 @@ impl Db {
     /// Tunes `listener` in to `host`, replacing whatever they were following.
     pub fn set_listen_along(&self, listener: &str, host: &str) -> Result<()> {
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "INSERT OR REPLACE INTO listen_along (listener_id, host_id, started_at)
              VALUES (?1, ?2, ?3)",
             params![
@@ -23,7 +24,7 @@ impl Db {
 
     pub fn clear_listen_along(&self, listener: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let removed = conn.execute(
+        let removed = conn.execute_cached(
             "DELETE FROM listen_along WHERE listener_id = ?1 COLLATE NOCASE",
             params![listener.trim()],
         )?;
@@ -33,7 +34,7 @@ impl Db {
     pub fn listen_along_of(&self, listener: &str) -> Result<Option<ListenAlong>> {
         let conn = self.read();
         let row = conn
-            .query_row(
+            .query_row_cached(
                 "SELECT listener_id, host_id, started_at FROM listen_along
                   WHERE listener_id = ?1 COLLATE NOCASE",
                 params![listener.trim()],
@@ -58,7 +59,7 @@ impl Db {
         // the same mutex.
         let listeners: Vec<String> = {
             let conn = self.conn.lock_recover();
-            let mut stmt = conn.prepare(
+            let mut stmt = conn.prepare_cached(
                 "SELECT listener_id FROM listen_along WHERE host_id = ?1 COLLATE NOCASE",
             )?;
             let rows = stmt

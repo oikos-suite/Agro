@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::credentials;
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, Connection, OptionalExtension, Result};
 
@@ -18,7 +19,7 @@ impl Db {
     /// that was stored in the clear should not survive the change that stopped storing it that way.
     pub fn migrate_credentials(&self) -> Result<usize> {
         let conn = self.conn.lock_recover();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT id, api_key FROM users WHERE passphrase_hash = '' AND api_key <> ''",
         )?;
         let pending: Vec<(String, String)> = stmt
@@ -31,7 +32,7 @@ impl Db {
             let Ok(hash) = credentials::hash_passphrase(&api_key) else {
                 continue;
             };
-            conn.execute(
+            conn.execute_cached(
                 "UPDATE users SET passphrase_hash = ?1 WHERE id = ?2",
                 params![hash, id],
             )?;
@@ -47,7 +48,7 @@ impl Db {
     /// The same, with `hold` deciding what besides the administrator may close it.
     pub(super) fn account_held_by(&self, username: &str, hold: &str) -> Result<Option<Account>> {
         let conn = self.read();
-        conn.query_row(
+        conn.query_row_cached(
             &format!(
                 "SELECT {} FROM users WHERE username = ?1 COLLATE NOCASE",
                 account_columns(hold)
@@ -60,7 +61,7 @@ impl Db {
 
     pub fn list_accounts(&self) -> Result<Vec<Account>> {
         let conn = self.conn.lock_recover();
-        let mut stmt = conn.prepare(&format!(
+        let mut stmt = conn.prepare_cached(&format!(
             "SELECT {} FROM users ORDER BY created_at ASC",
             account_columns(HOLD)
         ))?;
@@ -97,7 +98,7 @@ impl Db {
         }
         let stored: Option<String> = {
             let conn = self.read();
-            conn.query_row(
+            conn.query_row_cached(
                 "SELECT passphrase_hash FROM users WHERE username = ?1 COLLATE NOCASE",
                 params![username.trim()],
                 |row| row.get(0),
@@ -152,7 +153,7 @@ impl Db {
                 .map_err(|e| format!("could not change the passphrase: {e}"))?;
             // Also marks the passphrase usable: an SSO account whose owner sets one for the
             // first time now has a second way in, which is what lets them unlink the identity.
-            tx.execute(
+            tx.execute_cached(
                 "UPDATE users SET passphrase_hash = ?2, passphrase_is_usable = 1
                   WHERE username = ?1 COLLATE NOCASE",
                 params![username.trim(), hash],
@@ -162,7 +163,7 @@ impl Db {
             // Absent when the account never enrolled a vault key. There is nothing to re-seal, and
             // the client will enrol one at its next login.
             if let Some((salt, wrapped)) = vault {
-                tx.execute(
+                tx.execute_cached(
                     "UPDATE users SET vault_salt = ?2, vault_key_wrapped = ?3
                       WHERE username = ?1 COLLATE NOCASE",
                     params![username.trim(), salt, wrapped],
@@ -191,7 +192,7 @@ impl Db {
         let hash = credentials::hash_passphrase(&passphrase)?;
         self.conn
             .lock_recover()
-            .execute(
+            .execute_cached(
                 "UPDATE users SET passphrase_hash = ?2, passphrase_is_usable = 1
                   WHERE username = ?1 COLLATE NOCASE",
                 params![username.trim(), hash],
@@ -203,7 +204,7 @@ impl Db {
     /// How many admins the server has. Guards the last one against removal or demotion.
     pub fn admin_count(&self) -> Result<i64> {
         let conn = self.read();
-        conn.query_row(
+        conn.query_row_cached(
             "SELECT COUNT(*) FROM users WHERE role = 'admin'",
             [],
             |row| row.get(0),
@@ -226,7 +227,7 @@ pub(crate) fn insert_account(
     } else {
         DEFAULT_GUEST_QUOTA
     };
-    conn.execute(
+    conn.execute_cached(
         // No `settings_key`: the server does not mint the key to its users' settings any more. The
         // client generates one and enrols it sealed, through `enrol_vault_key`.
         "INSERT INTO users

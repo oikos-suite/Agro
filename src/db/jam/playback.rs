@@ -1,6 +1,7 @@
 //! What a jam is playing, and skip votes.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::lock::LockExt;
 use rusqlite::{params, Result};
@@ -17,11 +18,11 @@ impl Db {
     pub fn vote_skip(&self, jam_id: &str, track_id: &str, username: &str) -> Result<bool> {
         let needed = self.jam_skips_needed(jam_id)?;
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "INSERT OR IGNORE INTO jam_skips (jam_id, track_id, username) VALUES (?1, ?2, ?3)",
             params![jam_id, track_id, username.trim().to_lowercase()],
         )?;
-        let votes: i64 = conn.query_row(
+        let votes: i64 = conn.query_row_cached(
             "SELECT COUNT(*) FROM jam_skips WHERE track_id = ?1",
             params![track_id],
             |row| row.get(0),
@@ -32,12 +33,12 @@ impl Db {
     /// Skip votes on one track, and whether this account is among them.
     pub fn jam_skip_state(&self, track_id: &str, viewer: &str) -> Result<(i64, bool)> {
         let conn = self.read();
-        let votes: i64 = conn.query_row(
+        let votes: i64 = conn.query_row_cached(
             "SELECT COUNT(*) FROM jam_skips WHERE track_id = ?1",
             params![track_id],
             |row| row.get(0),
         )?;
-        let mine: i64 = conn.query_row(
+        let mine: i64 = conn.query_row_cached(
             "SELECT COUNT(*) FROM jam_skips WHERE track_id = ?1 AND username = ?2 COLLATE NOCASE",
             params![track_id, viewer.trim()],
             |row| row.get(0),
@@ -51,7 +52,7 @@ impl Db {
             return Ok(None);
         };
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT title, artist, artwork_url, duration_ms, is_live, added_by, added_by_device,
                     content_hash
                FROM jam_tracks WHERE id = ?1",
@@ -98,7 +99,7 @@ impl Db {
 
     pub fn set_jam_now_playing(&self, jam_id: &str, track_id: &str) -> Result<()> {
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "UPDATE jams SET now_playing_id = ?2, started_at = ?3 WHERE id = ?1",
             params![jam_id, track_id, chrono::Utc::now().to_rfc3339()],
         )?;
@@ -107,7 +108,7 @@ impl Db {
 
     pub fn clear_jam_now_playing(&self, jam_id: &str) -> Result<()> {
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "UPDATE jams SET now_playing_id = NULL, started_at = NULL WHERE id = ?1",
             params![jam_id],
         )?;
@@ -116,7 +117,7 @@ impl Db {
 
     pub fn mark_jam_track_played(&self, jam_id: &str, track_id: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE jam_tracks SET state = 'played', played = 1 WHERE id = ?1 AND jam_id = ?2",
             params![track_id, jam_id],
         )?;

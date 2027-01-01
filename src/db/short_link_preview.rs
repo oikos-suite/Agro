@@ -5,6 +5,7 @@
 //! They are library metadata the sharer chose to put on a public link — never anything about
 //! whoever opens it.
 
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
 
@@ -36,7 +37,7 @@ impl Db {
             return Ok(());
         }
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "UPDATE short_links SET title = COALESCE(?2, title), subtitle = COALESCE(?3, subtitle)
              WHERE id = ?1",
             params![id, title, subtitle],
@@ -48,7 +49,7 @@ impl Db {
     pub fn short_link_preview(&self, id: &str) -> Result<Option<LinkPreview>> {
         let conn = self.read();
         let row: Option<(Option<String>, Option<String>)> = conn
-            .query_row(
+            .query_row_cached(
                 "SELECT title, subtitle FROM short_links WHERE id = ?1",
                 params![id],
                 |row| Ok((row.get(0)?, row.get(1)?)),

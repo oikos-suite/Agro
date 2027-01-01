@@ -1,6 +1,7 @@
 //! Second factor: TOTP enrolment, verification and recovery codes.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
 
@@ -16,7 +17,7 @@ impl Db {
         }
         let enrolment = crate::totp::begin(username)?;
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "UPDATE users SET totp_secret_enc = ?2, totp_confirmed_at = NULL, totp_last_step = NULL
               WHERE username = ?1 COLLATE NOCASE",
             params![username.trim(), enrolment.sealed],
@@ -58,13 +59,13 @@ impl Db {
                 .transaction()
                 .map_err(|e| format!("could not confirm the enrolment: {e}"))?;
             let user_id: String = tx
-                .query_row(
+                .query_row_cached(
                     "SELECT id FROM users WHERE username = ?1 COLLATE NOCASE",
                     params![username.trim()],
                     |row| row.get(0),
                 )
                 .map_err(|e| format!("no such account: {e}"))?;
-            tx.execute(
+            tx.execute_cached(
                 "UPDATE users SET totp_confirmed_at = ?2, totp_last_step = ?3
                   WHERE username = ?1 COLLATE NOCASE",
                 params![
@@ -76,14 +77,14 @@ impl Db {
             .map_err(|e| format!("could not confirm the enrolment: {e}"))?;
             // Replaces any codes from an earlier enrolment, so a set someone wrote down two years
             // ago cannot be used against the factor enrolled today.
-            tx.execute(
+            tx.execute_cached(
                 "DELETE FROM totp_recovery_codes WHERE user_id = ?1",
                 params![user_id],
             )
             .map_err(|e| format!("could not clear old recovery codes: {e}"))?;
             let now_rfc = chrono::Utc::now().to_rfc3339();
             for code in &codes {
-                tx.execute(
+                tx.execute_cached(
                     "INSERT INTO totp_recovery_codes (user_id, code_hash, created_at)
                      VALUES (?1, ?2, ?3)",
                     params![user_id, crate::totp::hash_recovery_code(code), now_rfc],
@@ -136,7 +137,7 @@ impl Db {
         // write: two requests presenting the same code at the same instant must not both win, and
         // only one of them can change a row from "last step < this" to "last step = this".
         let conn = self.conn.lock_recover();
-        let accepted = conn.execute(
+        let accepted = conn.execute_cached(
             "UPDATE users SET totp_last_step = ?2
               WHERE username = ?1 COLLATE NOCASE
                 AND (totp_last_step IS NULL OR totp_last_step < ?2)",
@@ -153,13 +154,13 @@ impl Db {
     pub fn disable_totp(&self, username: &str) -> Result<bool> {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        let changed = tx.execute(
+        let changed = tx.execute_cached(
             "UPDATE users
                 SET totp_secret_enc = NULL, totp_confirmed_at = NULL, totp_last_step = NULL
               WHERE username = ?1 COLLATE NOCASE",
             params![username.trim()],
         )?;
-        tx.execute(
+        tx.execute_cached(
             "DELETE FROM totp_recovery_codes
               WHERE user_id = (SELECT id FROM users WHERE username = ?1 COLLATE NOCASE)",
             params![username.trim()],
@@ -172,7 +173,7 @@ impl Db {
     pub fn totp_is_confirmed(&self, username: &str) -> Result<bool> {
         let conn = self.read();
         let confirmed: Option<Option<String>> = conn
-            .query_row(
+            .query_row_cached(
                 "SELECT totp_confirmed_at FROM users WHERE username = ?1 COLLATE NOCASE",
                 params![username.trim()],
                 |row| row.get(0),
@@ -184,7 +185,7 @@ impl Db {
     /// How many unused recovery codes are left, for the account screen to warn on.
     pub fn recovery_codes_remaining(&self, username: &str) -> Result<i64> {
         let conn = self.read();
-        conn.query_row(
+        conn.query_row_cached(
             "SELECT COUNT(*) FROM totp_recovery_codes
               WHERE user_id = (SELECT id FROM users WHERE username = ?1 COLLATE NOCASE)
                 AND used_at IS NULL",
@@ -201,20 +202,20 @@ impl Db {
             .transaction()
             .map_err(|e| format!("could not issue recovery codes: {e}"))?;
         let user_id: String = tx
-            .query_row(
+            .query_row_cached(
                 "SELECT id FROM users WHERE username = ?1 COLLATE NOCASE",
                 params![username.trim()],
                 |row| row.get(0),
             )
             .map_err(|e| format!("no such account: {e}"))?;
-        tx.execute(
+        tx.execute_cached(
             "DELETE FROM totp_recovery_codes WHERE user_id = ?1",
             params![user_id],
         )
         .map_err(|e| format!("could not clear the old codes: {e}"))?;
         let now = chrono::Utc::now().to_rfc3339();
         for code in &codes {
-            tx.execute(
+            tx.execute_cached(
                 "INSERT INTO totp_recovery_codes (user_id, code_hash, created_at)
                  VALUES (?1, ?2, ?3)",
                 params![user_id, crate::totp::hash_recovery_code(code), now],
@@ -238,7 +239,7 @@ impl Db {
             return Ok(false);
         }
         let conn = self.conn.lock_recover();
-        let spent = conn.execute(
+        let spent = conn.execute_cached(
             "UPDATE totp_recovery_codes SET used_at = ?3
               WHERE user_id = (SELECT id FROM users WHERE username = ?1 COLLATE NOCASE)
                 AND code_hash = ?2 AND used_at IS NULL",
@@ -250,7 +251,7 @@ impl Db {
     fn totp_secret_column(&self, username: &str) -> Result<Option<String>> {
         let conn = self.conn.lock_recover();
         let sealed: Option<Option<String>> = conn
-            .query_row(
+            .query_row_cached(
                 "SELECT totp_secret_enc FROM users WHERE username = ?1 COLLATE NOCASE",
                 params![username.trim()],
                 |row| row.get(0),

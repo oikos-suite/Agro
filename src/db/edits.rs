@@ -3,6 +3,7 @@
 //! Written before a file is touched and updated after each change, so a crash halfway through a
 //! batch leaves a record of exactly which changes happened, and undo can reverse just those.
 
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::edit::{Change, TagValues};
 use crate::lock::LockExt;
@@ -48,7 +49,7 @@ impl Db {
     pub fn insert_edit_batch(&self, batch: &BatchRow, changes: &[Change]) -> Result<()> {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        tx.execute(
+        tx.execute_cached(
             "INSERT INTO edit_batches (id, account, server_user, label, created_at, state, note)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
             params![
@@ -64,7 +65,7 @@ impl Db {
         for (seq, change) in changes.iter().enumerate() {
             let json = serde_json::to_string(change)
                 .map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))?;
-            tx.execute(
+            tx.execute_cached(
                 "INSERT INTO edit_changes (batch_id, seq, change_json) VALUES (?1, ?2, ?3)",
                 params![batch.id, seq as i64, json],
             )?;
@@ -73,7 +74,7 @@ impl Db {
     }
 
     pub fn set_edit_change_done(&self, batch_id: &str, seq: usize, done: bool) -> Result<()> {
-        self.conn.lock_recover().execute(
+        self.conn.lock_recover().execute_cached(
             "UPDATE edit_changes SET done = ?3 WHERE batch_id = ?1 AND seq = ?2",
             params![batch_id, seq as i64, done],
         )?;
@@ -86,7 +87,7 @@ impl Db {
         state: BatchState,
         note: Option<&str>,
     ) -> Result<()> {
-        self.conn.lock_recover().execute(
+        self.conn.lock_recover().execute_cached(
             "UPDATE edit_batches SET state = ?2, note = ?3 WHERE id = ?1",
             params![batch_id, state.as_str(), note],
         )?;
@@ -96,7 +97,7 @@ impl Db {
     /// Newest first.
     pub fn edit_batches(&self, limit: i64) -> Result<Vec<BatchRow>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT id, account, server_user, label, created_at, state, note
              FROM edit_batches ORDER BY created_at DESC, rowid DESC LIMIT ?1",
         )?;
@@ -118,7 +119,7 @@ impl Db {
     /// always unwound in the reverse of the order they were made.
     pub fn latest_live_edit_batch(&self) -> Result<Option<String>> {
         self.read()
-            .query_row(
+            .query_row_cached(
                 "SELECT id FROM edit_batches WHERE state != 'undone'
                  ORDER BY created_at DESC, rowid DESC LIMIT 1",
                 [],
@@ -130,7 +131,7 @@ impl Db {
     /// A batch's changes in order, each with whether it is in effect.
     pub fn edit_changes(&self, batch_id: &str) -> Result<Vec<(Change, bool)>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT change_json, done FROM edit_changes WHERE batch_id = ?1 ORDER BY seq",
         )?;
         let rows = stmt.query_map(params![batch_id], |row| {
@@ -150,7 +151,7 @@ impl Db {
     /// artist), then album. Paths are relative to the library root.
     pub fn album_archived_paths(&self, album_artist: &str, album: &str) -> Result<Vec<String>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT archived_path FROM library_tracks
               WHERE archived_path IS NOT NULL
                 AND COALESCE(album_artist, artist) = ?1 AND COALESCE(album, '') = ?2
@@ -162,7 +163,7 @@ impl Db {
 
     /// Keeps the upload index pointing at a file the editor moved.
     pub fn move_archived_path(&self, from: &str, to: &str) -> Result<()> {
-        self.conn.lock_recover().execute(
+        self.conn.lock_recover().execute_cached(
             "UPDATE library_tracks SET archived_path = ?2, updated_at = ?3 WHERE archived_path = ?1",
             params![from, to, chrono::Utc::now().to_rfc3339()],
         )?;
@@ -174,7 +175,7 @@ impl Db {
     pub fn retag_archived(&self, path: &str, values: &TagValues) -> Result<()> {
         let conn = self.conn.lock_recover();
         let current: Option<(String, String)> = conn
-            .query_row(
+            .query_row_cached(
                 "SELECT artist, title FROM library_tracks WHERE archived_path = ?1",
                 params![path],
                 |row| Ok((row.get(0)?, row.get(1)?)),
@@ -186,7 +187,7 @@ impl Db {
         let artist = values.artist.clone().unwrap_or(artist);
         let title = values.title.clone().unwrap_or(title);
         let key = recording_key(&artist, &title);
-        conn.execute(
+        conn.execute_cached(
             "UPDATE library_tracks SET title = ?2, artist = ?3, album = ?4, album_artist = ?5,
                  track_no = ?6, disc_no = ?7, year = ?8, genre = ?9, norm_artist = ?10,
                  norm_title = ?11, norm_variants = ?12, updated_at = ?13

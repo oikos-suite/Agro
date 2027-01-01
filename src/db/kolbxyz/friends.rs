@@ -8,6 +8,7 @@
 //! friendship with somebody who has no kolbxyz account stays that way, and stays Agro's.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::db::social::FriendState;
 use crate::lock::LockExt;
 use rusqlite::{params, Connection, OptionalExtension, Result};
@@ -64,7 +65,7 @@ impl Db {
             return Ok(None);
         }
         self.read()
-            .query_row(
+            .query_row_cached(
                 "SELECT mine.subject, theirs.subject
                    FROM kolbxyz_links mine JOIN users me ON me.id = mine.user_id,
                         kolbxyz_links theirs JOIN users them ON them.id = theirs.user_id
@@ -126,7 +127,7 @@ impl Db {
 
 /// Everybody the account knows, by the id it knows them by.
 fn people(conn: &Connection) -> Result<HashMap<String, String>> {
-    let mut stmt = conn.prepare(
+    let mut stmt = conn.prepare_cached(
         "SELECT l.subject, lower(u.username) FROM kolbxyz_links l JOIN users u ON u.id = l.user_id
           WHERE l.standing IN ('active', 'suspended')",
     )?;
@@ -136,7 +137,7 @@ fn people(conn: &Connection) -> Result<HashMap<String, String>> {
 
 /// What `me` has with each other person, and with whom some of it is yet to be handed over.
 fn pairs_of(conn: &Connection, me: &str) -> Result<(HashMap<String, Pair>, HashSet<String>)> {
-    let mut stmt = conn.prepare(
+    let mut stmt = conn.prepare_cached(
         "SELECT lower(friend_id), 1, state, at_kolbxyz, asked_elsewhere FROM friendships
           WHERE user_id = ?1 COLLATE NOCASE
          UNION ALL
@@ -165,7 +166,7 @@ fn pairs_of(conn: &Connection, me: &str) -> Result<(HashMap<String, Pair>, HashS
 
 fn put(conn: &Connection, from: &str, to: &str, row: Option<Row>) -> Result<()> {
     match row {
-        Some(row) => conn.execute(
+        Some(row) => conn.execute_cached(
             "INSERT INTO friendships
                     (user_id, friend_id, state, created_at, at_kolbxyz, asked_elsewhere)
              VALUES (?1, ?2, ?3, ?4, 1, ?5)
@@ -181,7 +182,7 @@ fn put(conn: &Connection, from: &str, to: &str, row: Option<Row>) -> Result<()> 
                 row.elsewhere
             ],
         )?,
-        None => conn.execute(
+        None => conn.execute_cached(
             "DELETE FROM friendships
               WHERE user_id = ?1 COLLATE NOCASE AND friend_id = ?2 COLLATE NOCASE",
             params![from, to],
@@ -192,7 +193,7 @@ fn put(conn: &Connection, from: &str, to: &str, row: Option<Row>) -> Result<()> 
 
 /// Ends what only friends may have going on.
 fn part(conn: &Connection, one: &str, other: &str) -> Result<()> {
-    conn.execute(
+    conn.execute_cached(
         "DELETE FROM listen_along
           WHERE (listener_id = ?1 COLLATE NOCASE AND host_id = ?2 COLLATE NOCASE)
              OR (listener_id = ?2 COLLATE NOCASE AND host_id = ?1 COLLATE NOCASE)",

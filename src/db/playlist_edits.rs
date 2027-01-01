@@ -8,6 +8,7 @@
 //! Edits address items by id, never by position, so the only real conflict is one person changing
 //! an item another has just removed — which the client can see and say so.
 
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use std::collections::HashMap;
 
@@ -108,7 +109,7 @@ impl Db {
 
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        let current: i64 = tx.query_row(
+        let current: i64 = tx.query_row_cached(
             "SELECT revision FROM playlists WHERE id = ?1",
             params![playlist_id],
             |row| row.get(0),
@@ -119,8 +120,8 @@ impl Db {
 
         let mut order = item_ids(&tx, playlist_id)?;
         let mut added_by: HashMap<String, Option<String>> = {
-            let mut stmt =
-                tx.prepare("SELECT id, added_by FROM playlist_items WHERE playlist_id = ?1")?;
+            let mut stmt = tx
+                .prepare_cached("SELECT id, added_by FROM playlist_items WHERE playlist_id = ?1")?;
             let rows = stmt.query_map(params![playlist_id], |r| Ok((r.get(0)?, r.get(1)?)))?;
             rows.collect::<rusqlite::Result<_>>()?
         };
@@ -142,7 +143,10 @@ impl Db {
                     if !role.can_rearrange() && owner.as_deref() != Some(actor) {
                         return Err(EditError::Forbidden("you may only remove tracks you added"));
                     }
-                    tx.execute("DELETE FROM playlist_items WHERE id = ?1", params![item_id])?;
+                    tx.execute_cached(
+                        "DELETE FROM playlist_items WHERE id = ?1",
+                        params![item_id],
+                    )?;
                     order.retain(|it| it != item_id);
                     added_by.remove(item_id);
                 }
@@ -185,7 +189,7 @@ impl Db {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
         let found: Option<(String, i64)> = tx
-            .query_row(
+            .query_row_cached(
                 "SELECT user_id, revision FROM playlists WHERE id = ?1",
                 params![playlist_id],
                 |row| Ok((row.get(0)?, row.get(1)?)),
@@ -198,7 +202,7 @@ impl Db {
         if current != base_revision {
             return Err(EditError::Stale { current });
         }
-        tx.execute(
+        tx.execute_cached(
             "UPDATE playlists SET title = ?1, description = ?2 WHERE id = ?3",
             params![title, description, playlist_id],
         )?;
@@ -224,7 +228,7 @@ impl Db {
         let stored = access.clamped_to(playlist.visibility());
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        tx.execute(
+        tx.execute_cached(
             "UPDATE playlists SET edit_access = ?1 WHERE id = ?2",
             params![stored.stored(), playlist_id],
         )?;

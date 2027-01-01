@@ -23,6 +23,7 @@
 //! The exploration share that keeps unmeasured music in a listener's queue lives in the client,
 //! where the queue is actually assembled. This end simply answers what is near what.
 
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::lock::LockExt;
 use crate::norm::recording_key;
@@ -136,7 +137,7 @@ impl Db {
 
             // The mean is advanced in SQL so a concurrent submission cannot read a stale count and
             // write back an average computed from it.
-            tx.execute(
+            tx.execute_cached(
                 "INSERT INTO acoustic_vectors (
                      norm_artist, norm_title, norm_variants, version,
                      title, artist, tempo, energy, brightness, danceability, key_x, key_y,
@@ -190,7 +191,7 @@ impl Db {
         let key = recording_key(artist, title);
         let conn = self.read();
 
-        let mut select = conn.prepare(
+        let mut select = conn.prepare_cached(
             "SELECT title, artist, tempo, energy, brightness, danceability, key_x, key_y,
                     observations, norm_artist, norm_title, norm_variants
              FROM acoustic_vectors WHERE version = ?1",

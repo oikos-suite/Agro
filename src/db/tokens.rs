@@ -1,5 +1,6 @@
 //! Proving who a caller is: the passphrase, the account key, and per-device app passwords.
 
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
 
@@ -21,7 +22,7 @@ impl Db {
 
     pub fn validate_api_key(&self, api_key: &str) -> Result<Option<(String, String)>> {
         let conn = self.conn.lock_recover();
-        let mut stmt = conn.prepare("SELECT id, username FROM users WHERE api_key = ?1")?;
+        let mut stmt = conn.prepare_cached("SELECT id, username FROM users WHERE api_key = ?1")?;
         let mut rows = stmt.query(params![api_key])?;
         if let Some(row) = rows.next()? {
             let id: String = row.get(0)?;
@@ -36,7 +37,7 @@ impl Db {
     /// state in which an unauthenticated request is allowed to create one.
     pub fn user_count(&self) -> Result<i64> {
         let conn = self.read();
-        conn.query_row("SELECT COUNT(*) FROM users", [], |row| row.get(0))
+        conn.query_row_cached("SELECT COUNT(*) FROM users", [], |row| row.get(0))
     }
 
     /// Resolves a bearer token to its username, accepting either the account passphrase or one of
@@ -47,7 +48,7 @@ impl Db {
         }
         let conn = self.conn.lock_recover();
         let account: Option<String> = conn
-            .query_row(
+            .query_row_cached(
                 "SELECT username FROM users WHERE api_key = ?1",
                 params![token],
                 |row| row.get(0),
@@ -58,7 +59,7 @@ impl Db {
         }
 
         let via_app_password: Option<String> = conn
-            .query_row(
+            .query_row_cached(
                 "SELECT u.username FROM app_passwords a
                  JOIN users u ON u.id = a.user_id
                  WHERE a.token = ?1",
@@ -68,7 +69,7 @@ impl Db {
             .optional()?;
         if via_app_password.is_some() {
             let now = chrono::Utc::now().to_rfc3339();
-            let _ = conn.execute(
+            let _ = conn.execute_cached(
                 "UPDATE app_passwords SET last_used_at = ?1 WHERE token = ?2",
                 params![now, token],
             );
@@ -78,12 +79,12 @@ impl Db {
 
     pub fn create_app_password(&self, username: &str, label: &str, token: &str) -> Result<()> {
         let conn = self.conn.lock_recover();
-        let user_id: String = conn.query_row(
+        let user_id: String = conn.query_row_cached(
             "SELECT id FROM users WHERE username = ?1",
             params![username],
             |row| row.get(0),
         )?;
-        conn.execute(
+        conn.execute_cached(
             "INSERT INTO app_passwords (token, user_id, label, created_at) VALUES (?1, ?2, ?3, ?4)",
             params![token, user_id, label, chrono::Utc::now().to_rfc3339()],
         )?;
@@ -93,7 +94,7 @@ impl Db {
     /// Never returns the token itself: a credential is shown once, at creation.
     pub fn list_app_passwords(&self, username: &str) -> Result<Vec<AppPasswordRecord>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT a.rowid, a.label, a.created_at, a.last_used_at FROM app_passwords a
              JOIN users u ON u.id = a.user_id
              WHERE u.username = ?1 COLLATE NOCASE ORDER BY a.created_at DESC",
@@ -115,7 +116,7 @@ impl Db {
     /// number, and a caller who guesses someone else's must not have it deleted for them.
     pub fn revoke_app_password(&self, username: &str, id: i64) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let removed = conn.execute(
+        let removed = conn.execute_cached(
             "DELETE FROM app_passwords WHERE rowid = ?1 AND user_id = (
                  SELECT id FROM users WHERE username = ?2 COLLATE NOCASE
              )",

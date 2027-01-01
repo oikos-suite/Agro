@@ -1,5 +1,6 @@
 //! Short links, and the one listing that shows them beside ephemeral shares.
 
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
 
@@ -13,7 +14,7 @@ impl Db {
     /// with forwarding actually switched on contribute to it.
     pub fn allowed_share_hosts(&self) -> Result<Vec<String>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT share_hosts FROM synced_settings
              WHERE share_enabled = 1 AND share_hosts IS NOT NULL",
         )?;
@@ -46,13 +47,13 @@ impl Db {
         expires_at: Option<i64>,
     ) -> Result<()> {
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "INSERT OR REPLACE INTO short_links (id, target_url, user_id, created_at, source, expires_at)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
             params![id, target_url, user_id, unix_now(), source, expires_at],
         )?;
         // A fresh id that happens to match a deleted one is a live link now, not a deleted one.
-        conn.execute("DELETE FROM retired_short_links WHERE id = ?1", params![id])?;
+        conn.execute_cached("DELETE FROM retired_short_links WHERE id = ?1", params![id])?;
         Ok(())
     }
 
@@ -62,7 +63,7 @@ impl Db {
     /// for ever — the column was written and then never read.
     pub fn get_short_link(&self, id: &str) -> Result<Option<String>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT target_url FROM short_links
              WHERE id = ?1 AND (expires_at IS NULL OR expires_at > ?2)",
         )?;
@@ -78,7 +79,7 @@ impl Db {
     pub fn record_short_link_click(&self, id: &str) {
         let conn = self.conn.lock_recover();
         // A counter is never worth failing a redirect over: the visitor gets their page either way.
-        let _ = conn.execute(
+        let _ = conn.execute_cached(
             "UPDATE short_links SET click_count = click_count + 1, last_clicked_at = ?2
              WHERE id = ?1",
             params![id, unix_now()],
@@ -94,7 +95,7 @@ impl Db {
         let conn = self.conn.lock_recover();
         let mut links = Vec::new();
 
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT id, target_url, created_at, expires_at, click_count, last_clicked_at, source,
                     title, subtitle
              FROM short_links WHERE user_id = ?1 ORDER BY created_at DESC",
@@ -119,7 +120,7 @@ impl Db {
             });
         }
 
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT token, audio_url, track_title, artist_name, expires_at, click_count,
                     last_clicked_at
              FROM ephemeral_shares WHERE user_id = ?1",
@@ -157,14 +158,14 @@ impl Db {
         match kind {
             LinkKind::Short => {
                 let source: Option<String> = conn
-                    .query_row(
+                    .query_row_cached(
                         "SELECT source FROM short_links WHERE id = ?1 AND user_id = ?2",
                         params![id, user_id],
                         |row| row.get(0),
                     )
                     .optional()?
                     .flatten();
-                let removed = conn.execute(
+                let removed = conn.execute_cached(
                     "DELETE FROM short_links WHERE id = ?1 AND user_id = ?2",
                     params![id, user_id],
                 )?;
@@ -174,7 +175,7 @@ impl Db {
                 Ok(source)
             }
             LinkKind::Ephemeral => {
-                let removed = conn.execute(
+                let removed = conn.execute_cached(
                     "DELETE FROM ephemeral_shares WHERE token = ?1 AND user_id = ?2",
                     params![id, user_id],
                 )?;

@@ -1,6 +1,7 @@
 //! Reading drops: inbox, sent, conversations.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
@@ -12,7 +13,7 @@ impl Db {
     /// done with one, and an inbox that keeps showing them is not an inbox.
     pub fn inbox(&self, user: &str, limit: i64, offset: i64) -> Result<Vec<Drop>> {
         let conn = self.conn.lock_recover();
-        let mut stmt = conn.prepare(&format!(
+        let mut stmt = conn.prepare_cached(&format!(
             "SELECT {DROP_COLUMNS} FROM track_drops
               WHERE to_user = ?1 COLLATE NOCASE AND archived = 0
               ORDER BY created_at DESC
@@ -28,7 +29,7 @@ impl Db {
     /// What `user` has sent, newest first. Their own record of it, not the recipient's.
     pub fn sent_drops(&self, user: &str, limit: i64, offset: i64) -> Result<Vec<Drop>> {
         let conn = self.conn.lock_recover();
-        let mut stmt = conn.prepare(&format!(
+        let mut stmt = conn.prepare_cached(&format!(
             "SELECT {DROP_COLUMNS} FROM track_drops
               WHERE from_user = ?1 COLLATE NOCASE
               ORDER BY created_at DESC
@@ -44,7 +45,7 @@ impl Db {
     /// How many unread, unarchived drops are waiting. The number a badge shows.
     pub fn unread_drop_count(&self, user: &str) -> Result<i64> {
         let conn = self.conn.lock_recover();
-        conn.query_row(
+        conn.query_row_cached(
             "SELECT COUNT(*) FROM track_drops
               WHERE to_user = ?1 COLLATE NOCASE AND archived = 0 AND read_at IS NULL",
             params![user.trim()],
@@ -55,7 +56,7 @@ impl Db {
     /// One drop, but only if it was addressed to `user`.
     pub fn drop_for(&self, user: &str, id: &str) -> Result<Option<Drop>> {
         let conn = self.conn.lock_recover();
-        conn.query_row(
+        conn.query_row_cached(
             &format!(
                 "SELECT {DROP_COLUMNS} FROM track_drops
                   WHERE id = ?1 AND to_user = ?2 COLLATE NOCASE"
@@ -81,7 +82,7 @@ impl Db {
     /// sent.
     pub fn drop_for_party(&self, user: &str, id: &str) -> Result<Option<Drop>> {
         let conn = self.conn.lock_recover();
-        conn.query_row(
+        conn.query_row_cached(
             &format!(
                 "SELECT {DROP_COLUMNS} FROM track_drops
                   WHERE id = ?1
@@ -110,7 +111,7 @@ impl Db {
     /// make the history lie.
     pub fn conversation(&self, user: &str, other: &str, limit: i64) -> Result<Vec<Drop>> {
         let conn = self.conn.lock_recover();
-        let mut stmt = conn.prepare(&format!(
+        let mut stmt = conn.prepare_cached(&format!(
             "SELECT {DROP_COLUMNS} FROM track_drops
               WHERE (from_user = ?1 COLLATE NOCASE AND to_user = ?2 COLLATE NOCASE)
                  OR (from_user = ?2 COLLATE NOCASE AND to_user = ?1 COLLATE NOCASE)
@@ -128,7 +129,7 @@ impl Db {
     /// so that "a friend may hand you a song" does not also mean "a friend may fill your inbox".
     pub fn drops_sent_since(&self, from: &str, to: &str, since: &str) -> Result<i64> {
         let conn = self.read();
-        conn.query_row(
+        conn.query_row_cached(
             "SELECT COUNT(*) FROM track_drops
               WHERE from_user = ?1 COLLATE NOCASE
                 AND to_user = ?2 COLLATE NOCASE

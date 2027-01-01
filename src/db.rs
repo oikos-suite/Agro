@@ -54,6 +54,7 @@ pub(crate) mod acoustic;
 pub(crate) mod artists;
 pub(crate) mod blend;
 pub(crate) mod blend_refresh;
+mod cached;
 pub(crate) mod catalog;
 pub(crate) mod drops;
 pub(crate) mod edits;
@@ -132,6 +133,7 @@ impl Db {
 
     pub fn new_in_memory() -> Result<Self> {
         let conn = Connection::open_in_memory()?;
+        pool::tune_common(&conn)?;
         let db = Db {
             conn: Arc::new(Mutex::new(conn)),
             readers: Arc::new(pool::ReadPool::empty()),

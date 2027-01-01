@@ -1,6 +1,7 @@
 //! The jam queue and its approvals.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::lock::LockExt;
 use rusqlite::{params, Result};
@@ -48,7 +49,7 @@ impl Db {
         let id = uuid::Uuid::new_v4().to_string();
         let adder = added_by.trim().to_lowercase();
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "INSERT INTO jam_tracks
                (id, jam_id, added_by, track_uri, title, artist, artwork_url, added_at, played,
                 duration_ms, state, is_live, added_by_device, content_hash)
@@ -76,7 +77,7 @@ impl Db {
     pub fn jam_track_owner(&self, jam_id: &str, track_id: &str) -> Result<Option<String>> {
         let conn = self.read();
         let mut stmt =
-            conn.prepare("SELECT added_by FROM jam_tracks WHERE id = ?1 AND jam_id = ?2")?;
+            conn.prepare_cached("SELECT added_by FROM jam_tracks WHERE id = ?1 AND jam_id = ?2")?;
         let mut rows = stmt.query_map(params![track_id, jam_id], |row| row.get(0))?;
         rows.next().transpose()
     }
@@ -84,11 +85,11 @@ impl Db {
     pub fn remove_jam_track(&self, jam_id: &str, track_id: &str) -> Result<bool> {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        tx.execute(
+        tx.execute_cached(
             "DELETE FROM jam_votes WHERE track_id = ?1",
             params![track_id],
         )?;
-        let removed = tx.execute(
+        let removed = tx.execute_cached(
             "DELETE FROM jam_tracks WHERE id = ?1 AND jam_id = ?2",
             params![track_id, jam_id],
         )?;
@@ -115,13 +116,13 @@ impl Db {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
 
-        tx.execute(
+        tx.execute_cached(
             "INSERT OR IGNORE INTO jam_votes (jam_id, track_id, username) VALUES (?1, ?2, ?3)",
             params![jam_id, track_id, username],
         )?;
 
         // Counted excluding whoever proposed it.
-        let approvals: i64 = tx.query_row(
+        let approvals: i64 = tx.query_row_cached(
             "SELECT COUNT(*) FROM jam_votes v
                JOIN jam_tracks t ON t.id = v.track_id
               WHERE v.track_id = ?1 AND v.username <> t.added_by COLLATE NOCASE",
@@ -130,7 +131,7 @@ impl Db {
         )?;
 
         let state = if approvals >= needed {
-            tx.execute(
+            tx.execute_cached(
                 "UPDATE jam_tracks SET state = 'queued'
                   WHERE id = ?1 AND jam_id = ?2 AND state = 'proposed'",
                 params![track_id, jam_id],
@@ -155,7 +156,7 @@ impl Db {
     ) -> Result<Vec<JamTrack>> {
         let needed = self.jam_approvals_needed(jam_id)?;
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT t.id, t.added_by, t.track_uri, t.title, t.artist, t.artwork_url,
                     t.added_at, t.duration_ms,
                     (SELECT COUNT(*) FROM jam_votes v

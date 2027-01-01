@@ -1,6 +1,7 @@
 //! The security event log.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, Result};
 
@@ -13,7 +14,7 @@ impl Db {
     /// fails, which means they will not decide wrongly.
     pub fn record_event(&self, event: crate::audit::Event, record: crate::audit::Record) {
         let conn = self.conn.lock_recover();
-        let result = conn.execute(
+        let result = conn.execute_cached(
             "INSERT INTO security_events (at, user_id, kind, client_ip, device_label, detail)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
             params![
@@ -42,7 +43,7 @@ impl Db {
         let limit = limit.clamp(1, 500);
         let conn = self.read();
         let read = |sql: &str, args: &[&dyn rusqlite::ToSql]| -> Result<Vec<SecurityEvent>> {
-            let mut stmt = conn.prepare(sql)?;
+            let mut stmt = conn.prepare_cached(sql)?;
             let rows = stmt
                 .query_map(args, |row| {
                     Ok(SecurityEvent {
@@ -78,7 +79,7 @@ impl Db {
 
     /// When an account was last deleted, however that came about.
     pub fn last_account_deletion(&self) -> Result<Option<chrono::DateTime<chrono::Utc>>> {
-        let at: Option<String> = self.read().query_row(
+        let at: Option<String> = self.read().query_row_cached(
             "SELECT MAX(at) FROM security_events WHERE kind = ?1",
             params![crate::audit::Event::AccountDeleted.as_str()],
             |row| row.get(0),
@@ -100,6 +101,6 @@ impl Db {
             .unwrap_or(180);
         let cutoff = (chrono::Utc::now() - chrono::Duration::days(days)).to_rfc3339();
         let conn = self.conn.lock_recover();
-        conn.execute("DELETE FROM security_events WHERE at < ?1", params![cutoff])
+        conn.execute_cached("DELETE FROM security_events WHERE at < ?1", params![cutoff])
     }
 }

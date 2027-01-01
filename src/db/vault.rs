@@ -5,6 +5,7 @@
 //! is the label: when, from which device, how big, and how many records of each kind. That is what
 //! the dashboard lists, and it says nothing about what any record is.
 
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
 
@@ -94,7 +95,7 @@ impl Db {
 
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        tx.execute(
+        tx.execute_cached(
             "INSERT INTO vault_backups (id, user_id, created_at, device_id, device_name, app_version,
                  format, plain_bytes, sealed_bytes, sections_json, includes_accounts, sha256, blob)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
@@ -114,12 +115,12 @@ impl Db {
                 sealed
             ],
         )?;
-        tx.execute(
+        tx.execute_cached(
             "DELETE FROM vault_backups WHERE user_id = ?1 AND id NOT IN (
                  SELECT id FROM vault_backups WHERE user_id = ?1 ORDER BY created_at DESC LIMIT ?2)",
             params![username, KEEP_PER_ACCOUNT],
         )?;
-        let stored = tx.query_row(
+        let stored = tx.query_row_cached(
             &format!("SELECT {COLUMNS} FROM vault_backups WHERE id = ?1"),
             params![id],
             from_row,
@@ -131,7 +132,7 @@ impl Db {
     /// This account's backups, newest first, without their contents.
     pub fn vault_backups(&self, username: &str) -> Result<Vec<VaultBackup>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(&format!(
+        let mut stmt = conn.prepare_cached(&format!(
             "SELECT {COLUMNS} FROM vault_backups WHERE user_id = ?1 ORDER BY created_at DESC"
         ))?;
         let rows = stmt.query_map(params![username], from_row)?;
@@ -145,7 +146,7 @@ impl Db {
         id: &str,
     ) -> Result<Option<(VaultBackup, Vec<u8>)>> {
         let conn = self.read();
-        conn.query_row(
+        conn.query_row_cached(
             &format!("SELECT {COLUMNS}, blob FROM vault_backups WHERE id = ?1 AND user_id = ?2"),
             params![id, username],
             |row| Ok((from_row(row)?, row.get::<_, Vec<u8>>(11)?)),
@@ -156,7 +157,7 @@ impl Db {
     /// `false` when there was no such backup of this account's — the same answer for "not yours".
     pub fn delete_vault_backup(&self, username: &str, id: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let removed = conn.execute(
+        let removed = conn.execute_cached(
             "DELETE FROM vault_backups WHERE id = ?1 AND user_id = ?2",
             params![id, username],
         )?;

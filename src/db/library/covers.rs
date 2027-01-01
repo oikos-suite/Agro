@@ -1,5 +1,6 @@
 //! Album cover bookkeeping.
 
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
@@ -13,7 +14,7 @@ impl Db {
         extension: &str,
     ) -> Result<()> {
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "INSERT OR REPLACE INTO library_covers
                  (album_key, album_artist, album, extension, updated_at)
              VALUES (?1, ?2, ?3, ?4, strftime('%s', 'now'))",
@@ -25,7 +26,7 @@ impl Db {
     /// The stored cover's file extension, or `None` when the album has no artwork.
     pub fn cover_extension(&self, album_key: &str) -> Result<Option<String>> {
         let conn = self.read();
-        conn.query_row(
+        conn.query_row_cached(
             "SELECT extension FROM library_covers WHERE album_key = ?1",
             params![album_key],
             |row| row.get(0),
@@ -40,7 +41,7 @@ impl Db {
     /// One archived file per album, for the backfill pass to read artwork out of.
     pub fn albums_for_cover_backfill(&self) -> Result<Vec<(String, String, String)>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT COALESCE(t.album_artist, t.artist), t.album, MIN(t.archived_path)
              FROM library_tracks t
              WHERE t.archived_path IS NOT NULL AND COALESCE(t.album, '') != ''
