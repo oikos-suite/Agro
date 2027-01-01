@@ -11,6 +11,7 @@ fn every_advertised_capability_is_still_advertised() {
         "playlists.blends",
         "vault.backups",
         "vault.keyEnvelope",
+        "graphql.together",
         "replay.wrapped",
         "replay.highlights",
     ] {

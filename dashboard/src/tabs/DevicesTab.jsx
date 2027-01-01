@@ -4,6 +4,9 @@ import Section from '../expressive/Section.jsx';
 import { useSectionLink } from '../expressive/useSectionLink.js';
 import DeviceGrid from './devices/DeviceGrid.jsx';
 import SignIns from './devices/SignIns.jsx';
+import Standing from './devices/Standing.jsx';
+import { useSynced } from './devices/useSynced.js';
+import WhatIsSynced from './devices/WhatIsSynced.jsx';
 import BackupsTab from './BackupsTab.jsx';
 import { askText, askYes, tell } from '../dialogs.js';
 import { tr } from '../language/tr.js';
@@ -29,13 +32,14 @@ const REMOVE_NODE = `mutation RemoveNode($user: String!, $device: String!) {
 }`;
 
 /**
- * Everything that belongs to the account's devices, on one page: the players themselves, the
- * credentials they sign in with, and the backups they send. Each part is small, so they are shown
- * one under another rather than behind tabs. `#/devices/keys`, `#/devices/backups` and the old
+ * Everything that belongs to the account's devices, on one page: the players themselves, what
+ * they keep in step, the credentials they sign in with, and the backups they send. Each part is small, so they are shown
+ * one under another rather than behind tabs. `#/devices/synced`, `#/devices/backups` and the old
  * `#/backups` scroll to their part.
  */
 export default function DevicesTab({ username, nodes = [], onChanged, onUnauthorized }) {
   useSectionLink('devices', { backups: 'backups' });
+  const synced = useSynced(onUnauthorized);
   const [appPasswords, setAppPasswords] = useState([]);
   const [busy, setBusy] = useState(null);
   const [notice, setNotice] = useState('');
@@ -120,12 +124,20 @@ export default function DevicesTab({ username, nodes = [], onChanged, onUnauthor
     }
   }
 
+  const told = new Map(synced?.devices.map((device) => [device.deviceId, device]));
+
   return (
     <>
       {notice && <div className="inline-notice" role="status">{notice}</div>}
+      {synced && nodes.length > 0 && <Standing synced={synced} nodes={nodes} />}
       <Section id="players" title={tr('Players')}>
-        <DeviceGrid nodes={nodes} username={username} onRename={renamePlayer} onDelete={removePlayer} onPair={pair} />
+        <DeviceGrid nodes={nodes} synced={told} username={username} onRename={renamePlayer} onDelete={removePlayer} onPair={pair} />
       </Section>
+      {synced && nodes.length > 0 && (
+        <Section id="synced" title={tr('What is synced')}>
+          <WhatIsSynced synced={synced} />
+        </Section>
+      )}
       <Section id="keys" title={tr('Sign-ins')}>
         <SignIns appPasswords={appPasswords} busy={busy} onRevoke={revoke} />
       </Section>

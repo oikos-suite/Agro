@@ -19,8 +19,8 @@ const listeners = new Set();
 /** How many choices the server has been told of, and whether it is being told of one now. */
 let told = 0;
 let telling = false;
-/** Whether what waited for an account has been offered to it. */
-let offered = false;
+/** The session whose account has been offered what waited for one. */
+let offered = '';
 
 // Storage can be blocked (private windows, strict settings): the choice then lasts as the page does.
 function read(key) {
@@ -100,9 +100,9 @@ export async function follow(theirs, askedAt) {
   if (isLanguage(theirs)) {
     write(WAITING, null);
     speak(theirs);
-  } else if (!theirs && isLanguage(waiting) && !offered) {
+  } else if (!theirs && isLanguage(waiting) && offered !== getToken()) {
     // Once: a server that cannot take it now is not asked again until the next visit.
-    offered = true;
+    offered = getToken();
     await choose(waiting);
   }
 }

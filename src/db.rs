@@ -88,6 +88,7 @@ mod shares;
 pub(crate) mod short_link_preview;
 pub(crate) mod short_links;
 pub(crate) mod social;
+pub(crate) mod synced;
 #[cfg(test)]
 mod tests;
 pub(crate) mod tidy;

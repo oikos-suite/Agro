@@ -112,6 +112,8 @@ struct Whose {
 #[derive(Deserialize)]
 struct Refusal {
     error: RefusalBody,
+    /// When it stops being so, in milliseconds since 1970 like every time over there.
+    until: Option<i64>,
 }
 
 #[derive(Deserialize)]
@@ -119,8 +121,6 @@ struct RefusalBody {
     code: String,
     #[serde(default)]
     message: String,
-    /// In milliseconds since 1970, like every time over there.
-    until: Option<i64>,
 }
 
 impl Account {
@@ -232,7 +232,7 @@ async fn answer<T: DeserializeOwned>(request: reqwest::RequestBuilder) -> Result
     if status.is_server_error() || status == StatusCode::TOO_MANY_REQUESTS {
         return Err(No::Away(format!("it answered {status}")));
     }
-    let Ok(Refusal { error }) = response.json::<Refusal>().await else {
+    let Ok(Refusal { error, until }) = response.json::<Refusal>().await else {
         return Err(No::Away(format!(
             "it answered {status} and did not say why"
         )));
@@ -241,7 +241,7 @@ async fn answer<T: DeserializeOwned>(request: reqwest::RequestBuilder) -> Result
         (401, "signed_out") => No::SignedOut,
         (403, "account_suspended") => No::Suspended {
             // Rounded up: asked a moment too early, it would say the same again.
-            until: error.until.map(|ms| ms.div_euclid(1000) + 1),
+            until: until.map(|ms| ms.div_euclid(1000) + 1),
         },
         (410, "account_deleted") => No::Deleted,
         (404, "no_person") => No::Unknown,

@@ -159,5 +159,9 @@ AGRO_KOLBXYZ_KEY=… cargo run
 ```
 
 Open both as `localhost`: a passkey refuses an IP address. The picture on the sign-in page stays a letter,
-because the dashboard only loads pictures over https. `src/kolbxyz/tests/fake.rs` is the stand-in
-the tests use; when the account changes its answers, that file has to follow.
+because the dashboard only loads pictures over https.
+
+`src/kolbxyz/tests/contract.json` is what this server and the account agreed to say to each other,
+word for word. The account's own tests write it from its real answers, and it is played twice here:
+against the client, and against `src/kolbxyz/tests/fake.rs`, the stand-in the other tests use. When
+the account changes an answer, the file is copied here anew and these tests say what that breaks.

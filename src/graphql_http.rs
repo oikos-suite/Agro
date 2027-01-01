@@ -1,12 +1,12 @@
 //! The GraphQL endpoint and its companions: SDL, playground and the enrolment-only gate.
 
 use crate::*;
+use async_graphql::{BatchRequest, BatchResponse};
+use async_graphql_axum::GraphQLBatchRequest;
 
-/// Moves the authenticated identity from the request into the GraphQL context.
-///
-/// `Option`, because `require_token` deliberately lets requests through unauthenticated while the
-/// server has no accounts — the window in which the first account is created. Resolvers treat a
-/// missing identity as that first-run window; see `schema::authorize`.
+/// How many documents one request may carry. A page opening asks for a handful of things at once.
+const MAX_TOGETHER: usize = 8;
+
 /// The operations an administrator who still owes a second factor is allowed to reach.
 ///
 /// Everything else is refused until they finish enrolling. Kept as an allowlist rather than a
@@ -69,13 +69,26 @@ pub async fn graphql_playground() -> axum::response::Html<String> {
     )
 }
 
+/// `POST /graphql` — one document, or an array of them answered by an array in the same order.
+///
+/// Moves the authenticated identity from the request into the GraphQL context. `Option`, because
+/// `require_token` deliberately lets requests through unauthenticated while the server has no
+/// accounts — the window in which the first account is created. Resolvers refuse a missing
+/// identity; see `schema::authorize`.
 pub async fn graphql_handler(
     schema: axum::Extension<AgroSchema>,
     State(state): State<AppState>,
     user: Option<axum::Extension<auth::AuthedUser>>,
-    req: GraphQLRequest,
+    req: GraphQLBatchRequest,
 ) -> GraphQLResponse {
-    let mut request = req.into_inner();
+    let mut asked = req.into_inner();
+    if asked.iter().count() > MAX_TOGETHER {
+        let error = async_graphql::ServerError::new(
+            format!("At most {MAX_TOGETHER} documents in one request"),
+            None,
+        );
+        return async_graphql::Response::from_errors(vec![error]).into();
+    }
     if let Some(axum::Extension(user)) = user {
         // An administrator on a server that requires a second factor may do exactly one thing until
         // they have one. The check lives here rather than in the token middleware because the
@@ -84,23 +97,36 @@ pub async fn graphql_handler(
             && auth::admin_totp_required()
             && !auth::has_second_factor(&state, user.username());
 
-        if owes_enrolment && !is_enrolment_only(&request) {
-            // Carries a machine-readable code as well as prose. The dashboard sends composite
-            // documents — one query fetches the account, the devices and the current track
-            // together — so this refusal lands on every screen at once, and with nothing to
-            // recognise it by, the client can only render a dashboard whose every field is empty.
-            // That is exactly what it did: it looked broken rather than like a step to take.
-            let mut error = async_graphql::ServerError::new(
-                "Set up two-factor authentication to finish signing in. \
-                 This server requires it for administrators.",
-                None,
-            );
-            let mut extensions = async_graphql::ErrorExtensionValues::default();
-            extensions.set("code", "TOTP_ENROLMENT_REQUIRED");
-            error.extensions = Some(extensions);
-            return async_graphql::Response::from_errors(vec![error]).into();
+        if owes_enrolment && !asked.iter().all(is_enrolment_only) {
+            return refuse_until_enrolled(&asked).into();
         }
-        request = request.data(user);
+        asked = asked.data(user);
     }
-    schema.execute(request).await.into()
+    schema.execute_batch(asked).await.into()
 }
+
+/// Carries a machine-readable code as well as prose. The dashboard sends composite documents — one
+/// query fetches the account, the devices and the current track together — so this refusal lands on
+/// every screen at once, and with nothing to recognise it by, the client can only render a dashboard
+/// whose every field is empty. That is exactly what it did: it looked broken rather than like a
+/// step to take.
+fn refuse_until_enrolled(asked: &BatchRequest) -> BatchResponse {
+    let refused = || {
+        let mut error = async_graphql::ServerError::new(
+            "Set up two-factor authentication to finish signing in. \
+             This server requires it for administrators.",
+            None,
+        );
+        let mut extensions = async_graphql::ErrorExtensionValues::default();
+        extensions.set("code", "TOTP_ENROLMENT_REQUIRED");
+        error.extensions = Some(extensions);
+        async_graphql::Response::from_errors(vec![error])
+    };
+    match asked {
+        BatchRequest::Single(_) => BatchResponse::Single(refused()),
+        BatchRequest::Batch(all) => BatchResponse::Batch(all.iter().map(|_| refused()).collect()),
+    }
+}
+
+#[cfg(test)]
+mod tests;

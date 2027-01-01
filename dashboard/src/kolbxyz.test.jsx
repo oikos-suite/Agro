@@ -8,7 +8,8 @@ import { installFakeServer } from './test/fakeServer.js';
 const leaveFor = vi.fn();
 vi.mock('./leave.js', async (original) => ({ ...(await original()), leaveFor: (to) => leaveFor(to) }));
 
-const SIGN_IN = { enabled: true, linkedTo: 'Kolb', linkBy: null, hasPassphrase: true };
+const ACCOUNT = 'https://account.example.com';
+const SIGN_IN = { enabled: true, account: ACCOUNT, linkedTo: 'Kolb', linkBy: null, hasPassphrase: true };
 const LOOK = { username: 'kolb', name: 'Kolb', animal: 'penguin', coat: 1, planet: 'snow', colour: '#dbe9fd', picture: null };
 const CONFIRM_FIRST = { errors: [{ message: 'use your passkey again', extensions: { code: 'CONFIRM_FIRST' } }] };
 
@@ -32,7 +33,7 @@ async function open(hash, { signIn = SIGN_IN, role = 'member', signedIn = true, 
     rest: {
       '/api/v1/setup-status': { body: { needsSetup: false } },
       '/api/v1/oidc/config': { body: { enabled: false } },
-      '/api/v1/kolbxyz/config': { body: { enabled: signIn.enabled, account: 'https://account.example.com' } },
+      '/api/v1/kolbxyz/config': { body: { enabled: signIn.enabled, account: ACCOUNT } },
       ...rest
     }
   });

@@ -106,6 +106,11 @@ impl Kolbxyz {
         })
     }
 
+    /// Where people look after their account.
+    pub(crate) fn account_address(&self) -> &str {
+        &self.config.account
+    }
+
     /// Ends a sign-in over there that nothing here will use.
     ///
     /// Best-effort: one that is missed ends by itself, unused, and opens nothing here meanwhile.

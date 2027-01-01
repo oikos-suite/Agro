@@ -14,11 +14,11 @@ const account = 'https://account.example';
 const chosen = { username: 'kolb', name: 'K', animal: 'penguin', coat: 1, planet: 'snow', colour: '#dbe9fd', picture: `${account}/pics/a-penguin.webp` };
 /** A server that hands sign-in to the kolbxyz account, and knows these people there. */
 const linked = (looks = [chosen]) => installFakeServer({
-  graphql: { looks },
-  rest: { '/api/v1/kolbxyz/config': { body: { enabled: true, account } } }
+  graphql: { looks, kolbxyzSignIn: { enabled: true, account } }
 });
-const alone = () => installFakeServer({ rest: { '/api/v1/kolbxyz/config': { body: { enabled: false } } } });
+const alone = () => installFakeServer({ graphql: { looks: [], kolbxyzSignIn: { enabled: false, account: null } } });
 const picture = (container) => container.querySelector('.avatar img')?.getAttribute('src');
+/** The names asked about, question by question. The first names nobody: it is about the circle. */
 const looksAsked = (server) => server.calls.filter((call) => /\blooks\b/.test(call.query)).map((call) => call.variables.usernames);
 
 beforeEach(forgetPeople);
@@ -71,18 +71,17 @@ describe('people with a kolbxyz account', () => {
 
   it('go by it while they wait to be let in', async () => {
     installFakeServer({
-      graphql: { looks: [chosen], pendingAccounts: [{ username: 'kolb', createdAt: '2026-12-28T10:00:00Z' }], users: [], invites: [] },
-      rest: { '/api/v1/kolbxyz/config': { body: { enabled: true, account } } }
+      graphql: { looks: [chosen], kolbxyzSignIn: { enabled: true, account }, pendingAccounts: [{ username: 'kolb', createdAt: '2026-12-28T10:00:00Z' }], users: [], invites: [] }
     });
     render(<PeopleTab me="nova" />);
     expect(await screen.findByText('K')).toBeTruthy();
   });
 
-  it('are asked about together, once', async () => {
+  it('are asked about together, once, but for those around whoever is signed in', async () => {
     const server = linked();
     const { container } = render(<>{['kolb', 'nova', 'kolb', 'otis'].map((name, i) => <Avatar key={i} username={name} />)}</>);
     await waitFor(() => expect(container.querySelectorAll('.avatar img')).toHaveLength(4));
-    expect(looksAsked(server)).toEqual([['kolb', 'nova', 'otis']]);
+    expect(looksAsked(server)).toEqual([undefined, ['nova', 'otis']]);
   });
 
   it('are asked about again when the page comes back into view', async () => {
@@ -113,7 +112,7 @@ describe('people without one', () => {
     const { container } = render(<><Avatar username="nova" /><PersonName username="nova" at /></>);
     await waitFor(() => expect(picture(container)).toBe(pictureOf(lookOf('nova'), 'face')));
     expect(container.textContent).toBe('@nova');
-    expect(looksAsked(server)).toEqual([]);
+    expect(looksAsked(server)).toEqual([undefined]);
   });
 
   it('show the username behind a request, whatever name it goes by', async () => {

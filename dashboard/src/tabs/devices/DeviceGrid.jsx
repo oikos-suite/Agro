@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { Check, Copy, Music2, Pencil, Plus, Smartphone, Terminal, Trash2, X } from 'lucide-react';
+import { Check, Copy, Library, Music2, Pencil, Plus, Shield, Smartphone, Terminal, Trash2, X } from 'lucide-react';
 import { copyText } from '../../clipboard.js';
-import { tr } from '../../language/tr.js';
+import { many, tr } from '../../language/tr.js';
+import { ago } from '../vault/sections.js';
 
 /**
  * Every player on the account as a tile and, as the last tile, the way to add one. Pairing mints a token under the name typed, then shows it once as
- * a QR code for Wanda and a config snippet for Wander.
+ * a QR code for Wanda and a config snippet for Wander. `synced` holds what each last told the
+ * server, by its id, once that is known.
  */
-export default function DeviceGrid({ nodes, username, onRename, onDelete, onPair }) {
+export default function DeviceGrid({ nodes, synced, username, onRename, onDelete, onPair }) {
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState('');
   const [pairing, setPairing] = useState(null);
@@ -29,6 +31,8 @@ export default function DeviceGrid({ nodes, username, onRename, onDelete, onPair
       <div className="device-grid">
         {nodes.map(node => {
           const phone = node.clientType.toLowerCase().includes('wanda');
+          const told = synced?.get(node.deviceId);
+          const heard = told?.lastHeard?.trackTitle ?? node.currentTrack;
           return (
             <div key={node.deviceId} className={`device-tile ${node.isOnline ? 'is-online' : ''}`}>
               <div className="device-tile-top">
@@ -41,10 +45,12 @@ export default function DeviceGrid({ nodes, username, onRename, onDelete, onPair
               <div className="device-name">{node.petname}</div>
               <div className="device-kind">
                 <span className="device-dot" />
-                {phone ? 'Wanda' : 'Wander'} · {node.isOnline ? tr('online') : tr('away')}
+                {phone ? 'Wanda' : 'Wander'} · {node.isOnline ? tr('online') : ago(node.lastSeenAt)}
               </div>
-              {node.currentTrack && (
-                <div className="device-track"><Music2 size={14} /><span>{node.currentTrack}</span></div>
+              {heard && <div className="device-track"><Music2 size={14} /><span>{heard}</span></div>}
+              {told?.tracks > 0 && <div className="device-track"><Library size={14} /><span>{many(told.tracks, '{0} song', '{0} songs')}</span></div>}
+              {told?.lastBackupAt && (
+                <div className="device-track"><Shield size={14} /><span>{tr('Backed up {0}', ago(told.lastBackupAt))}</span></div>
               )}
             </div>
           );

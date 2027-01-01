@@ -69,6 +69,9 @@ impl Between {
     ) -> Result<(), (StatusCode, &'static str)> {
         let mut waiting = self.asks.iter().filter(|a| !a.yes);
         let they_asked = waiting.any(|a| a.by == other && a.of == by);
+        let friends = (self.asks.iter()).any(|a| {
+            a.yes && [(&a.by, &a.of), (&a.of, &a.by)].contains(&(&by.into(), &other.into()))
+        });
         match act {
             "ask" if self.blocked(by, other) => {
                 return Err((StatusCode::CONFLICT, "you_blocked_them"))
@@ -80,6 +83,8 @@ impl Between {
                 self.put(by, other, yes, here || there);
             }
             "accept" if they_asked && !self.blocked(by, other) => self.put(other, by, true, here),
+            // Twice is once.
+            "accept" if friends => {}
             "accept" => return Err((StatusCode::NOT_FOUND, "no_request")),
             "befriend" if self.blocked(by, other) || self.blocked(other, by) => {}
             "befriend" => self.put(by, other, true, here),

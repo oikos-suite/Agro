@@ -18,6 +18,12 @@ the server wins: read `/graphql/sdl` and `/api/docs/openapi.json` on your own in
 
 Login lives outside GraphQL on purpose, so the schema is never reachable without a token.
 
+A client that wants several things as it opens can ask for them in one trip: send an array of up to
+8 `{ query, variables }` and read an array of answers in the same order. One that fails leaves the
+others alone, and a `401` or `403` is about the whole request. A server that takes them says so with
+the `graphql.together` capability. `activeNodes` and `playbackHandoff` are about the caller's own
+account when `userId` is left out, so neither has to wait for `me`.
+
 ## 1. Sign in
 
 ```http

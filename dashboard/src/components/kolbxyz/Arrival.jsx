@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { AuthShell } from '../../AuthScreen.jsx';
+import AuthStage from '../../expressive/AuthStage.jsx';
 import { arrivalStep, openSession, takeBringing } from '../../kolbxyz.js';
 import { unlockPresence } from '../../vault.js';
 import BringOver from './BringOver.jsx';
@@ -17,7 +18,8 @@ const BLOCKED = {
 /**
  * Whoever has just come back from the kolbxyz account, and what is left to ask them.
  *
- * The server decides what that is, one step at a time; most people are asked nothing.
+ * The server decides what that is, one step at a time; most people are asked nothing, so nothing
+ * but the wait is drawn until there is something to ask.
  */
 export default function Arrival({ onSignedIn, onGiveUp }) {
   const [step, setStep] = useState(null);
@@ -55,6 +57,14 @@ export default function Arrival({ onSignedIn, onGiveUp }) {
     );
   }
 
+  return (
+    <AuthStage>
+      <Question step={step} bringing={bringing} onBringing={setBringing} onAnswered={goTo} />
+    </AuthStage>
+  );
+}
+
+function Question({ step, bringing, onBringing, onAnswered }) {
   const who = <WhoIsHere name={step.name} picture={step.picture} />;
   if (step.step === 'blocked') {
     return (
@@ -70,13 +80,13 @@ export default function Arrival({ onSignedIn, onGiveUp }) {
   if (bringing !== null && step.canLink) {
     return (
       <AuthShell subtitle={tr('With the passphrase you used here, one last time')}>
-        <BringOver username={bringing} onDone={goTo} onBack={() => setBringing(null)} />
+        <BringOver username={bringing} onDone={onAnswered} onBack={() => onBringing(null)} />
       </AuthShell>
     );
   }
   return (
     <AuthShell subtitle={who}>
-      <FirstTime {...step} onBringOver={() => setBringing('')} onStarted={goTo} />
+      <FirstTime {...step} onBringOver={() => onBringing('')} onStarted={onAnswered} />
     </AuthShell>
   );
 }
