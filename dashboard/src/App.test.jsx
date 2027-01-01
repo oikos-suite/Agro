@@ -37,6 +37,35 @@ afterEach(() => {
   document.documentElement.style.removeProperty('--tint');
 });
 
+describe('opening the dashboard', () => {
+  it('asks for all of the home in one request', async () => {
+    const server = serve();
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Slow Tide' })).toBeTruthy();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    for (const field of ['activeNodes', 'playbackHandoff', 'looks', 'friends']) expect(server.asked(field)).toBe(true);
+  });
+
+  it('goes in after a passphrase without loading the page again, and with nothing of the one before', async () => {
+    serve();
+    render(<App />);
+    fireEvent.click(await behind('Sign out'));
+    const passphrase = await screen.findByLabelText('Passphrase');
+
+    installFakeServer({
+      graphql: { me: { username: 'nova', role: 'member' }, activeNodes: [] },
+      rest: { '/api/v1/login': { body: { username: 'nova', role: 'member', token: 'another-token-0123456789' } } }
+    });
+    localStorage.clear();
+    fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'nova' } });
+    fireEvent.change(passphrase, { target: { value: 'correct horse battery' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+    expect(await screen.findByRole('heading', { name: 'Hi, nova!' })).toBeTruthy();
+    expect(screen.queryByText('Slow Tide')).toBeNull();
+    expect(getToken()).toBe('another-token-0123456789');
+  });
+});
+
 describe('the dashboard', () => {
   it('lets the animal sleep once a player has gone quiet without a word', async () => {
     const updatedAt = new Date(Date.now() - 6 * 60_000).toISOString();

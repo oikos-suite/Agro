@@ -20,9 +20,12 @@ pub(super) fn stands(world: &World, id: &str) -> Response {
     match someone.stands {
         Stands::Fine => Json(json!({"user": someone.as_user(id)})).into_response(),
         Stands::Suspended(until) => {
-            let body = json!({"error": {
-                "code": "account_suspended", "message": "Suspended.", "until": until,
+            let mut body = json!({"error": {
+                "code": "account_suspended", "message": "Suspended.",
             }});
+            if let Some(until) = until {
+                body["until"] = json!(until);
+            }
             (StatusCode::FORBIDDEN, Json(body)).into_response()
         }
         Stands::Deleted => no(StatusCode::GONE, "account_deleted"),
@@ -113,12 +116,14 @@ pub(super) async fn changes(
     }
     let next = world.changes.len();
     let since = query.get("since").copied().unwrap_or(next);
-    let changes: Vec<Value> = world.changes[since..]
+    // From a copy put back since: it does not know what this server has already heard.
+    let missed = since > next;
+    let changes: Vec<Value> = world.changes[since.min(next)..]
         .iter()
         .map(|user| json!({"user": user, "at": 1}))
         .collect();
     let mut answer = json!({"changes": changes, "next": next});
-    if std::mem::take(&mut world.everyone) {
+    if std::mem::take(&mut world.everyone) || missed {
         answer["everyone"] = json!(true);
     }
     if !world.between.unheard_of {

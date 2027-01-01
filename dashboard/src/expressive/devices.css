@@ -74,3 +74,15 @@
   .device-tile-actions { opacity: 1; }
   .link-expiry { display: none; }
 }
+
+/* ── How the devices stand, then what they all share and what stays on each ─────────────────── */
+
+.synced { display: grid; gap: 12px; }
+.standing { flex-direction: row; align-items: center; gap: 16px; margin-bottom: 28px; padding: 18px 24px; color: inherit; text-decoration: none; }
+.standing-sign { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.is-well .standing-sign { background: #7cc466; color: #17331a; }
+.synced-rows { display: block; padding: 8px 24px; list-style: none; }
+.synced-row { display: flex; align-items: center; gap: 16px; min-height: 64px; }
+.synced-row + .synced-row { border-top: 2px solid var(--well); }
+.synced-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.synced-lock { display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: var(--radius-pill); background: var(--well); font-size: 14px; font-weight: 800; }

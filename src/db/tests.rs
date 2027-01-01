@@ -16,6 +16,7 @@ mod retention;
 mod scrobble_time;
 mod sealed_notes;
 mod settings_vault;
+mod synced;
 mod vault;
 
 /// Leaves at `path` the empty database that an Agro of schema `version` would have made.

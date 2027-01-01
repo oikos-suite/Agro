@@ -9,7 +9,7 @@ use super::handoff_input::{
     HandoffInput, HandoffTrackInput, MAX_PRESENCE_CIPHERTEXTS, MAX_QUEUE_TRACKS,
     MAX_SEALED_PAYLOAD_LEN,
 };
-use super::{authorize, bounded, normalise_username};
+use super::{authorize, bounded, normalise_username, whose};
 
 #[derive(SimpleObject, Clone)]
 pub struct HandoffState {
@@ -57,14 +57,15 @@ impl HandoffQuery {
     ///
     /// `excludeDevice` asks the question a client asks about *the rest of* its fleet: give me the
     /// latest session that is not mine. Optional, so a client that only wants "where was I" —
-    /// which is most of them — is unchanged.
+    /// which is most of them — is unchanged. `userId` may be left out: it is the caller's own
+    /// either way.
     async fn playback_handoff(
         &self,
         ctx: &Context<'_>,
-        user_id: String,
+        user_id: Option<String>,
         exclude_device: Option<String>,
     ) -> async_graphql::Result<Option<HandoffState>> {
-        authorize(ctx, &user_id)?;
+        let user_id = whose(ctx, user_id)?;
         let db = ctx.data::<Db>()?;
         let rec = match exclude_device
             .as_deref()

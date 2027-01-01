@@ -25,7 +25,7 @@ const CONFIRM = `mutation Confirm($code: String!) {
  * Deliberately not dismissible. The account genuinely cannot do anything else, so offering a way
  * past would only lead back to the same empty screens.
  */
-export default function EnrolTotpScreen({ onEnrolled }) {
+export default function EnrolTotpScreen({ onEnrolled, onSignedOut }) {
   const [enrolment, setEnrolment] = useState(null);
   const [code, setCode] = useState('');
   const [touched, setTouched] = useState(false);
@@ -157,7 +157,7 @@ export default function EnrolTotpScreen({ onEnrolled }) {
       <button
         type="button"
         className="auth-secondary"
-        onClick={() => { setToken(''); window.location.reload(); }}
+        onClick={() => { setToken(''); onSignedOut(); }}
       >
         {tr('Sign out instead')}
       </button>

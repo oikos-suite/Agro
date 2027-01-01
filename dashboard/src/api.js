@@ -2,6 +2,7 @@
  * The session this browser holds, and the GraphQL client that uses it. Signing in is `signIn.js`.
  */
 
+import { together } from './together.js';
 import { forgetPresence } from './vault.js';
 import { number, tr } from './language/tr.js';
 
@@ -88,7 +89,7 @@ function unauthorizedError() {
 }
 
 /**
- * Runs a GraphQL document, sending nothing the server is certain to refuse.
+ * Asks the server one question, or several as an array, sending nothing it is certain to refuse.
  *
  * Every refused POST is a line an access-log bouncer counts, and CrowdSec's
  * `http-generic-401-bf` bans an address after six in quick succession. A dead token used to
@@ -97,7 +98,7 @@ function unauthorizedError() {
  * at once. Now a 401 forgets the token, no token means no request, and an unproven token is tried
  * by one request while the rest wait on its answer.
  */
-export async function gql(query, variables = {}) {
+async function send(questions) {
   let token = getToken();
   while (token && token !== acceptedToken && tokenCheck) {
     await tokenCheck.catch(() => {});
@@ -111,7 +112,7 @@ export async function gql(query, variables = {}) {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ query, variables }),
+    body: JSON.stringify(questions),
   });
   const checking = token !== acceptedToken;
   if (checking) tokenCheck = request;
@@ -129,11 +130,18 @@ export async function gql(query, variables = {}) {
     // Only forget the token this request carried: a sign-in may have replaced it meanwhile.
     if (getToken() === token) setToken('');
     if (acceptedToken === token) acceptedToken = '';
-    if (res.status === 403) shutOut = await refusalCode(res);
+    shutOut = res.status === 403 ? await refusalCode(res) : '';
     throw unauthorizedError();
   }
   acceptedToken = token;
+  return res;
+}
 
+const ask = together(send);
+
+/** Runs a GraphQL document. Those of the same moment travel as one request: see `together.js`. */
+export async function gql(query, variables = {}) {
+  const res = await ask({ query, variables });
   // Peeked at without consuming the body: callers all read `res.json()` themselves.
   const code = await refusalCode(res.clone());
   if (code) onRefusal(code);

@@ -100,3 +100,43 @@ pub(super) async fn a_device_cannot_be_renamed_to_nothing() {
 // An audit log is a record of who signed in from where. Reading it is exactly as sensitive as the
 // data it protects, so it needs the same boundary as everything else — and the server-wide view
 // needs one more, because "no userId" must not read as "every user".
+
+/// Leaving the account out of the question asks about one's own, never about everybody's.
+#[tokio::test]
+pub(super) async fn an_unnamed_account_is_the_callers_own() {
+    let h = harness();
+    let heartbeat = r#"mutation { updateHandoff(input: { userId: "alpha", trackUri: "t",
+        trackTitle: "T", artistName: "A", positionMs: 0, durationMs: 1000, isPlaying: true,
+        deviceId: "alpha-phone" }) }"#;
+    let r = h.run_as(&h.admin, heartbeat).await;
+    assert!(r.errors.is_empty(), "{:?}", r.errors);
+    let ask = "{ activeNodes { deviceId } playbackHandoff { deviceId } }";
+
+    let own = h.run_as(&h.admin, ask).await.data.to_string();
+    assert!(own.contains("alpha-phone"), "{own}");
+    let theirs = h.run_as(&h.guest, ask).await;
+    assert!(theirs.errors.is_empty(), "{:?}", theirs.errors);
+    assert_eq!(
+        theirs.data.to_string(),
+        "{activeNodes: [], playbackHandoff: null}"
+    );
+}
+
+/// What is synced says when each device last spoke and what it played: its owner's business alone.
+#[tokio::test]
+pub(super) async fn what_is_synced_is_only_ever_the_callers_own() {
+    let h = harness();
+    let heartbeat = r#"mutation { updateHandoff(input: { userId: "alpha", trackUri: "t",
+        trackTitle: "T", artistName: "A", positionMs: 0, durationMs: 1000, isPlaying: true,
+        deviceId: "alpha-phone" }) }"#;
+    assert!(h.run_as(&h.admin, heartbeat).await.errors.is_empty());
+    let ask = "{ synced { devices { deviceId lastHeard { trackTitle } } plays { count } } }";
+
+    let own = h.run_as(&h.admin, ask).await.data.to_string();
+    assert!(own.contains(r#"trackTitle: "T""#), "{own}");
+    let theirs = h.run_as(&h.guest, ask).await;
+    assert_eq!(
+        theirs.data.to_string(),
+        "{synced: {devices: [], plays: {count: 0}}}"
+    );
+}

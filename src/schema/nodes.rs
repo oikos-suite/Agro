@@ -6,7 +6,7 @@ use crate::ws::WsHub;
 use async_graphql::{Context, Object, SimpleObject};
 use std::sync::Arc;
 
-use super::{authorize, require_own_device};
+use super::{authorize, require_own_device, whose};
 
 #[derive(SimpleObject, Clone, serde::Serialize)]
 pub struct NodePayload {
@@ -52,6 +52,9 @@ pub fn server_capabilities() -> Vec<String> {
         "playlists.blends".to_string(),
         // The cloud vault: `vaultBackups`, and the byte routes under `/api/v1/vault/backups`.
         "vault.backups".to_string(),
+        // `POST /graphql` with an array of documents, and the account left out of `activeNodes` and
+        // `playbackHandoff`.
+        "graphql.together".to_string(),
         // `vaultKeyEnvelope`: a device paired without the passphrase can still unlock the vault.
         "vault.keyEnvelope".to_string(),
         // Agro Replay: `agroWrapped` with `utcOffsetMinutes` and the full recap (`topHourLocal`,
@@ -80,12 +83,13 @@ pub struct NodesQuery;
 
 #[Object]
 impl NodesQuery {
+    /// The account's devices. `userId` may be left out: it is the caller's own either way.
     async fn active_nodes(
         &self,
         ctx: &Context<'_>,
-        user_id: String,
+        user_id: Option<String>,
     ) -> async_graphql::Result<Vec<NodePayload>> {
-        authorize(ctx, &user_id)?;
+        let user_id = whose(ctx, user_id)?;
         let db = ctx.data::<Db>()?;
         let ws_hub = ctx.data::<Arc<WsHub>>().ok();
         let nodes = db.get_active_nodes(&user_id)?;

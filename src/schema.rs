@@ -42,6 +42,7 @@ mod snapshot_tests;
 pub(crate) mod social;
 mod stats;
 mod sync_offers;
+mod synced;
 pub(crate) mod vault;
 
 pub use stats::StatEntry;
@@ -68,6 +69,7 @@ pub struct Query(
     settings::SettingsQuery,
     stats::StatsQuery,
     sync_offers::SyncOffersQuery,
+    synced::SyncedQuery,
     social::SocialProfileQuery,
     social::SocialFriendsQuery,
     jam::JamQuery,
@@ -141,6 +143,17 @@ pub(crate) fn authorize(ctx: &Context<'_>, user_id: &str) -> async_graphql::Resu
         Err(forbidden(
             "that token does not belong to the requested account",
         ))
+    }
+}
+
+/// Whose things are asked for: the caller's when nobody is named, and nobody else's either way.
+///
+/// Leaving the name out lets a client ask for its account and what is on it in one document,
+/// before it knows what the account is called.
+pub(crate) fn whose(ctx: &Context<'_>, user_id: Option<String>) -> async_graphql::Result<String> {
+    match user_id {
+        Some(user_id) => authorize(ctx, &user_id).map(|()| user_id),
+        None => Ok(caller(ctx)?.username().to_string()),
     }
 }
 

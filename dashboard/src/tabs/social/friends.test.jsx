@@ -16,8 +16,10 @@ afterEach(cleanup);
 describe('adding a friend', () => {
   it('sends whoever has a kolbxyz account there for a link', async () => {
     installFakeServer({
-      graphql: { looks: [{ username: 'ada', name: 'Ada', animal: 'fox', coat: 1, planet: 'mint', colour: '', picture: '' }] },
-      rest: { '/api/v1/kolbxyz/config': { body: { enabled: true, account: 'https://account.example.com' } } }
+      graphql: {
+        looks: [{ username: 'ada', name: 'Ada', animal: 'fox', coat: 1, planet: 'mint', colour: '', picture: '' }],
+        kolbxyzSignIn: { enabled: true, account: 'https://account.example.com' }
+      }
     });
     render(<AddFriend username="ada" />);
     const link = await screen.findByRole('link', { name: 'Send them a friend link' });
@@ -25,9 +27,9 @@ describe('adding a friend', () => {
   });
 
   it('and says nothing of it on a server with its own accounts', async () => {
-    const server = installFakeServer({ rest: { '/api/v1/kolbxyz/config': { body: { enabled: false } } } });
+    const server = installFakeServer({ graphql: { looks: [], kolbxyzSignIn: { enabled: false } } });
     render(<AddFriend username="ada" />);
-    await waitFor(() => expect(server.fetched('/api/v1/kolbxyz/config')).toBe(true));
+    await waitFor(() => expect(server.asked('kolbxyzSignIn')).toBe(true));
     expect(screen.queryByRole('link')).toBeNull();
   });
 });
