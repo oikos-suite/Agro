@@ -33,9 +33,9 @@ export default function Globe({ planet, artwork, playing, record }) {
   }, [globe, artwork, record]);
 
   return (
-    <span className={`globe ${drawn ? 'is-drawn' : ''}`}>
+    <span className={`globe ${drawn ? 'is-drawn' : ''}`} aria-hidden="true">
       <img src={`/planets/${planet}.webp`} alt="" draggable="false" />
-      <canvas ref={canvas} aria-hidden="true" />
+      <canvas ref={canvas} />
     </span>
   );
 }

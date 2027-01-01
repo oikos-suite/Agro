@@ -222,7 +222,7 @@ export default function AccountSettingsTab({ username, signIn, onUnauthorized })
   };
 
   const handlePurgeScrobbles = async () => {
-    const yr = purgeYear ? parseInt(purgeYear, 10) : null;
+    const yr = purgeYear ? Number.parseInt(purgeYear, 10) : null;
     const sure = await askYes(tr('Delete listening history?'), {
       text: yr ? tr('All of {0} is deleted for good.', yr) : tr('Your whole history, every year of it, is deleted for good.'),
       action: tr('Delete it')

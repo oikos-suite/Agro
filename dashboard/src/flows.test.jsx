@@ -22,6 +22,29 @@ afterEach(() => {
 const noop = () => {};
 const type = (element, value) => fireEvent.change(element, { target: { value } });
 
+describe('what single sign-on came back with', () => {
+  it.each([
+    ['signing in', 'Log in', noop],
+    ['signing up', 'Create account', () => fireEvent.click(screen.getByRole('button', { name: 'Create an account' }))]
+  ])('is over once they try again by %s', async (_, action, first) => {
+    const refused = { status: 401, body: { error: 'Not this time' } };
+    installFakeServer({
+      rest: { '/api/v1/oidc/config': { body: { enabled: false } }, '/api/v1/login': refused, '/api/v1/signup': refused }
+    });
+    const over = vi.fn();
+    render(<AuthScreen onSignedIn={noop} ssoError="Waiting for approval" onDismissSsoError={over} />);
+    first();
+    expect(screen.getByRole('alert').textContent).toBe('Waiting for approval');
+    type(screen.getByPlaceholderText('username'), 'kolb');
+    const passphrase = screen.queryByPlaceholderText('four-word-pass-phrase');
+    if (passphrase) type(passphrase, 'four-word-pass-phrase');
+    expect(over).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: action }));
+    expect(over).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText('Not this time')).toBeTruthy();
+  });
+});
+
 /** The secrets shown once: copying them must either work or hand them over, never just claim to. */
 describe('copying something shown only once', () => {
   it('copies the passphrase a new account gets', async () => {

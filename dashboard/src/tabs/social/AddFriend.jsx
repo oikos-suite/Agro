@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { gql } from '../../api.js';
+import { takeFocus } from '../../focus.js';
 import { usePerson } from '../../friends/people.js';
 import { rich, tr } from '../../language/tr.js';
 
@@ -63,7 +64,7 @@ export default function AddFriend({ username, onClose, onAdded, onUnauthorized }
       <div className="add-friend-row">
         <input
           className="form-input add-friend-input"
-          autoFocus
+          ref={takeFocus}
           placeholder={tr('Username or friend code')}
           aria-label={tr('Username or friend code')}
           value={text}

@@ -169,9 +169,10 @@ export function formatBytes(bytes) {
 }
 
 export function formatDuration(seconds) {
-  if (!seconds || isNaN(seconds) || seconds < 0) return '0:00';
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60);
+  const whole = Math.floor(Number(seconds));
+  if (!Number.isFinite(whole) || whole < 0) return '0:00';
+  const m = Math.floor(whole / 60);
+  const s = whole % 60;
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
 

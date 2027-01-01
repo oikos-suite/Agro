@@ -10,6 +10,9 @@ const cargoToml = readFileSync(new URL('../Cargo.toml', import.meta.url), 'utf8'
 const crateVersion = cargoToml.match(/^version\s*=\s*"([^"]+)"/m)?.[1]
 if (!crateVersion) throw new Error('No version found in ../Cargo.toml')
 
+/** What git's own files say after a name: `ref: refs/heads/main`. */
+const said = (text, name) => (text.startsWith(`${name}:`) ? text.slice(name.length + 1).trim() : '')
+
 /**
  * The commit being built, read from the repository's own files rather than by running `git`.
  *
@@ -25,12 +28,12 @@ function readCommit() {
   let gitDir = resolve(root, '.git')
   if (!existsSync(gitDir)) return ''
   if (statSync(gitDir).isFile()) {
-    const pointer = readFileSync(gitDir, 'utf8').match(/^gitdir:\s*(.+)$/m)?.[1]
+    const pointer = said(readFileSync(gitDir, 'utf8'), 'gitdir')
     if (!pointer) return ''
-    gitDir = resolve(root, pointer.trim())
+    gitDir = resolve(root, pointer)
   }
   const head = readFileSync(resolve(gitDir, 'HEAD'), 'utf8').trim()
-  const ref = head.match(/^ref:\s*(.+)$/)?.[1]
+  const ref = said(head, 'ref')
   if (!ref) return head.slice(0, 7)
   // A worktree keeps its own HEAD but shares refs with the main repository.
   const common = existsSync(resolve(gitDir, 'commondir'))

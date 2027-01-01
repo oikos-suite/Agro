@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, Loader2 } from 'lucide-react';
 import { gql } from '../api.js';
+import { takeFocus } from '../focus.js';
 import { unlockPresence } from '../vault.js';
 import { tr } from '../language/tr.js';
 
@@ -37,7 +38,7 @@ export default function NowBarUnlock({ onUnlocked }) {
 
   if (!open) {
     return (
-      <button className="btn btn-secondary" style={{ padding: '4px 10px' }} onClick={() => setOpen(true)}>
+      <button type="button" className="btn btn-secondary" style={{ padding: '4px 10px' }} onClick={() => setOpen(true)}>
         <Lock size={12} />
         <span>{tr('Unlock')}</span>
       </button>
@@ -48,14 +49,14 @@ export default function NowBarUnlock({ onUnlocked }) {
     <form onSubmit={unlock} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
       <input
         type="password"
-        autoFocus
+        ref={takeFocus}
         autoComplete="current-password"
         placeholder={tr('Passphrase or vault code')}
         value={passphrase}
         onChange={(e) => setPassphrase(e.target.value)}
         style={{ width: '190px' }}
       />
-      <button className="btn btn-secondary" style={{ padding: '4px 10px' }} disabled={busy || !passphrase.trim()}>
+      <button type="submit" className="btn btn-secondary" style={{ padding: '4px 10px' }} disabled={busy || !passphrase.trim()}>
         {busy ? <Loader2 size={12} className="auth-spin" /> : tr('Open')}
       </button>
       {error && <span style={{ color: 'var(--status-error, #ef4444)', fontSize: '11px' }}>{error}</span>}

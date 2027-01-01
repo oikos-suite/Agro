@@ -1,8 +1,11 @@
 //! Which tracks each device holds, as the devices report them.
 
+use crate::db::library::LibraryTrack;
 use crate::db::Db;
+use crate::storage::resolve_within;
 use crate::ws::WsHub;
 use async_graphql::{Context, InputObject, Object};
+use std::path::Path;
 use std::sync::Arc;
 
 use super::library_payload::{to_library_payload, LibraryTrackPayload};
@@ -68,28 +71,32 @@ impl HoldingsQuery {
         authorize(ctx, &user_id)?;
         let storage = ctx.data::<crate::storage::Storage>()?;
         // Nothing is reclaimable when the server is not the durable copy.
-        let Some(root) = storage.library_root.as_ref() else {
+        let Some(root) = storage.library_root.clone() else {
             return Ok(Vec::new());
         };
         let limit = limit.unwrap_or(50).clamp(1, MAX_MISSING as i32) as i64;
-
-        Ok(ctx
+        let mut tracks = ctx
             .data::<Db>()?
-            .reclaimable_on_device(&user_id, &device_id, limit)?
-            .into_iter()
-            .filter(|track| {
-                let Some(relative) = track.archived_path.as_ref() else {
-                    return false;
-                };
-                let Ok(path) = crate::storage::resolve_within(root, std::path::Path::new(relative))
-                else {
-                    return false;
-                };
-                std::fs::metadata(&path).is_ok_and(|m| m.len() == track.size_bytes as u64)
-            })
-            .map(to_library_payload)
-            .collect())
+            .reclaimable_on_device(&user_id, &device_id, limit)?;
+
+        // One look at the disk per track, which may be slow or far away: on the blocking pool.
+        let whole = tokio::task::spawn_blocking(move || {
+            tracks.retain(|track| is_whole(&root, track));
+            tracks
+        })
+        .await?;
+        Ok(whole.into_iter().map(to_library_payload).collect())
     }
+}
+
+/// Whether the library still has this track's file, at its full size. Blocking.
+fn is_whole(root: &Path, track: &LibraryTrack) -> bool {
+    track
+        .archived_path
+        .as_ref()
+        .and_then(|relative| resolve_within(root, Path::new(relative)).ok())
+        .and_then(|path| std::fs::metadata(path).ok())
+        .is_some_and(|file| file.len() == track.size_bytes as u64)
 }
 
 #[derive(Default)]

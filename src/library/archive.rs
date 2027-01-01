@@ -91,15 +91,10 @@ pub(super) async fn archive(
     }
 
     // The library is frequently a directory shared with another service — a media scanner, a file
-    // sync daemon. Ensure standard read permissions for group and others while owner retains write.
+    // sync daemon. Whoever may read the library may read what joins it; only its owner writes.
     #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        if let Err(err) =
-            tokio::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o644)).await
-        {
-            tracing::warn!("library: could not set mode on {}: {err}", target.display());
-        }
+    if let Err(err) = open_like_library(&root, &target).await {
+        tracing::warn!("library: could not set mode on {}: {err}", target.display());
     }
 
     let stored = target
@@ -130,6 +125,16 @@ pub(super) async fn archive(
     state.offers.note_archived(&session.user_id);
 
     Json(json!({ "status": "archived", "path": stored })).into_response()
+}
+
+/// Makes `file` as open as the library's own folder: read by whoever may read that one, written by
+/// its owner alone. A received file is closed to everybody else until then.
+#[cfg(unix)]
+pub(super) async fn open_like_library(root: &Path, file: &Path) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    let folder = tokio::fs::metadata(root).await?.permissions().mode();
+    let mode = std::fs::Permissions::from_mode(0o600 | (folder & 0o044));
+    tokio::fs::set_permissions(file, mode).await
 }
 
 /// How long the archive hook gets before it is killed. A reindex of a large library can be slow;

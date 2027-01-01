@@ -33,6 +33,8 @@ mod pairing;
 pub(crate) mod playlists;
 mod plugins;
 pub(crate) mod popularity;
+#[cfg(test)]
+mod reclaimable_tests;
 pub(crate) mod replay;
 mod scrobbles;
 mod security;

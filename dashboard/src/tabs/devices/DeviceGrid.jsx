@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Check, Copy, Library, Music2, Pencil, Plus, Shield, Smartphone, Terminal, Trash2, X } from 'lucide-react';
 import { copyText } from '../../clipboard.js';
+import { takeFocus } from '../../focus.js';
 import { many, tr } from '../../language/tr.js';
 import { ago } from '../vault/sections.js';
 
@@ -38,8 +39,8 @@ export default function DeviceGrid({ nodes, synced, username, onRename, onDelete
               <div className="device-tile-top">
                 {phone ? <Smartphone size={26} /> : <Terminal size={26} />}
                 <div className="device-tile-actions">
-                  <button className="icon-btn" onClick={() => onRename(node)} aria-label={tr('Rename')}><Pencil size={15} /></button>
-                  <button className="icon-btn danger" onClick={() => onDelete(node)} aria-label={tr('Remove')}><Trash2 size={15} /></button>
+                  <button type="button" className="icon-btn" onClick={() => onRename(node)} aria-label={tr('Rename')}><Pencil size={15} /></button>
+                  <button type="button" className="icon-btn danger" onClick={() => onDelete(node)} aria-label={tr('Remove')}><Trash2 size={15} /></button>
                 </div>
               </div>
               <div className="device-name">{node.petname}</div>
@@ -60,14 +61,14 @@ export default function DeviceGrid({ nodes, synced, username, onRename, onDelete
           {naming ? (
             <form className="device-pair-form" onSubmit={e => { e.preventDefault(); void pair(); }}>
               <span className="device-name">{tr('Name it')}</span>
-              <input autoFocus placeholder={tr('Living room laptop')} value={name} onChange={e => setName(e.target.value)} />
+              <input ref={takeFocus} placeholder={tr('Living room laptop')} value={name} onChange={e => setName(e.target.value)} />
               <div className="device-pair-buttons">
                 <button type="submit" className="btn btn-primary" disabled={!name.trim()}>{tr('Pair')}</button>
                 <button type="button" className="icon-btn" onClick={() => setNaming(false)} aria-label={tr('Cancel')}><X size={16} /></button>
               </div>
             </form>
           ) : (
-            <button className="device-pair-open" onClick={() => setNaming(true)}>
+            <button type="button" className="device-pair-open" onClick={() => setNaming(true)}>
               <Plus size={28} />
               <span className="device-name">{tr('Pair a device')}</span>
             </button>
@@ -100,7 +101,7 @@ function PairingCard({ pairing, username, onClose }) {
         <span className="pairing-title">{tr('Scan with Wanda')}</span>
         <div className="passphrase-display">
           <span>{pairing.token}</span>
-          <button className="icon-btn" onClick={copy} aria-label={tr('Copy token')}>
+          <button type="button" className="icon-btn" onClick={copy} aria-label={tr('Copy token')}>
             {copied ? <Check size={15} /> : <Copy size={15} />}
           </button>
         </div>

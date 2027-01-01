@@ -27,8 +27,8 @@ name="agro-linux-$arch"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 echo "Downloading $name..."
-curl -fsSL "$base/$name" -o "$tmp/$name"
-curl -fsSL "$base/$name.sha256" -o "$tmp/$name.sha256"
+curl --proto '=https' -fsSL "$base/$name" -o "$tmp/$name"
+curl --proto '=https' -fsSL "$base/$name.sha256" -o "$tmp/$name.sha256"
 (cd "$tmp" && sha256sum -c "$name.sha256" >/dev/null) || { echo "Checksum mismatch, nothing installed." >&2; exit 1; }
 
 mkdir -p "$dir"
