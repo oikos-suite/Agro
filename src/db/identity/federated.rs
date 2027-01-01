@@ -1,6 +1,7 @@
 //! Federated (OIDC) identities linked to accounts, and passphrase-less sign-in.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
 
@@ -13,7 +14,7 @@ impl Db {
     ) -> Result<Option<Account>> {
         let username: Option<String> = {
             let conn = self.read();
-            conn.query_row(
+            conn.query_row_cached(
                 "SELECT u.username FROM federated_identities f
                    JOIN users u ON u.id = f.user_id
                   WHERE f.issuer = ?1 AND f.subject = ?2",
@@ -48,13 +49,13 @@ impl Db {
         }
         let conn = self.conn.lock_recover();
         let user_id: String = conn
-            .query_row(
+            .query_row_cached(
                 "SELECT id FROM users WHERE username = ?1 COLLATE NOCASE",
                 params![username.trim()],
                 |row| row.get(0),
             )
             .map_err(|e| format!("no such account: {e}"))?;
-        conn.execute(
+        conn.execute_cached(
             "INSERT INTO federated_identities (issuer, subject, user_id, linked_at, claims_snapshot)
              VALUES (?1, ?2, ?3, ?4, ?5)",
             params![
@@ -92,7 +93,7 @@ impl Db {
         }
         let conn = self.conn.lock_recover();
         let removed = conn
-            .execute(
+            .execute_cached(
                 "DELETE FROM federated_identities
                   WHERE issuer = ?1 AND subject = ?2
                     AND user_id = (SELECT id FROM users WHERE username = ?3 COLLATE NOCASE)",
@@ -105,7 +106,7 @@ impl Db {
     /// The identities linked to an account, as `(issuer, subject, linked_at)`.
     pub fn federated_identities(&self, username: &str) -> Result<Vec<(String, String, String)>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT f.issuer, f.subject, f.linked_at FROM federated_identities f
                JOIN users u ON u.id = f.user_id
               WHERE u.username = ?1 COLLATE NOCASE
@@ -127,7 +128,7 @@ impl Db {
     pub fn has_usable_passphrase(&self, username: &str) -> Result<bool> {
         let conn = self.read();
         let usable: Option<i64> = conn
-            .query_row(
+            .query_row_cached(
                 "SELECT passphrase_is_usable FROM users WHERE username = ?1 COLLATE NOCASE",
                 params![username.trim()],
                 |row| row.get(0),
@@ -142,7 +143,7 @@ impl Db {
     /// before removing the last way into an account.
     pub fn mark_passphrase_unusable(&self, username: &str) -> Result<()> {
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "UPDATE users SET passphrase_is_usable = 0 WHERE username = ?1 COLLATE NOCASE",
             params![username.trim()],
         )?;

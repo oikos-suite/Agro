@@ -1,6 +1,7 @@
 //! The tracks in a playlist: reading them, and the owner-only writes that predate collaborative
 //! editing. Edits by anyone else go through `db::playlist_edits`, which checks the revision first.
 
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, Connection, Result};
 
@@ -49,7 +50,7 @@ pub(crate) fn insert_item(
     let norm_artist = norm::normalize_artist(&item.artist);
     let norm_title = norm::normalize_title(&item.title);
 
-    conn.execute(
+    conn.execute_cached(
         "INSERT INTO playlist_items (
             id, playlist_id, position, title, artist, album, duration_ms,
             norm_artist, norm_title, artwork_url, origin_uri, added_by, added_at
@@ -90,8 +91,9 @@ pub(crate) fn insert_item(
 
 /// The item ids of a playlist, in order.
 pub(crate) fn item_ids(conn: &Connection, playlist_id: &str) -> Result<Vec<String>> {
-    let mut stmt =
-        conn.prepare("SELECT id FROM playlist_items WHERE playlist_id = ?1 ORDER BY position ASC")?;
+    let mut stmt = conn.prepare_cached(
+        "SELECT id FROM playlist_items WHERE playlist_id = ?1 ORDER BY position ASC",
+    )?;
     let rows = stmt.query_map(params![playlist_id], |r| r.get(0))?;
     rows.collect()
 }
@@ -100,7 +102,7 @@ pub(crate) fn item_ids(conn: &Connection, playlist_id: &str) -> Result<Vec<Strin
 /// edit, so they never have gaps or duplicates.
 pub(crate) fn renumber(conn: &Connection, ordered: &[String]) -> Result<()> {
     for (pos, id) in ordered.iter().enumerate() {
-        conn.execute(
+        conn.execute_cached(
             "UPDATE playlist_items SET position = ?1 WHERE id = ?2",
             params![pos as i32, id],
         )?;
@@ -109,7 +111,7 @@ pub(crate) fn renumber(conn: &Connection, ordered: &[String]) -> Result<()> {
 }
 
 fn next_position(conn: &Connection, playlist_id: &str) -> Result<i32> {
-    conn.query_row(
+    conn.query_row_cached(
         "SELECT COALESCE(MAX(position), -1) + 1 FROM playlist_items WHERE playlist_id = ?1",
         params![playlist_id],
         |r| r.get(0),
@@ -120,7 +122,7 @@ impl Db {
     /// Fetches all items in a playlist ordered by their position.
     pub fn get_playlist_items(&self, playlist_id: &str) -> Result<Vec<PlaylistItem>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT id, playlist_id, position, title, artist, album, duration_ms,
                     norm_artist, norm_title, artwork_url, origin_uri, added_by, added_at
              FROM playlist_items
@@ -186,7 +188,7 @@ impl Db {
     pub fn remove_playlist_item(&self, playlist_id: &str, item_id: &str) -> Result<bool> {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        let count = tx.execute(
+        let count = tx.execute_cached(
             "DELETE FROM playlist_items WHERE playlist_id = ?1 AND id = ?2",
             params![playlist_id, item_id],
         )?;

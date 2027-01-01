@@ -9,8 +9,8 @@
 //!   * A stored feed would also start empty. Everyone who listened to anything before this module
 //!     existed would have no history until they played something new, and a "milestone" feature
 //!     whose first month is silent is not the feature.
-//!   * Deriving costs one indexed query per friend, over rows that are already being read for the
-//!     statistics page. That is cheap enough that storing was never worth what it costs.
+//!   * Deriving costs two indexed queries per friend: the recent plays, and how often each artist
+//!     was played before them. That is cheap enough that storing was never worth what it costs.
 //!
 //! The consequence, stated plainly: a play that is deleted stops having happened, and the feed
 //! rewrites itself. That is the correct behaviour for a history nobody asked to have pinned down.
@@ -66,10 +66,21 @@ pub struct FeedItem {
 
 /// Every event visible in `rows`, newest first.
 ///
-/// `since` is a unix timestamp: events caused by a play older than it are not reported. The full
-/// history is still *read*, because a milestone is a statement about a total and cannot be counted
-/// from a window — only the moment of crossing has to fall inside one.
-pub fn events_for(rows: &[ScrobbleRow], since: i64, now: i64) -> Vec<FeedItem> {
+/// `since` is a unix timestamp: events caused by a play older than it are not reported. A milestone
+/// is a statement about a total, so the plays that came before `rows` count too: `past` has how many
+/// there were of each artist, all of them older than `since`. See `Db::activity_of`.
+pub fn events_for(
+    rows: &[ScrobbleRow],
+    past: &HashMap<String, i64>,
+    since: i64,
+    now: i64,
+) -> Vec<FeedItem> {
+    // Names are compared without the spaces around them, as the rows' are below.
+    let mut before: HashMap<&str, i64> = HashMap::new();
+    for (artist, plays) in past {
+        *before.entry(artist.trim()).or_default() += plays;
+    }
+
     // Oldest first: every rule below is about the order things happened in, and the caller's rows
     // arrive in whatever order the query gave them.
     let mut ordered: Vec<(&ScrobbleRow, i64)> = rows
@@ -79,9 +90,9 @@ pub fn events_for(rows: &[ScrobbleRow], since: i64, now: i64) -> Vec<FeedItem> {
     ordered.sort_by_key(|(_, at)| *at);
 
     let mut items = Vec::new();
-    items.extend(milestones(&ordered, since));
+    items.extend(milestones(&ordered, &before, since));
     items.extend(on_repeat(&ordered, now));
-    items.extend(new_favourites(&ordered, since, now));
+    items.extend(new_favourites(&ordered, &before, since, now));
 
     // Newest first, and stable beyond that so two events stamped the same second do not swap
     // places between two reads of the same data.
@@ -90,8 +101,12 @@ pub fn events_for(rows: &[ScrobbleRow], since: i64, now: i64) -> Vec<FeedItem> {
 }
 
 /// Round-number play counts per artist, reported at the play that crossed them.
-fn milestones(ordered: &[(&ScrobbleRow, i64)], since: i64) -> Vec<FeedItem> {
-    let mut counts: HashMap<&str, i64> = HashMap::new();
+fn milestones(
+    ordered: &[(&ScrobbleRow, i64)],
+    before: &HashMap<&str, i64>,
+    since: i64,
+) -> Vec<FeedItem> {
+    let mut counts = before.clone();
     let mut items = Vec::new();
 
     for (row, at) in ordered {
@@ -154,7 +169,12 @@ fn on_repeat(ordered: &[(&ScrobbleRow, i64)], now: i64) -> Vec<FeedItem> {
 }
 
 /// Artists first heard inside the window who have since accumulated several distinct tracks.
-fn new_favourites(ordered: &[(&ScrobbleRow, i64)], since: i64, now: i64) -> Vec<FeedItem> {
+fn new_favourites(
+    ordered: &[(&ScrobbleRow, i64)],
+    before: &HashMap<&str, i64>,
+    since: i64,
+    now: i64,
+) -> Vec<FeedItem> {
     let lookback = now - NEW_FAVOURITE_LOOKBACK;
     let mut first_heard: HashMap<&str, i64> = HashMap::new();
     let mut tracks: HashMap<&str, HashSet<&str>> = HashMap::new();
@@ -162,7 +182,7 @@ fn new_favourites(ordered: &[(&ScrobbleRow, i64)], since: i64, now: i64) -> Vec<
 
     for (row, at) in ordered {
         let artist = row.artist_name.trim();
-        if artist.is_empty() {
+        if artist.is_empty() || before.contains_key(artist) {
             continue;
         }
         first_heard.entry(artist).or_insert(*at);

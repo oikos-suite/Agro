@@ -1,6 +1,11 @@
 use super::*;
 use crate::db::ScrobbleRow;
 
+/// The events of rows that are the whole history.
+fn events_for(rows: &[ScrobbleRow], since: i64, now: i64) -> Vec<FeedItem> {
+    super::events_for(rows, &HashMap::new(), since, now)
+}
+
 pub(super) fn row(title: &str, artist: &str, at: i64) -> ScrobbleRow {
     ScrobbleRow {
         track_title: title.to_string(),

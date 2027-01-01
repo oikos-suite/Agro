@@ -12,7 +12,6 @@
 //! A recap is one query that reads every participating friend's history, so it is deliberately
 //! capped and deliberately not offered for `ALL` time by default — see [`MAX_CIRCLE`].
 
-use crate::db::feed::events_for;
 use crate::db::Db;
 use crate::schema::caller;
 use crate::schema::social::{require_visible, Surface};
@@ -30,6 +29,9 @@ const MAX_FEED_ITEMS: i64 = 200;
 
 /// How far back the feed looks when the caller does not say.
 const DEFAULT_FEED_DAYS: i64 = 14;
+
+/// How many tracks and artists a recap lists.
+const TOP_ENTRIES: usize = 10;
 
 /// How deep the circle's top-track list goes when deciding who got there first.
 const TRENDSETTER_DEPTH: usize = 25;
@@ -64,10 +66,7 @@ impl FeedQuery {
             if require_visible(ctx, &profile.username, Surface::Activity).is_err() {
                 continue;
             }
-            // The whole history is read, not just the window: a milestone is a statement about a
-            // total, and cannot be counted from a slice of it.
-            let rows = db.scrobble_rows(&profile.username, None, None)?;
-            for mut item in events_for(&rows, since, now) {
+            for mut item in db.activity_of(&profile.username, since, now)? {
                 item.username = profile.username.clone();
                 items.push(item);
             }
@@ -137,41 +136,56 @@ impl FeedQuery {
         // Read once per member and reused for all three sections. Reading again per section would
         // mean three passes over the same rows and, worse, three chances to disagree about which
         // rows were in the window.
-        let mut histories: Vec<(String, Vec<crate::db::ScrobbleRow>)> = Vec::new();
+        let mut circle: Vec<Heard> = Vec::new();
         for member in &members {
-            let mut rows = db.scrobble_rows(member, None, since.as_deref())?;
-            // The far edge is applied here rather than in SQL because `scrobble_rows` takes only a
-            // lower bound. A row whose timestamp will not parse is kept, matching what every other
-            // reader of these rows does with one.
-            if let Some(until) = until {
-                rows.retain(|row| {
-                    crate::stats::parse_time(&row.played_at).is_none_or(|at| at < until)
-                });
-            }
-            histories.push((member.clone(), rows));
+            let mut listening = Listening::default();
+            db.each_play(member, None, (since.as_deref(), None), |play| {
+                let at = crate::stats::parse_time(play.played_at);
+                // The far edge is an instant, so it is applied here rather than to the text in
+                // SQL. A play whose timestamp will not parse is kept, matching what every other
+                // reader of these rows does with one.
+                if until.zip(at).is_none_or(|(until, at)| at < until) {
+                    listening.add(play.track_title, play.artist_name, at);
+                }
+            })?;
+            circle.push(listening.of(member));
         }
 
+        let tracks = ranked(
+            circle
+                .iter()
+                .flat_map(|heard| heard.tracks.iter().map(|(name, plays)| (name, plays.count))),
+            TRENDSETTER_DEPTH,
+        );
+        let artists = ranked(
+            circle
+                .iter()
+                .flat_map(|heard| heard.artists.iter().map(|(name, plays)| (name, *plays))),
+            TOP_ENTRIES,
+        );
         Ok(CircleRecapPayload {
             period,
-            anthem: anthem(&histories),
-            top_tracks: circle_top(&histories, track_key, 10),
-            top_artists: circle_top(&histories, artist_key, 10),
-            trendsetter: trendsetter(&histories),
-            matrix: matrix(&histories, now),
+            anthem: anthem(&circle, &tracks),
+            trendsetter: trendsetter(&circle, &tracks),
+            top_tracks: to_entries(tracks, TOP_ENTRIES),
+            top_artists: to_entries(artists, TOP_ENTRIES),
+            matrix: matrix(&circle),
             members,
         })
     }
 }
 
 mod circle;
+mod heard;
 mod payloads;
 use circle::anthem;
-use circle::artist_key;
-use circle::circle_top;
 use circle::matrix;
 use circle::to_feed_payload;
-use circle::track_key;
 use circle::trendsetter;
+use heard::ranked;
+use heard::to_entries;
+use heard::Heard;
+use heard::Listening;
 pub use payloads::AnthemPayload;
 pub use payloads::CircleRecapPayload;
 pub use payloads::FeedItemPayload;

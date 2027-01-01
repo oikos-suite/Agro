@@ -132,7 +132,7 @@ impl Db {
             params.push((":device", device));
         }
 
-        let mut stmt = conn.prepare(&sql)?;
+        let mut stmt = conn.prepare_cached(&sql)?;
         let mut rows = stmt.query(params.as_slice())?;
 
         let mut items = Vec::new();

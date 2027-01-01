@@ -54,12 +54,14 @@ pub(crate) mod acoustic;
 pub(crate) mod artists;
 pub(crate) mod blend;
 pub(crate) mod blend_refresh;
+mod cached;
 pub(crate) mod catalog;
 pub(crate) mod drops;
 pub(crate) mod edits;
 mod erasure;
 pub(crate) mod feed;
 mod handoff;
+mod history;
 pub(crate) mod identity;
 mod init_schema;
 pub(crate) mod jam;
@@ -99,7 +101,7 @@ pub(crate) mod vault;
 pub use links::LinkKind;
 pub(crate) use migrations::schema_version;
 pub use nodes::{declared_client_type, inferred_client_type, NodeName, NodeRecord};
-pub use scrobbles::{ScrobbleEntry, ScrobbleRow};
+pub use scrobbles::{Play, ScrobbleEntry, ScrobbleRow};
 pub use settings::ShareSettingsInput;
 #[cfg(test)]
 pub(crate) use tests::old_database;
@@ -132,6 +134,7 @@ impl Db {
 
     pub fn new_in_memory() -> Result<Self> {
         let conn = Connection::open_in_memory()?;
+        pool::tune_common(&conn)?;
         let db = Db {
             conn: Arc::new(Mutex::new(conn)),
             readers: Arc::new(pool::ReadPool::empty()),

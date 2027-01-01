@@ -1,6 +1,7 @@
 //! Re-deriving normalised keys after the normalisation convention changes.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::lock::LockExt;
 use crate::norm::recording_key;
@@ -30,7 +31,7 @@ impl Db {
         let mut conn = self.conn.lock_recover();
 
         let stale_tracks: Vec<(String, String, String)> = {
-            let mut stmt = conn.prepare(
+            let mut stmt = conn.prepare_cached(
                 "SELECT content_hash, artist, title, norm_artist, norm_title, norm_variants
                  FROM library_tracks",
             )?;
@@ -59,8 +60,9 @@ impl Db {
         };
 
         let stale_items: Vec<(String, String, String)> = {
-            let mut stmt = conn
-                .prepare("SELECT id, artist, title, norm_artist, norm_title FROM playlist_items")?;
+            let mut stmt = conn.prepare_cached(
+                "SELECT id, artist, title, norm_artist, norm_title FROM playlist_items",
+            )?;
             let rows = stmt.query_map([], |row| {
                 Ok((
                     row.get::<_, String>(0)?,
@@ -91,7 +93,7 @@ impl Db {
         // own derived index did. Touching it would report a library-wide edit that never happened.
         for (hash, artist, title) in &stale_tracks[..track_batch] {
             let key = recording_key(artist, title);
-            tx.execute(
+            tx.execute_cached(
                 "UPDATE library_tracks
                  SET norm_artist = ?1, norm_title = ?2, norm_variants = ?3
                  WHERE content_hash = ?4",
@@ -99,7 +101,7 @@ impl Db {
             )?;
         }
         for (id, artist, title) in &stale_items[..item_batch] {
-            tx.execute(
+            tx.execute_cached(
                 "UPDATE playlist_items SET norm_artist = ?1, norm_title = ?2 WHERE id = ?3",
                 params![
                     crate::norm::normalize_artist(artist),

@@ -142,12 +142,31 @@ impl StatsQuery {
         let now = chrono::Utc::now().timestamp();
         let since = crate::stats::period_start(period.as_deref().unwrap_or("ALL"), now);
 
-        let rows = db.scrobble_rows(
+        let device = device_name.as_deref().filter(|d| !d.is_empty());
+
+        // The year list asks for this one date and nothing else, over the whole history. An index
+        // has it, so nothing is counted for it.
+        let only_first_play = ctx
+            .field()
+            .selection_set()
+            .all(|field| matches!(field.name(), "firstPlayedAt" | "__typename"));
+        if only_first_play && device.is_none() {
+            return Ok(to_listening_stats(crate::stats::Stats {
+                first_played_at: db.first_played_at(&subject.username, since.as_deref())?,
+                ..Default::default()
+            }));
+        }
+
+        let mut tally = crate::stats::Tally::new(now);
+        db.each_play(
             &subject.username,
-            device_name.as_deref().filter(|d| !d.is_empty()),
-            since.as_deref(),
+            device,
+            (since.as_deref(), None),
+            |play| {
+                tally.add(play);
+            },
         )?;
-        Ok(to_listening_stats(crate::stats::compute(&rows, 10, now)))
+        Ok(to_listening_stats(tally.finish(10)))
     }
 
     /// Computes a private Year / Month in Review recap for the account.
@@ -180,11 +199,23 @@ impl StatsQuery {
         crate::features::Feature::Wrapped.require(db)?;
         let zone = crate::stats::wrapped::listener_zone(utc_offset_minutes.unwrap_or(0))
             .map_err(async_graphql::Error::new)?;
-        let rows = db.scrobble_rows(&subject.username, None, None)?;
         let top_n = top_n.unwrap_or(DEFAULT_TOP_N).clamp(1, MAX_TOP_N) as usize;
-        let wrapped = crate::stats::wrapped::compute_wrapped(&rows, year, month, top_n, zone);
+
+        // Only the period's plays are loaded. What came before it decides two things, and the
+        // database answers both: which artists were already known, and when a track was found.
+        let user = subject.username.as_str();
+        let (rows, past) = match crate::stats::wrapped::period_window(year, month) {
+            Some((since, until)) => (
+                db.scrobble_rows_between(user, since.as_deref(), until.as_deref())?,
+                db.plays_before(user, since.as_deref())?,
+            ),
+            None => Default::default(),
+        };
+        let wrapped =
+            crate::stats::wrapped::compute_wrapped(&rows, &past, year, month, top_n, zone);
         let highlights = crate::stats::wrapped::highlights::compute_highlights(
             &rows,
+            &db.first_plays(user, &wrapped.top_tracks)?,
             year,
             month,
             zone,

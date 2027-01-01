@@ -2,6 +2,17 @@ use super::*;
 use crate::db::ScrobbleRow;
 use std::collections::HashSet;
 
+/// The recap of rows that are the whole history.
+fn compute_wrapped(
+    rows: &[ScrobbleRow],
+    year: i32,
+    month: Option<i32>,
+    top_n: usize,
+    zone: FixedOffset,
+) -> AgroWrapped {
+    super::compute_wrapped(rows, &HashMap::new(), year, month, top_n, zone)
+}
+
 pub(super) fn row(artist: &str, title: &str, played_at: &str) -> ScrobbleRow {
     ScrobbleRow {
         track_title: title.to_string(),

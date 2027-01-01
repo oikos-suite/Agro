@@ -15,9 +15,17 @@ fn row(artist: &str, title: &str, played_at: &str) -> ScrobbleRow {
 
 fn highlights(rows: &[ScrobbleRow], offset_minutes: i32) -> ReplayHighlights {
     let zone = listener_zone(offset_minutes).expect("a real offset");
-    let wrapped = compute_wrapped(rows, 2026, None, 10, zone);
+    let wrapped = compute_wrapped(rows, &HashMap::new(), 2026, None, 10, zone);
+    // Every history below is written oldest first, so a track's first row is its first play.
+    let mut first_plays = HashMap::new();
+    for row in rows {
+        first_plays
+            .entry(format!("{} — {}", row.track_title, row.artist_name))
+            .or_insert(row.played_at.clone());
+    }
     compute_highlights(
         rows,
+        &first_plays,
         2026,
         None,
         zone,

@@ -1,13 +1,14 @@
 //! Per-account switches an admin or the owner can flip.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, Result};
 
 impl Db {
     pub fn set_account_state(&self, username: &str, state: AccountState) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE users SET state = ?1 WHERE username = ?2 COLLATE NOCASE",
             params![state.as_str(), username.trim()],
         )?;
@@ -16,7 +17,7 @@ impl Db {
 
     pub fn set_account_quota(&self, username: &str, quota_bytes: i64) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE users SET quota_bytes = ?1 WHERE username = ?2 COLLATE NOCASE",
             params![quota_bytes.max(0), username.trim()],
         )?;
@@ -25,7 +26,7 @@ impl Db {
 
     pub fn set_can_archive(&self, username: &str, can_archive: bool) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE users SET can_archive = ?1 WHERE username = ?2 COLLATE NOCASE",
             params![if can_archive { 1 } else { 0 }, username.trim()],
         )?;
@@ -33,7 +34,7 @@ impl Db {
     }
 
     pub fn set_account_trust(&self, username: &str, trust: Trust) -> Result<bool> {
-        let changed = self.conn.lock_recover().execute(
+        let changed = self.conn.lock_recover().execute_cached(
             "UPDATE users SET trust = ?1 WHERE username = ?2 COLLATE NOCASE",
             params![trust.as_str(), username.trim()],
         )?;
@@ -47,7 +48,7 @@ impl Db {
     /// same call is how it ends up being turned on by a client that meant to set something else.
     pub fn set_share_library(&self, username: &str, share: bool) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE users SET share_library = ?1 WHERE username = ?2 COLLATE NOCASE",
             params![share as i64, username.trim()],
         )?;
@@ -61,7 +62,7 @@ impl Db {
     /// a client sending a whole visibility struct back with one field changed.
     pub fn set_show_activity(&self, username: &str, show: bool) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE users SET show_activity = ?1 WHERE username = ?2 COLLATE NOCASE",
             params![show as i64, username.trim()],
         )?;
@@ -76,7 +77,7 @@ impl Db {
     /// somewhere, which is how a privacy setting silently comes back on.
     pub fn set_incognito(&self, username: &str, incognito: bool) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE users SET incognito = ?1 WHERE username = ?2 COLLATE NOCASE",
             params![incognito as i64, username.trim()],
         )?;
@@ -90,7 +91,7 @@ impl Db {
     /// re-enable a contribution decision it never touched.
     pub fn set_popular_opt_in(&self, username: &str, opt_in: bool) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE users SET popular_opt_in = ?1 WHERE username = ?2 COLLATE NOCASE",
             params![opt_in as i64, username.trim()],
         )?;
@@ -104,7 +105,7 @@ impl Db {
         show_stats: bool,
     ) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE users SET show_now_playing = ?1, show_stats = ?2
               WHERE username = ?3 COLLATE NOCASE",
             params![show_now_playing as i64, show_stats as i64, username.trim()],

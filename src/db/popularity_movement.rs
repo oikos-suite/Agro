@@ -32,7 +32,7 @@ impl Db {
             return Ok(None);
         }
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT norm_artist, norm_title, norm_variants, SUM(count) AS total
              FROM popularity_counters
              WHERE bucket_day BETWEEN ?1 AND ?2

@@ -1,5 +1,6 @@
 //! Registered devices: the fleet an account can hand playback between.
 
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, Result};
 
@@ -22,7 +23,7 @@ impl Db {
         // client type follows the same rule: only a caller that names the device (`registerNode`)
         // states what it is, while a heartbeat only guesses it from the device id and must not
         // overwrite what the client declared.
-        conn.execute(
+        conn.execute_cached(
             "INSERT INTO registered_nodes (device_id, user_id, petname, client_type, version, current_track, last_seen_at)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
              ON CONFLICT(user_id, device_id) DO UPDATE SET
@@ -49,7 +50,7 @@ impl Db {
     /// than one user's devices.
     pub fn get_all_nodes(&self) -> Result<Vec<NodeRecord>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT device_id, user_id, petname, client_type, version, current_track, last_seen_at
              FROM registered_nodes ORDER BY last_seen_at DESC",
         )?;
@@ -75,14 +76,14 @@ impl Db {
     pub fn rename_node(&self, user_id: &str, device_id: &str, petname: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
         let old_petname: Option<String> = conn
-            .query_row(
+            .query_row_cached(
                 "SELECT petname FROM registered_nodes WHERE user_id = ?1 COLLATE NOCASE AND device_id = ?2",
                 params![user_id.trim(), device_id.trim()],
                 |row| row.get(0),
             )
             .ok();
 
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE registered_nodes SET petname = ?3
               WHERE user_id = ?1 COLLATE NOCASE AND device_id = ?2",
             params![user_id.trim(), device_id.trim(), petname.trim()],
@@ -90,7 +91,7 @@ impl Db {
 
         if let Some(old) = old_petname {
             if !old.is_empty() {
-                let _ = conn.execute(
+                let _ = conn.execute_cached(
                     "UPDATE scrobbles SET device_name = ?3
                      WHERE user_id = ?1 COLLATE NOCASE AND (device_name = ?2 OR device_name = ?4)",
                     params![user_id.trim(), device_id.trim(), petname.trim(), old.trim()],
@@ -103,7 +104,7 @@ impl Db {
 
     pub fn get_active_nodes(&self, user_id: &str) -> Result<Vec<NodeRecord>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT device_id, user_id, petname, client_type, version, current_track, last_seen_at
              FROM registered_nodes WHERE user_id = ?1 ORDER BY last_seen_at DESC",
         )?;
@@ -128,7 +129,7 @@ impl Db {
 
     pub fn delete_node(&self, user_id: &str, device_id: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let affected = conn.execute(
+        let affected = conn.execute_cached(
             "DELETE FROM registered_nodes WHERE user_id = ?1 AND device_id = ?2",
             params![user_id, device_id],
         )?;
@@ -136,7 +137,7 @@ impl Db {
         // gone; left behind they are an unbounded pile of rows describing files nothing can serve.
         // The readers ignore unregistered holders now, so this is hygiene rather than the fix, but
         // a device retired and re-paired would otherwise carry stale claims back with it.
-        conn.execute(
+        conn.execute_cached(
             "DELETE FROM device_holdings WHERE user_id = ?1 AND device_id = ?2",
             params![user_id, device_id],
         )?;

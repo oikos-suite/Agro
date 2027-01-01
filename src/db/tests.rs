@@ -10,6 +10,7 @@ mod node_naming;
 #[cfg(unix)]
 mod permissions;
 mod proxy_cache;
+mod query_cost;
 mod read_pool;
 mod retention;
 mod scrobble_time;

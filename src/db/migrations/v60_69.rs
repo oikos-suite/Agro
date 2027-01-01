@@ -56,4 +56,14 @@ pub(super) const ENTRIES: &[&str] = &[
      DROP TABLE device_holdings;
      ALTER TABLE device_holdings_by_account RENAME TO device_holdings;
      CREATE INDEX idx_holdings_user ON device_holdings(user_id, content_hash);",
+    // 62 — names are looked up whatever their case, and an index only serves comparisons that use
+    // its own collation. The ones there were compared bytes, so every lookup read the whole table.
+    "CREATE INDEX idx_users_username_nocase ON users(username COLLATE NOCASE);
+     CREATE INDEX idx_friendships_pair_nocase
+         ON friendships(user_id COLLATE NOCASE, friend_id COLLATE NOCASE);
+     CREATE INDEX idx_friendships_friend_nocase ON friendships(friend_id COLLATE NOCASE);",
+    // 63 — an account's plays by artist and track. What a whole history has to say about one artist
+    // (how often, since when) is read from here without opening a single play. See `db::history`.
+    "CREATE INDEX idx_scrobbles_artist
+         ON scrobbles(user_id, artist_name, track_title, played_at);",
 ];

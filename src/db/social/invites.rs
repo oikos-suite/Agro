@@ -1,6 +1,7 @@
 //! Signup invites.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::lock::LockExt;
 use rusqlite::{params, Result};
@@ -24,7 +25,7 @@ impl Db {
             revoked: false,
         };
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "INSERT INTO invites (code, created_by, created_at, expires_at, max_uses, used_count, revoked)
              VALUES (?1, ?2, ?3, ?4, ?5, 0, 0)",
             params![
@@ -46,7 +47,7 @@ impl Db {
         let now = chrono::Utc::now().to_rfc3339();
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        let spent = tx.execute(
+        let spent = tx.execute_cached(
             "UPDATE invites SET used_count = used_count + 1
               WHERE code = ?1 AND revoked = 0 AND used_count < max_uses
                 AND (expires_at IS NULL OR expires_at > ?2)",
@@ -62,7 +63,7 @@ impl Db {
     /// than the operator allowed, which is the one thing `max_uses` exists to prevent.
     pub fn refund_invite(&self, code: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE invites SET used_count = used_count - 1
               WHERE code = ?1 AND used_count > 0",
             params![code.trim()],
@@ -76,13 +77,14 @@ impl Db {
     /// you want the moment you realise a code has escaped. Deleting is the tidying-up afterwards.
     pub fn delete_invite(&self, code: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let removed = conn.execute("DELETE FROM invites WHERE code = ?1", params![code.trim()])?;
+        let removed =
+            conn.execute_cached("DELETE FROM invites WHERE code = ?1", params![code.trim()])?;
         Ok(removed > 0)
     }
 
     pub fn list_invites(&self) -> Result<Vec<Invite>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT code, created_by, created_at, expires_at, max_uses, used_count, revoked
                FROM invites ORDER BY created_at DESC",
         )?;
@@ -104,7 +106,7 @@ impl Db {
 
     pub fn revoke_invite(&self, code: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE invites SET revoked = 1 WHERE code = ?1",
             params![code.trim()],
         )?;

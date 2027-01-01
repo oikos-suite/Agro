@@ -1,6 +1,7 @@
 //! The zero-knowledge vault envelope: the server stores only the wrapped key and its salt.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, OptionalExtension, Result};
 
@@ -17,7 +18,7 @@ impl Db {
     /// could read the file. See migration 27.
     pub fn vault_envelope(&self, username: &str) -> Result<(Option<String>, Option<String>)> {
         let conn = self.conn.lock_recover();
-        conn.query_row(
+        conn.query_row_cached(
             "SELECT vault_salt, vault_key_wrapped FROM users WHERE username = ?1 COLLATE NOCASE",
             params![username.trim()],
             |row| Ok((row.get(0)?, row.get(1)?)),
@@ -34,7 +35,7 @@ impl Db {
     /// in the same breath — and deliberately is not this one. Returns whether the enrolment landed.
     pub fn enrol_vault_key(&self, username: &str, salt: &str, wrapped: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE users SET vault_salt = ?2, vault_key_wrapped = ?3
               WHERE username = ?1 COLLATE NOCASE AND vault_key_wrapped IS NULL",
             params![username.trim(), salt, wrapped],

@@ -1,7 +1,7 @@
 //! The year (or month) in review — "Agro Replay".
 //!
 //! Split out of [`crate::stats`] rather than left beside it: the two answer different questions.
-//! [`crate::stats::compute`] reports a rolling window ending *now*, which is what a dashboard wants;
+//! [`crate::stats::Tally`] reports a rolling window ending *now*, which is what a dashboard wants;
 //! this one reports a **calendar** period, which is what a recap wants. A recap of "the last 365
 //! days" is not a recap of 2026, and the difference shows up every January.
 //!
@@ -18,7 +18,7 @@
 //! dependency for one card.
 
 use crate::db::ScrobbleRow;
-use crate::stats::{owned, rank};
+use crate::stats::{bump, day_text, listed_as, owned, rank};
 use chrono::{Datelike, FixedOffset, Timelike};
 use std::collections::{HashMap, HashSet};
 
@@ -81,19 +81,37 @@ pub fn listener_zone(offset_minutes: i32) -> Result<FixedOffset, String> {
         })
 }
 
+/// The text bounds that hold every play a recap could count, on any listener's clock. `None` for a
+/// period that is not in the calendar, which holds no plays.
+pub fn period_window(year: i32, month: Option<i32>) -> Option<(Option<String>, Option<String>)> {
+    let first = u32::try_from(month.unwrap_or(1)).ok()?;
+    let start = chrono::NaiveDate::from_ymd_opt(year, first, 1)?;
+    let months = chrono::Months::new(if month.is_some() { 1 } else { 12 });
+    let end = start.checked_add_months(months)?;
+    let midnight = |date: chrono::NaiveDate| date.and_time(chrono::NaiveTime::MIN).and_utc();
+    Some((
+        day_text(midnight(start).timestamp(), -2),
+        day_text(midnight(end).timestamp(), 2),
+    ))
+}
+
 /// Computes an "Agro Replay" recap for a calendar year, or one month of it, on the listener's
 /// clock (see [`listener_zone`], and the module comment for why not UTC).
+///
+/// `rows` need only hold the plays of [`period_window`]. `past` is what came before them: the
+/// artists played then are not new. See `Db::plays_before`.
 pub fn compute_wrapped(
-    all_rows: &[ScrobbleRow],
+    rows: &[ScrobbleRow],
+    past: &HashMap<String, i64>,
     year: i32,
     month: Option<i32>,
     top_n: usize,
     zone: FixedOffset,
 ) -> AgroWrapped {
-    let mut prior_artists = HashSet::new();
+    let mut prior_artists: HashSet<&str> = past.keys().map(String::as_str).collect();
     let mut period_rows = Vec::new();
 
-    for row in all_rows {
+    for row in rows {
         if let Ok(parsed) = chrono::DateTime::parse_from_rfc3339(&row.played_at) {
             let local = parsed.with_timezone(&zone);
             let row_year = local.year();
@@ -109,7 +127,7 @@ pub fn compute_wrapped(
             };
 
             if before_period {
-                prior_artists.insert(row.artist_name.clone());
+                prior_artists.insert(&row.artist_name);
             } else if in_period {
                 period_rows.push((row, parsed, local));
             }
@@ -125,27 +143,20 @@ pub fn compute_wrapped(
     let mut hour_counts_utc = [0i64; 24];
     let mut month_counts = [0i64; 12];
     let mut active_days: HashSet<(i32, u32)> = HashSet::new();
-    let mut period_artists: HashSet<String> = HashSet::new();
     let mut total_secs = 0i64;
+    let mut name = String::new();
 
     for (row, utc, local) in &period_rows {
         total_secs += row.duration_secs.max(0);
 
         *artists.entry(row.artist_name.as_str()).or_default() += 1;
-        period_artists.insert(row.artist_name.clone());
         *devices.entry(row.device_name.as_str()).or_default() += 1;
 
-        *albums
-            .entry(format!(
-                "{} — {}",
-                row.album_name.as_deref().unwrap_or("Unknown Album"),
-                row.artist_name
-            ))
-            .or_default() += 1;
-
-        *tracks
-            .entry(format!("{} — {}", row.track_title, row.artist_name))
-            .or_default() += 1;
+        let album = row.album_name.as_deref().unwrap_or("Unknown Album");
+        listed_as(&mut name, album, &row.artist_name);
+        bump(&mut albums, &name, 1);
+        listed_as(&mut name, &row.track_title, &row.artist_name);
+        bump(&mut tracks, &name, 1);
 
         if let Some(genre) = row.genre.as_deref().filter(|g| !g.trim().is_empty()) {
             *genres.entry(genre).or_default() += 1;
@@ -174,8 +185,9 @@ pub fn compute_wrapped(
         .collect();
     ordered.sort_by_key(|at| crate::stats::parse_time(at));
 
-    let new_artists_count = period_artists
-        .iter()
+    let total_artists = artists.len() as i64;
+    let new_artists_count = artists
+        .keys()
         .filter(|a| !prior_artists.contains(*a))
         .count() as i64;
 
@@ -193,7 +205,7 @@ pub fn compute_wrapped(
         longest_streak_days: longest_streak(&active_days),
         active_days_count: active_days.len() as i64,
         new_artists_count,
-        total_artists: period_artists.len() as i64,
+        total_artists,
         by_month: month_counts.to_vec(),
         by_hour: hour_counts.to_vec(),
         by_device: rank(devices.into_iter().map(owned), usize::MAX),

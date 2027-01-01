@@ -9,6 +9,7 @@
 //! made entirely of SELECTs read through here.
 
 use crate::lock::LockExt;
+use rusqlite::config::DbConfig;
 use rusqlite::{Connection, OpenFlags, Result};
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -29,7 +30,12 @@ pub(super) fn tune_writer(conn: &Connection) -> Result<()> {
     tune_common(conn)
 }
 
-fn tune_common(conn: &Connection) -> Result<()> {
+pub(super) fn tune_common(conn: &Connection) -> Result<()> {
+    conn.set_prepared_statement_cache_capacity(super::cached::CAPACITY);
+    // Plan from the text of a query alone. Otherwise SQLite may look at a bound value, and then
+    // compiles the statement again whenever that value is bound, kept or not. It would have little
+    // to learn from them: nothing runs `ANALYZE`, so there are no statistics to compare them with.
+    conn.set_db_config(DbConfig::SQLITE_DBCONFIG_ENABLE_QPSG, true)?;
     conn.pragma_update(None, "busy_timeout", 5000)?;
     // Negative means KiB: 16 MiB of page cache per connection.
     conn.pragma_update(None, "cache_size", -16000)?;

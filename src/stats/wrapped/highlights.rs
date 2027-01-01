@@ -7,6 +7,7 @@
 
 use super::longest_streak;
 use crate::db::ScrobbleRow;
+use crate::stats::listed_as;
 use async_graphql::SimpleObject;
 use chrono::{DateTime, Datelike, FixedOffset};
 use std::collections::{HashMap, HashSet};
@@ -64,32 +65,36 @@ pub struct ReplayHighlights {
 }
 
 #[derive(Default)]
-struct Tally {
+struct Tally<'a> {
     plays: i64,
     secs: i64,
-    first: Option<(i64, String)>,
+    first: Option<(i64, &'a str)>,
     by_month: [i64; 12],
-    tracks: HashMap<String, i64>,
+    tracks: HashMap<&'a str, i64>,
     days: HashSet<(i32, u32)>,
 }
 
-impl Tally {
-    fn add(&mut self, row: &ScrobbleRow, instant: i64, local: &DateTime<FixedOffset>) {
+impl<'a> Tally<'a> {
+    fn add(&mut self, row: &'a ScrobbleRow, instant: i64, local: &DateTime<FixedOffset>) {
         self.plays += 1;
         self.secs += row.duration_secs.max(0);
         if self.first.as_ref().is_none_or(|(at, _)| instant < *at) {
-            self.first = Some((instant, row.played_at.clone()));
+            self.first = Some((instant, &row.played_at));
         }
         self.by_month[local.month0() as usize] += 1;
-        *self.tracks.entry(row.track_title.clone()).or_default() += 1;
+        *self.tracks.entry(&row.track_title).or_default() += 1;
         self.days.insert((local.year(), local.ordinal()));
     }
 }
 
 /// Computes the highlights for the same period [`super::compute_wrapped`] does, for its top
 /// artists (up to [`TRADING_CARDS`]) and top tracks, given by name as it ranked them.
+///
+/// `rows` need only hold the period; `first_plays` has when each top track was first heard at all.
+/// See `Db::first_plays`.
 pub fn compute_highlights(
-    all_rows: &[ScrobbleRow],
+    rows: &[ScrobbleRow],
+    first_plays: &HashMap<String, String>,
     year: i32,
     month: Option<i32>,
     zone: FixedOffset,
@@ -97,26 +102,19 @@ pub fn compute_highlights(
     top_tracks: &[(String, i64)],
 ) -> ReplayHighlights {
     let mut first: Option<(i64, &ScrobbleRow)> = None;
-    let mut discovered: HashMap<String, (i64, String)> = HashMap::new();
     let mut artists: HashMap<&str, Tally> = HashMap::new();
     let mut tracks: HashMap<String, Tally> = HashMap::new();
+    let mut name = String::new();
     let mut albums = HashSet::new();
     let mut month_artists: [HashMap<&str, i64>; 12] = Default::default();
     let mut day_artists: HashMap<(i32, u32), HashMap<&str, i64>> = HashMap::new();
 
-    for row in all_rows {
+    for row in rows {
         let Ok(parsed) = DateTime::parse_from_rfc3339(&row.played_at) else {
             continue;
         };
         let instant = parsed.timestamp();
         let local = parsed.with_timezone(&zone);
-        let key = format!("{} — {}", row.track_title, row.artist_name);
-        let seen = discovered
-            .entry(key.clone())
-            .or_insert((instant, row.played_at.clone()));
-        if instant < seen.0 {
-            *seen = (instant, row.played_at.clone());
-        }
         let in_period = local.year() == year && month.is_none_or(|m| local.month() as i32 == m);
         if !in_period {
             continue;
@@ -128,7 +126,14 @@ pub fn compute_highlights(
             .entry(row.artist_name.as_str())
             .or_default()
             .add(row, instant, &local);
-        tracks.entry(key).or_default().add(row, instant, &local);
+        listed_as(&mut name, &row.track_title, &row.artist_name);
+        match tracks.get_mut(&name) {
+            Some(tally) => tally.add(row, instant, &local),
+            None => tracks
+                .entry(name.clone())
+                .or_default()
+                .add(row, instant, &local),
+        }
         if let Some(album) = row.album_name.as_deref().filter(|a| !a.trim().is_empty()) {
             albums.insert((album, row.artist_name.as_str()));
         }
@@ -156,7 +161,7 @@ pub fn compute_highlights(
             .collect(),
         tracks: top_tracks
             .iter()
-            .filter_map(|(key, _)| track_story(key, tracks.get(key)?, discovered.get(key)?))
+            .filter_map(|(key, _)| track_story(key, tracks.get(key)?, first_plays.get(key)?))
             .collect(),
         total_tracks: tracks.len() as i64,
         total_albums: albums.len() as i64,
@@ -174,13 +179,13 @@ fn artist_card(name: &str, tally: &Tally) -> Option<ArtistHighlight> {
         name: name.to_string(),
         plays: tally.plays,
         minutes: tally.secs / 60,
-        first_play: tally.first.as_ref()?.1.clone(),
+        first_play: tally.first?.1.to_string(),
         top_track,
         peak_month: peak_month(&tally.by_month)?,
     })
 }
 
-fn track_story(key: &str, tally: &Tally, discovered: &(i64, String)) -> Option<TrackHighlight> {
+fn track_story(key: &str, tally: &Tally, discovered: &str) -> Option<TrackHighlight> {
     // Split on the last separator, as clients do: a title may contain one, an artist rarely does.
     let (title, artist) = key.rsplit_once(" — ")?;
     Some(TrackHighlight {
@@ -188,7 +193,7 @@ fn track_story(key: &str, tally: &Tally, discovered: &(i64, String)) -> Option<T
         artist: artist.to_string(),
         plays: tally.plays,
         minutes: tally.secs / 60,
-        discovered: discovered.1.clone(),
+        discovered: discovered.to_string(),
         longest_streak_days: longest_streak(&tally.days),
     })
 }

@@ -1,6 +1,7 @@
 //! Creating, joining and ending jams.
 
 use super::*;
+use crate::db::cached::CachedStatements;
 use crate::db::Db;
 use crate::lock::LockExt;
 use rusqlite::{params, Result};
@@ -18,11 +19,11 @@ impl Db {
 
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        tx.execute(
+        tx.execute_cached(
             "INSERT INTO jams (id, code, host, mode, created_at) VALUES (?1, ?2, ?3, ?4, ?5)",
             params![id, code, host, mode.as_str(), now],
         )?;
-        tx.execute(
+        tx.execute_cached(
             "INSERT INTO jam_members (jam_id, username, joined_at) VALUES (?1, ?2, ?3)",
             params![id, host, now],
         )?;
@@ -43,7 +44,7 @@ impl Db {
     /// The live jam this account is in, if any. One at a time.
     pub fn jam_for_member(&self, username: &str) -> Result<Option<Jam>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(&format!(
+        let mut stmt = conn.prepare_cached(&format!(
             "SELECT {JAM_COLUMNS} FROM jams j
               WHERE j.ended_at IS NULL
                 AND EXISTS (SELECT 1 FROM jam_members m
@@ -56,7 +57,7 @@ impl Db {
 
     pub fn jam_by_code(&self, code: &str) -> Result<Option<Jam>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(&format!(
+        let mut stmt = conn.prepare_cached(&format!(
             "SELECT {JAM_COLUMNS} FROM jams WHERE code = ?1 COLLATE NOCASE AND ended_at IS NULL"
         ))?;
         let mut rows = stmt.query_map(params![code.trim()], jam_from_row)?;
@@ -65,7 +66,7 @@ impl Db {
 
     pub fn jam_by_id(&self, id: &str) -> Result<Option<Jam>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(&format!(
+        let mut stmt = conn.prepare_cached(&format!(
             "SELECT {JAM_COLUMNS} FROM jams WHERE id = ?1 AND ended_at IS NULL"
         ))?;
         let mut rows = stmt.query_map(params![id.trim()], jam_from_row)?;
@@ -75,7 +76,7 @@ impl Db {
     /// Adds someone to a jam. Leaving and rejoining is not an error.
     pub fn join_jam(&self, jam_id: &str, username: &str) -> Result<()> {
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "INSERT OR IGNORE INTO jam_members (jam_id, username, joined_at) VALUES (?1, ?2, ?3)",
             params![
                 jam_id,
@@ -88,7 +89,7 @@ impl Db {
 
     pub fn leave_jam(&self, jam_id: &str, username: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let removed = conn.execute(
+        let removed = conn.execute_cached(
             "DELETE FROM jam_members WHERE jam_id = ?1 AND username = ?2 COLLATE NOCASE",
             params![jam_id, username.trim()],
         )?;
@@ -97,7 +98,7 @@ impl Db {
 
     pub fn is_jam_member(&self, jam_id: &str, username: &str) -> Result<bool> {
         let conn = self.read();
-        let count: i64 = conn.query_row(
+        let count: i64 = conn.query_row_cached(
             "SELECT COUNT(*) FROM jam_members WHERE jam_id = ?1 AND username = ?2 COLLATE NOCASE",
             params![jam_id, username.trim()],
             |row| row.get(0),
@@ -107,15 +108,16 @@ impl Db {
 
     pub fn jam_members(&self, jam_id: &str) -> Result<Vec<String>> {
         let conn = self.read();
-        let mut stmt =
-            conn.prepare("SELECT username FROM jam_members WHERE jam_id = ?1 ORDER BY joined_at")?;
+        let mut stmt = conn.prepare_cached(
+            "SELECT username FROM jam_members WHERE jam_id = ?1 ORDER BY joined_at",
+        )?;
         let rows = stmt.query_map(params![jam_id], |row| row.get(0))?;
         rows.collect()
     }
 
     pub fn set_jam_mode(&self, jam_id: &str, mode: JamMode) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE jams SET mode = ?2 WHERE id = ?1 AND ended_at IS NULL",
             params![jam_id, mode.as_str()],
         )?;
@@ -125,7 +127,7 @@ impl Db {
     /// Ends a jam without deleting it, so its history stays readable.
     pub fn end_jam(&self, jam_id: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE jams SET ended_at = ?2 WHERE id = ?1 AND ended_at IS NULL",
             params![jam_id, chrono::Utc::now().to_rfc3339()],
         )?;
@@ -139,11 +141,11 @@ impl Db {
     pub fn delete_jam(&self, jam_id: &str) -> Result<()> {
         let mut conn = self.conn.lock_recover();
         let tx = conn.transaction()?;
-        tx.execute("DELETE FROM jam_votes WHERE jam_id = ?1", params![jam_id])?;
-        tx.execute("DELETE FROM jam_skips WHERE jam_id = ?1", params![jam_id])?;
-        tx.execute("DELETE FROM jam_tracks WHERE jam_id = ?1", params![jam_id])?;
-        tx.execute("DELETE FROM jam_members WHERE jam_id = ?1", params![jam_id])?;
-        tx.execute("DELETE FROM jams WHERE id = ?1", params![jam_id])?;
+        tx.execute_cached("DELETE FROM jam_votes WHERE jam_id = ?1", params![jam_id])?;
+        tx.execute_cached("DELETE FROM jam_skips WHERE jam_id = ?1", params![jam_id])?;
+        tx.execute_cached("DELETE FROM jam_tracks WHERE jam_id = ?1", params![jam_id])?;
+        tx.execute_cached("DELETE FROM jam_members WHERE jam_id = ?1", params![jam_id])?;
+        tx.execute_cached("DELETE FROM jams WHERE id = ?1", params![jam_id])?;
         tx.commit()?;
         Ok(())
     }
@@ -151,7 +153,7 @@ impl Db {
     /// Opens a jam to friends, or shuts it back to code-only.
     pub fn set_jam_visibility(&self, jam_id: &str, visibility: JamVisibility) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let changed = conn.execute(
+        let changed = conn.execute_cached(
             "UPDATE jams SET visibility = ?2 WHERE id = ?1 AND ended_at IS NULL",
             params![jam_id, visibility.as_str()],
         )?;
@@ -164,7 +166,7 @@ impl Db {
     /// their listening — it is the same rule the rest of the social surface follows.
     pub fn friend_jams(&self, username: &str) -> Result<Vec<Jam>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(&format!(
+        let mut stmt = conn.prepare_cached(&format!(
             "SELECT {JAM_COLUMNS} FROM jams j
               WHERE j.ended_at IS NULL
                 AND j.visibility = 'friends'
@@ -182,7 +184,7 @@ impl Db {
     /// Every jam still running, for the clock to look at.
     pub fn live_jams(&self) -> Result<Vec<Jam>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(&format!(
+        let mut stmt = conn.prepare_cached(&format!(
             "SELECT {JAM_COLUMNS} FROM jams WHERE ended_at IS NULL"
         ))?;
         let rows = stmt.query_map([], jam_from_row)?;

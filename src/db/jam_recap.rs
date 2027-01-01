@@ -4,6 +4,7 @@
 //! room when its host ends it — because that is the last moment the jam's rows are guaranteed to
 //! exist. The retention sweep removes any recap nobody dismissed after `JAM_RECAP_TTL_DAYS`.
 
+use crate::db::cached::CachedStatements;
 use crate::lock::LockExt;
 use rusqlite::{params, Result};
 
@@ -26,7 +27,7 @@ impl Db {
     /// `added_at`, which is play order — the clock always takes the earliest queued track.
     pub fn jam_played_tracks(&self, jam: &Jam) -> Result<Vec<RecapTrack>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT t.title, t.artist, t.artwork_url, t.track_uri, t.added_by, t.duration_ms,
                     (SELECT COUNT(*) FROM jam_votes v
                       WHERE v.track_id = t.id AND v.username <> t.added_by COLLATE NOCASE),
@@ -65,7 +66,7 @@ impl Db {
 
         let id = uuid::Uuid::new_v4().to_string();
         let conn = self.conn.lock_recover();
-        conn.execute(
+        conn.execute_cached(
             "INSERT INTO jam_recaps (id, username, payload_json, created_at)
              VALUES (?1, ?2, ?3, ?4)",
             params![id, member.trim().to_lowercase(), payload, now],
@@ -79,7 +80,7 @@ impl Db {
     /// written by this server, so failing to read it is a bug to see, not a recap to hide.
     pub fn jam_recaps(&self, username: &str) -> Result<Vec<StoredJamRecap>> {
         let conn = self.read();
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare_cached(
             "SELECT id, created_at, payload_json FROM jam_recaps
               WHERE username = ?1 COLLATE NOCASE
               ORDER BY created_at DESC",
@@ -106,7 +107,7 @@ impl Db {
     /// which reads the same on purpose: an id is not a way to learn whose recaps exist.
     pub fn dismiss_jam_recap(&self, username: &str, id: &str) -> Result<bool> {
         let conn = self.conn.lock_recover();
-        let removed = conn.execute(
+        let removed = conn.execute_cached(
             "DELETE FROM jam_recaps WHERE id = ?1 AND username = ?2 COLLATE NOCASE",
             params![id.trim(), username.trim()],
         )?;
@@ -123,7 +124,9 @@ pub(crate) fn forget_in_jam_recaps(conn: &rusqlite::Connection, username: &str) 
     let name = username.trim().to_lowercase();
     let needle = serde_json::Value::String(name.clone()).to_string();
     let candidates: Vec<(String, String)> = conn
-        .prepare("SELECT id, payload_json FROM jam_recaps WHERE instr(payload_json, ?1) > 0")?
+        .prepare_cached(
+            "SELECT id, payload_json FROM jam_recaps WHERE instr(payload_json, ?1) > 0",
+        )?
         .query_map(params![needle], |row| Ok((row.get(0)?, row.get(1)?)))?
         .collect::<Result<_>>()?;
 
@@ -134,7 +137,7 @@ pub(crate) fn forget_in_jam_recaps(conn: &rusqlite::Connection, username: &str) 
         if recap.forget(&name) {
             let rewritten = serde_json::to_string(&recap)
                 .map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))?;
-            conn.execute(
+            conn.execute_cached(
                 "UPDATE jam_recaps SET payload_json = ?1 WHERE id = ?2",
                 params![rewritten, id],
             )?;
