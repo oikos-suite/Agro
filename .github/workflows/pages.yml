@@ -32,10 +32,12 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de # master (stable)
+        with:
+          toolchain: stable
 
       - name: Cache cargo
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
       - name: Generate the OpenAPI document
         run: |
@@ -43,6 +45,10 @@ jobs:
           # dashboard, which `dump-openapi` never touches, so an empty directory is enough here.
           mkdir -p dashboard/dist docs/api
           cargo run --quiet -- dump-openapi > docs/api/openapi.json
+
+      # Served from the site itself: a reader of the API page is not sent to a third party.
+      - name: Fetch Swagger UI
+        run: scripts/swagger-ui.sh
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
